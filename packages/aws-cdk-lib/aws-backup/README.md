@@ -197,7 +197,26 @@ const myTopic = sns.Topic.fromTopicArn(this, 'MyTopic', 'bbb');
 
 const vault = new backup.BackupVault(this, 'Vault', {
   encryptionKey: myKey, // Custom encryption key
-  notificationTopic: myTopic, // Send all vault events to this SNS topic
+  notificationTopic: myTopic, // Send vault events to this SNS topic
+});
+```
+
+When you set `notificationTopic` without `notificationEvents`, the vault subscribes the topic to the
+events from `BACKUP_JOB_STARTED` to `S3_RESTORE_OBJECT_FAILED` in `BackupVaultEvents`. AWS Backup no
+longer sends notifications for some of these, such as `BACKUP_PLAN_CREATED` and `BACKUP_PLAN_MODIFIED`.
+To receive other events, such as `CONTINUOUS_BACKUP_INTERRUPTED` or the recovery point index, Amazon EKS,
+log backup or access point events, list them in `notificationEvents`:
+
+```ts
+declare const myTopic: sns.ITopic;
+
+const vault = new backup.BackupVault(this, 'Vault', {
+  notificationTopic: myTopic,
+  notificationEvents: [
+    backup.BackupVaultEvents.BACKUP_JOB_COMPLETED,
+    backup.BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED,
+    backup.BackupVaultEvents.RECOVERY_POINT_INDEXING_FAILED,
+  ],
 });
 ```
 

@@ -3,6 +3,7 @@ import * as iam from '../../aws-iam';
 import * as kms from '../../aws-kms';
 import * as sns from '../../aws-sns';
 import { ArnFormat, CfnParameter, Duration, Lazy, Stack, Fn } from '../../core';
+import type { CfnBackupVault } from '../lib';
 import { BackupVault, BackupVaultEvents } from '../lib';
 
 let stack: Stack;
@@ -241,7 +242,7 @@ test('with notifications', () => {
   });
 });
 
-test('defaults to all notifications', () => {
+test('defaults to the fixed list of notifications', () => {
   // GIVEN
   const topic = new sns.Topic(stack, 'Topic');
 
@@ -253,7 +254,111 @@ test('defaults to all notifications', () => {
   // THEN
   Template.fromStack(stack).hasResourceProperties('AWS::Backup::BackupVault', {
     Notifications: {
-      BackupVaultEvents: Object.values(BackupVaultEvents),
+      BackupVaultEvents: [
+        'BACKUP_JOB_STARTED',
+        'BACKUP_JOB_COMPLETED',
+        'BACKUP_JOB_SUCCESSFUL',
+        'BACKUP_JOB_FAILED',
+        'BACKUP_JOB_EXPIRED',
+        'RESTORE_JOB_STARTED',
+        'RESTORE_JOB_COMPLETED',
+        'RESTORE_JOB_SUCCESSFUL',
+        'RESTORE_JOB_FAILED',
+        'COPY_JOB_STARTED',
+        'COPY_JOB_SUCCESSFUL',
+        'COPY_JOB_FAILED',
+        'RECOVERY_POINT_MODIFIED',
+        'BACKUP_PLAN_CREATED',
+        'BACKUP_PLAN_MODIFIED',
+        'S3_BACKUP_OBJECT_FAILED',
+        'S3_RESTORE_OBJECT_FAILED',
+      ],
+      SNSTopicArn: {
+        Ref: 'TopicBFC7AF6E',
+      },
+    },
+  });
+});
+
+test('each vault gets its own copy of the default notifications', () => {
+  // GIVEN
+  const topic = new sns.Topic(stack, 'Topic');
+  const vault1 = new BackupVault(stack, 'Vault1', {
+    notificationTopic: topic,
+  });
+  const vault2 = new BackupVault(stack, 'Vault2', {
+    notificationTopic: topic,
+  });
+
+  // WHEN
+  const cfnVault1 = vault1.node.defaultChild as CfnBackupVault;
+  const notifications1 = cfnVault1.notifications as CfnBackupVault.NotificationObjectTypeProperty;
+  notifications1.backupVaultEvents.push(BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED);
+
+  // THEN
+  const cfnVault2 = vault2.node.defaultChild as CfnBackupVault;
+  const notifications2 = cfnVault2.notifications as CfnBackupVault.NotificationObjectTypeProperty;
+  expect(notifications1.backupVaultEvents).toHaveLength(18);
+  expect(notifications2.backupVaultEvents).toHaveLength(17);
+  expect(notifications2.backupVaultEvents).not.toContain(BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED);
+});
+
+test('with notifications for continuous backup, index, EKS, log backup and access point events', () => {
+  // GIVEN
+  const topic = new sns.Topic(stack, 'Topic');
+
+  // WHEN
+  new BackupVault(stack, 'Vault', {
+    notificationTopic: topic,
+    notificationEvents: [
+      BackupVaultEvents.CONTINUOUS_BACKUP_INTERRUPTED,
+      BackupVaultEvents.RECOVERY_POINT_INDEX_COMPLETED,
+      BackupVaultEvents.RECOVERY_POINT_INDEX_DELETED,
+      BackupVaultEvents.RECOVERY_POINT_INDEXING_FAILED,
+      BackupVaultEvents.EKS_RESTORE_OBJECT_FAILED,
+      BackupVaultEvents.EKS_RESTORE_OBJECT_SKIPPED,
+      BackupVaultEvents.EKS_BACKUP_OBJECT_FAILED,
+      BackupVaultEvents.EKS_RESTORE_MODIFICATION_SUCCESS,
+      BackupVaultEvents.EKS_RESTORE_MODIFICATION_FAILED,
+      BackupVaultEvents.LOG_BACKUP_PENDING,
+      BackupVaultEvents.LOG_BACKUP_CAPTURING,
+      BackupVaultEvents.LOG_BACKUP_NOT_CAPTURING,
+      BackupVaultEvents.LOG_BACKUP_UNKNOWN,
+      BackupVaultEvents.LOG_BACKUP_RANGE_BREAK,
+      BackupVaultEvents.ACCESS_POINT_AVAILABLE,
+      BackupVaultEvents.ACCESS_POINT_CREATION_FAILED,
+      BackupVaultEvents.ACCESS_POINT_DELETED,
+      BackupVaultEvents.ACCESS_POINT_DELETION_FAILED,
+      BackupVaultEvents.ACCESS_POINT_EXPIRED,
+      BackupVaultEvents.ACCESS_POINT_DISASSOCIATED,
+    ],
+  });
+
+  // THEN
+  Template.fromStack(stack).hasResourceProperties('AWS::Backup::BackupVault', {
+    Notifications: {
+      BackupVaultEvents: [
+        'CONTINUOUS_BACKUP_INTERRUPTED',
+        'RECOVERY_POINT_INDEX_COMPLETED',
+        'RECOVERY_POINT_INDEX_DELETED',
+        'RECOVERY_POINT_INDEXING_FAILED',
+        'EKS_RESTORE_OBJECT_FAILED',
+        'EKS_RESTORE_OBJECT_SKIPPED',
+        'EKS_BACKUP_OBJECT_FAILED',
+        'EKS_RESTORE_MODIFICATION_SUCCESS',
+        'EKS_RESTORE_MODIFICATION_FAILED',
+        'LOG_BACKUP_PENDING',
+        'LOG_BACKUP_CAPTURING',
+        'LOG_BACKUP_NOT_CAPTURING',
+        'LOG_BACKUP_UNKNOWN',
+        'LOG_BACKUP_RANGE_BREAK',
+        'ACCESS_POINT_AVAILABLE',
+        'ACCESS_POINT_CREATION_FAILED',
+        'ACCESS_POINT_DELETED',
+        'ACCESS_POINT_DELETION_FAILED',
+        'ACCESS_POINT_EXPIRED',
+        'ACCESS_POINT_DISASSOCIATED',
+      ],
       SNSTopicArn: {
         Ref: 'TopicBFC7AF6E',
       },
