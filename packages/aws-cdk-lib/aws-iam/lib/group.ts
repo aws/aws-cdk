@@ -9,13 +9,14 @@ import type { AddToPrincipalPolicyResult, IPrincipal, PrincipalPolicyFragment } 
 import { ArnPrincipal } from './principals';
 import { AttachedPolicies, importedDefaultPolicyName } from './private/util';
 import type { IUser } from './user';
-import { Annotations, ArnFormat, FeatureFlags, Resource, Stack, Token } from '../../core';
+import { Annotations, ArnFormat, FeatureFlags, Resource, Stack, Token, ValidationError } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
 import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
+import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
-import { IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
+import { IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
 
 /**
  * Represents an IAM Group.
@@ -178,13 +179,27 @@ export class Group extends GroupBase {
    * expression. In this scenario the Group ARN should be supplied without the
    * `path` in order to resolve the correct group resource.
    *
+   * If the group ARN as a whole is not a Token and has a `path`, `groupName`
+   * includes the `path`, which IAM does not accept as a group name, unless the
+   * `@aws-cdk/aws-iam:importedGroupNameWithoutPath` feature flag is enabled.
+   * The flag cannot remove a path that is inside a Token, such as a
+   * `CfnParameter` value passed to `fromGroupName`.
+   *
    * @param scope - construct scope
    * @param id - construct id
    * @param groupArn - the ARN of the group to import (e.g. `arn:aws:iam::account-id:group/group-name`)
    */
   public static fromGroupArn(scope: Construct, id: string, groupArn: string): IGroup {
     const arnComponents = Stack.of(scope).splitArn(groupArn, ArnFormat.SLASH_RESOURCE_NAME);
-    const groupName = arnComponents.resourceName!;
+    let groupName = arnComponents.resourceName!;
+    if (FeatureFlags.of(scope).isEnabled(IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH)) {
+      // Resource name with path can have multiple elements separated by slash.
+      // Therefore, use element after last slash as groupName. A path inside a Token is not visible here.
+      groupName = arnComponents.resourceName?.split('/').pop() ?? '';
+      if (!groupName) {
+        throw new ValidationError(lit`ExpectedResourceName`, `group ARN must end with group/<name> or group/<path>/<name>, got ${JSON.stringify(groupArn)}`, scope);
+      }
+    }
     class Import extends GroupBase {
       public groupName = groupName;
       public groupArn = groupArn;

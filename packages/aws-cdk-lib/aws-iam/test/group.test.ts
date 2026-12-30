@@ -1,6 +1,6 @@
 import { Annotations, Template } from '../../assertions';
-import { App, CfnResource, Stack } from '../../core';
-import { IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
+import { App, CfnResource, Stack, Token } from '../../core';
+import { IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH, IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
 import type { IGroup } from '../lib';
 import { Group, ManagedPolicy, PolicyStatement, User } from '../lib';
 
@@ -236,5 +236,96 @@ describe('default policy of a group with @aws-cdk/aws-iam:importedUserAndGroupSt
       });
       expect(Object.keys(policies)).toEqual(['ImportedGroupDefaultPolicy5FF6A7A2']);
     }
+  });
+});
+
+describe('name of an imported group with @aws-cdk/aws-iam:importedGroupNameWithoutPath', () => {
+  const FLAG_ON = { [IAM_IMPORTED_GROUP_NAME_WITHOUT_PATH]: true };
+  const FLAG_UNSET = {};
+
+  test.each([
+    ['path/MyGroup', 'MyGroup', FLAG_ON],
+    ['p/a/t/h/MyGroup', 'MyGroup', FLAG_ON],
+    ['path/MyGroup', 'path/MyGroup', FLAG_UNSET],
+    ['p/a/t/h/MyGroup', 'p/a/t/h/MyGroup', FLAG_UNSET],
+  ])('imported by group ARN with path (%s) is %s with context %j', (resourceName, groupName, context) => {
+    // GIVEN
+    const stack = new Stack(new App({ context }));
+    const groupArn = `arn:aws:iam::123456789012:group/${resourceName}`;
+
+    // WHEN
+    const group = Group.fromGroupArn(stack, 'import', groupArn);
+
+    // THEN
+    expect(stack.resolve(group.groupName)).toStrictEqual(groupName);
+    expect(stack.resolve(group.groupArn)).toStrictEqual(groupArn);
+  });
+
+  test.each([
+    ['MyGroup', FLAG_ON],
+    ['path/MyGroup', FLAG_UNSET],
+  ])('imported by group name with path is %s with context %j', (groupName, context) => {
+    // GIVEN
+    const stack = new Stack(new App({ context }));
+
+    // WHEN
+    const group = Group.fromGroupName(stack, 'import', 'path/MyGroup');
+
+    // THEN
+    expect(stack.resolve(group.groupName)).toStrictEqual(groupName);
+  });
+
+  test.each(['group', 'group/', 'group/path/'])('imported by group ARN without a name (%s) throws only with the feature flag', (resource) => {
+    // GIVEN
+    const groupArn = `arn:aws:iam::123456789012:${resource}`;
+    const stackWithFlag = new Stack(new App({ context: FLAG_ON }));
+    const stackWithoutFlag = new Stack(new App({ context: FLAG_UNSET }));
+
+    // THEN
+    expect(() => Group.fromGroupArn(stackWithFlag, 'import', groupArn)).toThrow(
+      `group ARN must end with group/<name> or group/<path>/<name>, got "${groupArn}"`,
+    );
+    expect(() => Group.fromGroupArn(stackWithoutFlag, 'import', groupArn)).not.toThrow();
+  });
+
+  test.each([
+    [FLAG_ON],
+    [FLAG_UNSET],
+  ])('imported by tokenized group ARN is the first path component with context %j', (context) => {
+    // GIVEN
+    const stack = new Stack(new App({ context }));
+
+    // WHEN
+    const group = Group.fromGroupArn(stack, 'import', Token.asString({ Ref: 'ARN' }));
+
+    // THEN
+    expect(stack.resolve(group.groupName)).toStrictEqual({
+      'Fn::Select': [1, { 'Fn::Split': ['/', { 'Fn::Select': [5, { 'Fn::Split': [':', { Ref: 'ARN' }] }] }] }],
+    });
+  });
+
+  test.each([
+    ['MyGroup', FLAG_ON],
+    ['path/MyGroup', FLAG_UNSET],
+  ])('is %s in policies and users that refer to the group with context %j', (groupName, context) => {
+    // GIVEN
+    const stack = new Stack(new App({ context }));
+    const group = Group.fromGroupArn(stack, 'ImportedGroup', 'arn:aws:iam::123456789012:group/path/MyGroup');
+
+    // WHEN
+    group.addToPrincipalPolicy(new PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] }));
+    new ManagedPolicy(stack, 'ManagedPolicy', {
+      groups: [group],
+      statements: [new PolicyStatement({ actions: ['s3:GetObject'], resources: ['*'] })],
+    });
+    new User(stack, 'NewUser', { groups: [group] });
+    User.fromUserName(stack, 'ImportedUser', 'john').addToGroup(group);
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::IAM::Policy', { Groups: [groupName] });
+    template.hasResourceProperties('AWS::IAM::ManagedPolicy', { Groups: [groupName] });
+    template.hasResourceProperties('AWS::IAM::User', { Groups: [groupName] });
+    template.hasResourceProperties('AWS::IAM::UserToGroupAddition', { GroupName: groupName });
   });
 });

@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-iam:importedGroupNameWithoutPath](#aws-cdkaws-iamimportedgroupnamewithoutpath) | When enabled, the name of an imported group does not include a path that is visible at synthesis | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -180,6 +181,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy": true,
     "@aws-cdk/aws-events:eventsTargetQueueSameAccount": true,
     "@aws-cdk/aws-events:requireEventBusPolicySid": true,
+    "@aws-cdk/aws-iam:importedGroupNameWithoutPath": true,
     "@aws-cdk/aws-iam:importedRoleStackSafeDefaultPolicyName": true,
     "@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName": true,
     "@aws-cdk/aws-iam:minimizePolicies": true,
@@ -2780,6 +2782,33 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-iam:importedGroupNameWithoutPath
+
+*When enabled, the name of an imported group does not include a path that is visible at synthesis*
+
+Flag type: Backwards incompatible bugfix
+
+Without this flag, the `groupName` of a group that is imported with a path includes that path. For example,
+the name is `dev/admins` for a group ARN that ends with `group/dev/admins`. IAM does not accept a `/` in a
+group name, so policies and users that refer to the group get an invalid name.
+
+When this flag is enabled, `groupName` is only the part after the last slash (`admins`). `groupArn` still
+includes the path. A token for the whole ARN hides the path, so the name is still the first part of the path.
+Use an ARN without the path in that case. A path inside a token for the group name, such as a
+`CfnParameter` value, stays in the name, so write the path outside that token. An ARN with no group name
+fails with an error.
+
+Enabling this flag also changes the value in stacks that use `groupName` in another place, such as a stack
+output or an ARN built from it. Use `groupArn` where the path is needed. CloudFormation does not allow a change
+to an output value that another stack imports.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
 
 
 <!-- END details -->
