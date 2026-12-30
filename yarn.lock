@@ -3585,7 +3585,7 @@
     chalk "^4.1.2"
     semver "^7.8.6"
 
-"@jsii/check-node@1.501.0", "@jsii/check-node@^1.144.0":
+"@jsii/check-node@1.501.0", "@jsii/check-node@^1.144.0", "@jsii/check-node@^1.500.0":
   version "1.501.0"
   resolved "https://registry.npmjs.org/@jsii/check-node/-/check-node-1.501.0.tgz#51c960b873bb877ab95c14a338e61166ba2df2c2"
   integrity sha512-VrOBrQ1dqKMEVbXa7hDd/jUlFlYZGtWCuVtKJ93HUY53gZz0NXoAdF/Gzwng5E0ZexqLZBwSzzAtWNwsKlFvPA==
@@ -9030,13 +9030,13 @@ jsii-reflect@1.501.0, jsii-reflect@^1.144.0, jsii-reflect@^1.500.0, jsii-reflect
     oo-ascii-tree "^1.501.0"
     yargs "^17.7.3"
 
-jsii-rosetta@~7.1.2:
-  version "7.1.2"
-  resolved "https://registry.npmjs.org/jsii-rosetta/-/jsii-rosetta-7.1.2.tgz#a25fba32836911e20199e1352f98b0ef30ee5fd8"
-  integrity sha512-Kn9keHt2f+JyzKOKtdmGIvmGCTK2TTaCRm7Q6BzAlRmPmg9F1N+VqgLrWKVs1F6u8xSIrt7mz0tSQGueErqP3Q==
+jsii-rosetta@~7.1.4:
+  version "7.1.4"
+  resolved "https://registry.npmjs.org/jsii-rosetta/-/jsii-rosetta-7.1.4.tgz#8f1331ab2b033df5c8709f94d997d36a09fb4ce3"
+  integrity sha512-SdFl/fApAmTefbC61ZVLCAlisgLce6/6EKkkT2iaMBUk2DHaiOdl3bmNtNQXw19rvXp/DnTr+7JliPiYvuwHGA==
   dependencies:
-    "@jsii/check-node" "^1.144.0"
-    "@jsii/spec" "^1.144.0"
+    "@jsii/check-node" "^1.500.0"
+    "@jsii/spec" "^1.500.0"
     "@typescript/native" "npm:typescript@7.1.2"
     "@xmldom/xmldom" "^0.9.12"
     chalk "^4"
