@@ -12,7 +12,6 @@
     "pack": "./pack.sh",
     "compat": "./scripts/check-api-compatibility.sh",
     "bump": "./bump.sh",
-    "build-all": "tsc -b",
     "atmosphere-integ-test": "nx run @aws-cdk/integration-test-deployment:build && node tools/@aws-cdk/integration-test-deployment/bin/index.js",
     "rosetta": "jsii-rosetta",
     "synthetic-examples": "cdk-generate-synthetic-examples"

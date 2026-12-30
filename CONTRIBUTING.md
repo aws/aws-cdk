@@ -74,7 +74,6 @@ Any code that you submit will be released under that license.
       - [I added a dependency but it's not being picked up by the build](#i-added-a-dependency-but-its-not-being-picked-up-by-the-build)
       - [I added a dependency but it's not being picked up by a `watch` background compilation run.](#i-added-a-dependency-but-its-not-being-picked-up-by-a-watch-background-compilation-run)
       - [I added a dependency but it's not being picked up by Visual Studio Code (I still get red underlines).](#i-added-a-dependency-but-its-not-being-picked-up-by-visual-studio-code-i-still-get-red-underlines)
-      - [I'm doing refactorings between packages and compile times are killing me/I need to switch between differently-versioned branches a lot and rebuilds because of version errors are taking too long.](#im-doing-refactorings-between-packages-and-compile-times-are-killing-mei-need-to-switch-between-differently-versioned-branches-a-lot-and-rebuilds-because-of-version-errors-are-taking-too-long)
       - [The check-lfs Github action fails on my PR](#the-check-lfs-github-action-fails-on-my-pr)
   - [Debugging](#debugging)
     - [Connecting the VS Code Debugger](#connecting-the-vs-code-debugger)
@@ -1460,30 +1459,6 @@ The TypeScript compiler that's running has cached your dependency tree. After re
 restart the TypeScript compiler.
 
 Hit F1, type `> TypeScript: Restart TS Server`.
-
-#### I'm doing refactorings between packages and compile times are killing me/I need to switch between differently-versioned branches a lot and rebuilds because of version errors are taking too long.
-
-Our build steps for each package do a couple of things, such as generating code and generating JSII assemblies. If
-you've done a full build at least once to generate all source files, you can do a quicker TypeScript-only rebuild of the
-entire source tree by doing the following:
-
-```shell
-# Only works after at least one full build to generate source files
-$ scripts/build-typescript.sh
-
-# Also works to start a project-wide watch compile
-$ scripts/build-typescript.sh -w
-```
-
-This does not do code generation and it does not do JSII checks and JSII assembly generation. Instead of doing a
-package-by-package ordered build, it compiles all `.ts` files in the repository all at once. This takes about the same
-time as it does to compile the biggest package all by itself, and on my machine is the difference between a 15
-CPU-minute build and a 20 CPU-second build. If you use this method of recompiling and you want to run the test, you
-have to disable the built-in rebuild functionality of the `test` script:
-
-```shell
-$ CDK_TEST_BUILD=false yarn test
-```
 
 #### The check-lfs Github action fails on my PR
 

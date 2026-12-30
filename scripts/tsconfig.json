@@ -1,0 +1,11 @@
+{
+  "__comment__": "Used by ts-node when running scripts in this directory",
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  }
+}
