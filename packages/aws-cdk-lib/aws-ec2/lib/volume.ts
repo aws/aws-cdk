@@ -479,6 +479,7 @@ export interface VolumeProps {
   /**
    * The number of I/O operations per second (IOPS) to provision for the volume. The maximum ratio is 50 IOPS/GiB for PROVISIONED_IOPS_SSD,
    * and 500 IOPS/GiB for both PROVISIONED_IOPS_SSD_IO2 and GENERAL_PURPOSE_SSD_GP3.
+   * GENERAL_PURPOSE_SSD_GP3 volumes of every size support the baseline of 3,000 IOPS.
    * See https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-volume.html
    * for more information.
    *
@@ -807,7 +808,10 @@ export class Volume extends VolumeBase {
       maximumRatios[EbsDeviceVolumeType.PROVISIONED_IOPS_SSD] = 50;
       maximumRatios[EbsDeviceVolumeType.PROVISIONED_IOPS_SSD_IO2] = 500;
       const maximumRatio = maximumRatios[volumeType];
-      if (props.size && (props.iops > maximumRatio * props.size.toGibibytes({ rounding: SizeRoundingBehavior.FAIL }))) {
+      // gp3 volumes of every size include a baseline of 3,000 IOPS, the ratio only limits IOPS above it:
+      // https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html#gp3-performance
+      const baselineIops = volumeType === EbsDeviceVolumeType.GENERAL_PURPOSE_SSD_GP3 ? 3000 : 0;
+      if (props.size && props.iops > Math.max(baselineIops, maximumRatio * props.size.toGibibytes({ rounding: SizeRoundingBehavior.FAIL }))) {
         throw new ValidationError(lit`IopsToSizeRatioExceeded`, `\`${volumeType}\` volumes iops has a maximum ratio of ${maximumRatio} IOPS/GiB.`, this);
       }
 

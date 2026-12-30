@@ -15,6 +15,14 @@ new ec2.Volume(stack, 'TestVolume', {
   throughput: 200,
 });
 
+// 3,000 IOPS is the gp3 baseline for every size, also where it exceeds 500 IOPS/GiB
+new ec2.Volume(stack, 'SmallVolumeWithBaselineIops', {
+  availabilityZone: stack.availabilityZones[0],
+  size: cdk.Size.gibibytes(1),
+  volumeType: ec2.EbsDeviceVolumeType.GP3,
+  iops: 3000,
+});
+
 new integ.IntegTest(app, 'VolumeTest', {
   testCases: [stack],
 });

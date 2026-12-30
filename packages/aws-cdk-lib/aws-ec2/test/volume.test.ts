@@ -1327,6 +1327,42 @@ describe('volume', () => {
     }
   });
 
+  test.each([1, 5, 6])('gp3 volume of %d GiB accepts the 3,000 IOPS baseline', (size) => {
+    // WHEN
+    new Volume(stack, 'Volume', {
+      availabilityZone: 'us-east-1a',
+      size: cdk.Size.gibibytes(size),
+      volumeType: EbsDeviceVolumeType.GP3,
+      iops: 3000,
+      throughput: 125,
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::EC2::Volume', {
+      Size: size,
+      VolumeType: 'gp3',
+      Iops: 3000,
+      Throughput: 125,
+    });
+  });
+
+  test.each([
+    [EbsDeviceVolumeType.GP3, 1, 3001, 500],
+    [EbsDeviceVolumeType.GP3, 5, 3001, 500],
+    [EbsDeviceVolumeType.GP3, 6, 3001, 500],
+    [EbsDeviceVolumeType.IO1, 5, 3000, 50],
+    [EbsDeviceVolumeType.IO2, 5, 3000, 500],
+  ])('fails for %s volume of %d GiB with %d IOPS', (volumeType, size, iops, ratio) => {
+    expect(() => {
+      new Volume(stack, 'Volume', {
+        availabilityZone: 'us-east-1a',
+        size: cdk.Size.gibibytes(size),
+        volumeType,
+        iops,
+      });
+    }).toThrow(`\`${volumeType}\` volumes iops has a maximum ratio of ${ratio} IOPS/GiB.`);
+  });
+
   test('validation multi-attach', () => {
     // GIVEN
     let idx: number = 0;
