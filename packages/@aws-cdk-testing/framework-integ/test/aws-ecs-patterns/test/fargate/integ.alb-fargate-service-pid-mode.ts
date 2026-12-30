@@ -1,5 +1,5 @@
 import { Vpc } from 'aws-cdk-lib/aws-ec2';
-import { Cluster, ContainerImage, OperatingSystemFamily, PidMode } from 'aws-cdk-lib/aws-ecs';
+import { Cluster, ContainerImage, PidMode } from 'aws-cdk-lib/aws-ecs';
 import { App, Stack } from 'aws-cdk-lib';
 import * as integ from '@aws-cdk/integ-tests-alpha';
 import { ApplicationLoadBalancedFargateService } from 'aws-cdk-lib/aws-ecs-patterns';
@@ -17,10 +17,6 @@ const service = new ApplicationLoadBalancedFargateService(stack, 'Service', {
   },
   minHealthyPercent: 100,
   openListener: false,
-  // pidMode requires an explicit operating system family
-  runtimePlatform: {
-    operatingSystemFamily: OperatingSystemFamily.LINUX,
-  },
   pidMode: PidMode.TASK,
 });
 

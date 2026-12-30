@@ -924,7 +924,7 @@ const applicationLoadBalancedFargateService = new ecsPatterns.ApplicationLoadBal
 
 ### Set pidMode for Fargate services
 
-By default, each container in a Fargate task has its own process namespace. Set `pidMode` to `ecs.PidMode.TASK` to let all containers of the task share one, for example so that a monitoring sidecar can see the processes of your application container. This requires `runtimePlatform.operatingSystemFamily` to be a Linux family, and Fargate platform version 1.4.0 or later.
+By default, each container in a Fargate task has its own process namespace. Set `pidMode` to `ecs.PidMode.TASK` to let all containers of the task share one, for example so that a monitoring sidecar can see the processes of your application container. This only works for Linux containers, and requires Fargate platform version 1.4.0 or later.
 
 ```ts
 declare const cluster: ecs.Cluster;
@@ -935,9 +935,6 @@ const applicationLoadBalancedFargateService = new ecsPatterns.ApplicationLoadBal
     image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
   },
   minHealthyPercent: 100,
-  runtimePlatform: {
-    operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
-  },
   pidMode: ecs.PidMode.TASK,
 });
 

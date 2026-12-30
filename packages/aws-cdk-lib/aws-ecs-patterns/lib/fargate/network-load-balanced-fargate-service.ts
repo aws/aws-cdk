@@ -9,6 +9,7 @@ import * as cxapi from '../../../cx-api';
 import type { FargateServiceBaseProps } from '../base/fargate-service-base';
 import type { NetworkLoadBalancedServiceBaseProps } from '../base/network-load-balanced-service-base';
 import { NetworkLoadBalancedServiceBase } from '../base/network-load-balanced-service-base';
+import { runtimePlatformForPidMode } from '../private/runtime-platform';
 
 /**
  * The properties for the NetworkLoadBalancedFargateService service.
@@ -40,7 +41,7 @@ export interface NetworkLoadBalancedFargateServiceProps extends NetworkLoadBalan
    * The process namespace to use for the containers in the task.
    *
    * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
-   * If you set `pidMode`, you must also set `runtimePlatform.operatingSystemFamily`.
+   * If you do not set `runtimePlatform.operatingSystemFamily`, it is set to `LINUX`.
    *
    * This property is ignored if you provide your own `taskDefinition`.
    *
@@ -92,7 +93,7 @@ export class NetworkLoadBalancedFargateService extends NetworkLoadBalancedServic
         executionRole: taskImageOptions.executionRole,
         taskRole: taskImageOptions.taskRole,
         family: taskImageOptions.family,
-        runtimePlatform: props.runtimePlatform,
+        runtimePlatform: runtimePlatformForPidMode(props.pidMode, props.runtimePlatform),
         pidMode: props.pidMode,
       });
 

@@ -15,7 +15,7 @@ import { acknowledgeTestValidationRules } from '../util';
 const image = ecs.ContainerImage.fromRegistry('test');
 const taskImageOptions = { image };
 
-type ServiceProps = Pick<ApplicationLoadBalancedFargateServiceProps, 'taskDefinition' | 'runtimePlatform' | 'pidMode'>;
+type ServiceProps = Pick<ApplicationLoadBalancedFargateServiceProps, 'taskDefinition' | 'cpu' | 'memoryLimitMiB' | 'runtimePlatform' | 'pidMode'>;
 type ServiceFactory = (scope: Construct, props: ServiceProps) => Construct;
 
 const services: Array<[string, ServiceFactory]> = [
@@ -67,8 +67,41 @@ describe.each(services)('pidMode on %s', (_, createService) => {
     });
   });
 
-  test('fails without an operating system family', () => {
-    expect(() => createService(stack, { pidMode: ecs.PidMode.TASK }))
-      .toThrow('Specifying \'pidMode\' requires that operating system family also be provided.');
+  test('sets the operating system family to Linux by default', () => {
+    createService(stack, { pidMode: ecs.PidMode.TASK });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      PidMode: 'task',
+      RuntimePlatform: { OperatingSystemFamily: 'LINUX' },
+    });
+  });
+
+  test('keeps the CPU architecture when it sets the operating system family', () => {
+    createService(stack, {
+      runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64 },
+      pidMode: ecs.PidMode.TASK,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      PidMode: 'task',
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    });
+  });
+
+  test('does not set the operating system family without pidMode', () => {
+    createService(stack, { runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64 } });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: Match.absent() },
+    });
+  });
+
+  test('fails for Windows containers', () => {
+    expect(() => createService(stack, {
+      cpu: 1024,
+      memoryLimitMiB: 2048,
+      runtimePlatform: { operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2022_CORE },
+      pidMode: ecs.PidMode.TASK,
+    })).toThrow('\'pidMode\' is not supported for Windows containers.');
   });
 });
