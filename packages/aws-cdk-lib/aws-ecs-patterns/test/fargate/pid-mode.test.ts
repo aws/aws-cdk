@@ -104,4 +104,9 @@ describe.each(services)('pidMode on %s', (_, createService) => {
       pidMode: ecs.PidMode.TASK,
     })).toThrow('\'pidMode\' is not supported for Windows containers.');
   });
+
+  test('fails for PidMode.HOST when it sets the operating system family', () => {
+    expect(() => createService(stack, { pidMode: ecs.PidMode.HOST }))
+      .toThrow('\'pidMode\' can only be set to \'task\' for Linux Fargate containers, got: \'host\'.');
+  });
 });
