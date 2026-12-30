@@ -748,6 +748,29 @@ describe('CDK Include for nested stacks', () => {
     });
   });
 
+  describe('metadata', () => {
+    test('can add metadata to a nested stack whose template already has a Metadata section', () => {
+      const parentTemplate = new inc.CfnInclude(stack, 'ParentStack', {
+        templateFile: testTemplateFilePath('parent-one-child.json'),
+        loadNestedStacks: {
+          'ChildStack': {
+            templateFile: testTemplateFilePath('child-with-metadata.json'),
+          },
+        },
+      });
+
+      const metadataChild = parentTemplate.getNestedStack('ChildStack');
+      metadataChild.stack.addMetadata('more-data', 'more-value');
+
+      Template.fromStack(metadataChild.stack).templateMatches({
+        Metadata: {
+          'some-data': 'some-value',
+          'more-data': 'more-value',
+        },
+      });
+    });
+  });
+
   describe('dehydrated resources', () => {
     let parentStack: core.Stack;
     let childStack: core.Stack;

@@ -204,6 +204,16 @@ describe('stack', () => {
     });
   });
 
+  test('stack.templateOptions.metadata can be a token', () => {
+    const stack = new Stack();
+
+    stack.templateOptions.metadata = Lazy.any({ produce: () => ({ MetadataKey: 'MetadataValue' }) });
+
+    expect(toCloudFormation(stack)).toEqual({
+      Metadata: { MetadataKey: 'MetadataValue' },
+    });
+  });
+
   test('stack.templateOptions.transforms removes duplicate values', () => {
     const stack = new Stack();
 
