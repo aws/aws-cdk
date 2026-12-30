@@ -129,6 +129,8 @@ export interface NetworkLoadBalancedServiceBaseProps {
    * The network load balancer that will serve traffic to the service.
    * If the load balancer has been imported, the vpc attribute must be specified
    * in the call to fromNetworkLoadBalancerAttributes().
+   * The pattern creates its listener and target group under the load balancer,
+   * so create or import the load balancer in the same stack as the service.
    *
    * [disable-awslint:ref-via-interface]
    *
