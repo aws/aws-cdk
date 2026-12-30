@@ -77,6 +77,10 @@
       "Arn"
      ]
     },
+    "Capabilities": [
+     "CAPABILITY_NAMED_IAM",
+     "CAPABILITY_AUTO_EXPAND"
+    ],
     "ExecutionRoleName": "AWSCloudFormationStackSetExecutionRole-integ-test",
     "ManagedExecution": {
      "Active": true

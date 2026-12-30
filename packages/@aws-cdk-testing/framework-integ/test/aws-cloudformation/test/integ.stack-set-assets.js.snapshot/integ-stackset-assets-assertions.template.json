@@ -17,7 +17,7 @@
      "Payload": "\"{\\\"message\\\":\\\"read from the asset bucket of the region\\\"}\""
     },
     "flattenResponse": "false",
-    "salt": "1797849567787"
+    "salt": "1798626797707"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -78,6 +78,15 @@
          "Resource": [
           "arn:aws:lambda:us-west-2:12345678:function:integ-stackset-assets-echo"
          ]
+        },
+        {
+         "Action": [
+          "lambda:ListTags"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
         }
        ]
       }
@@ -106,6 +115,42 @@
      "ApplicationLogLevel": "FATAL"
     }
    }
+  },
+  "AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae": {
+   "Type": "Custom::DeployAssert@SdkCallLambdalistTags",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Lambda",
+    "api": "listTags",
+    "expected": "{\"$ObjectLike\":{\"Tags\":{\"integ:stackset-assets\":\"tagged\"}}}",
+    "parameters": {
+     "Resource": {
+      "Fn::Join": [
+       "",
+       [
+        "\"arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":lambda:us-west-2:",
+        {
+         "Ref": "AWS::AccountId"
+        },
+        ":function:integ-stackset-assets-echo\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798626797709"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
   }
  },
  "Outputs": {
@@ -113,6 +158,14 @@
    "Value": {
     "Fn::GetAtt": [
      "LambdaInvokedc1b0be6ac1b4c4dc78a6be78fa8cbb0",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae",
      "assertion"
     ]
    }

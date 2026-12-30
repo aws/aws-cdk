@@ -293,7 +293,8 @@
      ]
     },
     "Capabilities": [
-     "CAPABILITY_IAM"
+     "CAPABILITY_NAMED_IAM",
+     "CAPABILITY_AUTO_EXPAND"
     ],
     "ExecutionRoleName": "AWSCloudFormationStackSetExecutionRole-integ-assets",
     "ManagedExecution": {
@@ -313,6 +314,12 @@
      }
     ],
     "StackSetName": "integ-stackset-assets",
+    "Tags": [
+     {
+      "Key": "integ:stackset-assets",
+      "Value": "tagged"
+     }
+    ],
     "TemplateURL": {
      "Fn::Sub": "https://s3.test-region.${AWS::URLSuffix}/cdk-hnb659fds-assets-12345678-test-region/d0bd4553e0044b39aced6ee90a74fb48829a099e3cff75a0da27d87aa16d05c6.json"
     }

@@ -55,10 +55,36 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
+  "/integ-stackset-assets-assertions/AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-assets-assertions/AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae"
+    }
+  ],
   "/integ-stackset-assets-assertions/LambdaInvokedc1b0be6ac1b4c4dc78a6be78fa8cbb0/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
       "data": "LambdaInvokedc1b0be6ac1b4c4dc78a6be78fa8cbb0"
+    }
+  ],
+  "/integ-stackset-assets-assertions/AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallLambdalistTags4dfbf95ef66ffa7a5e90dd804f5786ae"
     }
   ]
 }
