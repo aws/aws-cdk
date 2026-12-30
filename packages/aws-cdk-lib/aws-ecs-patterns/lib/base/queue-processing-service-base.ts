@@ -60,6 +60,16 @@ export interface QueueProcessingServiceBaseProps {
   readonly command?: string[];
 
   /**
+   * Time to wait before forcibly stopping the container after sending SIGTERM.
+   *
+   * Applies to the container created by this pattern. When supplying a task definition,
+   * configure the timeout on its container instead.
+   *
+   * @default - the default timeout of the underlying container definition
+   */
+  readonly stopTimeout?: Duration;
+
+  /**
    * Flag to indicate whether to enable logging.
    *
    * @default true
