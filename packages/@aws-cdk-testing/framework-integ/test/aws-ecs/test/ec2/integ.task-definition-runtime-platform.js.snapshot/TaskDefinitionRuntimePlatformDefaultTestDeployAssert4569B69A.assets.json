@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4": {
+      "source": {
+        "path": "asset.f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-41c22eb6": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "449cac2ef8eb91fd3a6460c19c42026d4f22e0e1f94c127778fdce80eca8a34b": {
+      "displayName": "TaskDefinitionRuntimePlatformDefaultTestDeployAssert4569B69A Template",
+      "source": {
+        "path": "TaskDefinitionRuntimePlatformDefaultTestDeployAssert4569B69A.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-70928a7e": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "449cac2ef8eb91fd3a6460c19c42026d4f22e0e1f94c127778fdce80eca8a34b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

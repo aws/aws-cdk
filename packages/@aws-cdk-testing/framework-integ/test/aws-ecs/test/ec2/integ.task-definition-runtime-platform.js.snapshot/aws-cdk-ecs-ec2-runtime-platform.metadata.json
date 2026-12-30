@@ -1,0 +1,98 @@
+{
+  "/aws-cdk-ecs-ec2-runtime-platform": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-ecs-ec2-runtime-platform.template.json"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/LinuxTaskDef": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/WindowsTaskDef": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/LinuxTaskDef/TaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/LinuxTaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LinuxTaskDef2078C052"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/WindowsTaskDef/TaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/WindowsTaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "WindowsTaskDef861D5281"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/Exports/Output{\"Ref\":\"LinuxTaskDef2078C052\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefLinuxTaskDef2078C052CCD899B8"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/Exports/Output{\"Ref\":\"WindowsTaskDef861D5281\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefWindowsTaskDef861D52819732A355"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/LinuxTaskDef/TaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LinuxTaskDefTaskRole55486E32"
+    }
+  ],
+  "/aws-cdk-ecs-ec2-runtime-platform/WindowsTaskDef/TaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "WindowsTaskDefTaskRole3D1D19F0"
+    }
+  ]
+}

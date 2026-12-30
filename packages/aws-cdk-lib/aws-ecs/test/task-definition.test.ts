@@ -505,6 +505,92 @@ describe('task definition', () => {
         });
       }).toThrow('Only AWS_VPC and HOST Network Modes are supported for enabling Fault Injection, got bridge mode.');
     });
+
+    test('An EC2 task definition renders the runtime platform', () => {
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      new ecs.TaskDefinition(stack, 'TD', {
+        compatibility: ecs.Compatibility.EC2,
+        runtimePlatform: {
+          cpuArchitecture: ecs.CpuArchitecture.X86_64,
+          operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+        },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        RequiresCompatibilities: ['EC2'],
+        RuntimePlatform: {
+          CpuArchitecture: 'X86_64',
+          OperatingSystemFamily: 'LINUX',
+        },
+      });
+    });
+
+    test('Ec2TaskDefinition does not render a runtime platform by default', () => {
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      new ecs.Ec2TaskDefinition(stack, 'TD');
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        NetworkMode: 'bridge',
+        RequiresCompatibilities: ['EC2'],
+        RuntimePlatform: Match.absent(),
+      });
+    });
+
+    test('An EC2 task definition with a Windows runtime platform needs no task size and uses the default Docker network mode', () => {
+      const stack = new cdk.Stack();
+      acknowledgeTestValidationRules(stack);
+
+      new ecs.TaskDefinition(stack, 'TD', {
+        compatibility: ecs.Compatibility.EC2,
+        runtimePlatform: {
+          operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2022_CORE,
+        },
+      });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+        Cpu: Match.absent(),
+        Memory: Match.absent(),
+        NetworkMode: Match.absent(),
+        RuntimePlatform: {
+          OperatingSystemFamily: 'WINDOWS_SERVER_2022_CORE',
+        },
+      });
+    });
+
+    test.each([
+      ['FARGATE', ecs.Compatibility.FARGATE],
+      ['EC2_AND_FARGATE', ecs.Compatibility.EC2_AND_FARGATE],
+    ])('fails for an invalid Windows task size with %s compatibility', (_name, compatibility) => {
+      const stack = new cdk.Stack();
+
+      expect(() => {
+        new ecs.TaskDefinition(stack, 'TD', {
+          cpu: '256',
+          memoryMiB: '1024',
+          compatibility,
+          runtimePlatform: {
+            operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2022_CORE,
+          },
+        });
+      }).toThrow('If operatingSystemFamily is WINDOWS_SERVER_2022_CORE, then cpu must be in 1024 (1 vCPU), 2048 (2 vCPU), or 4096 (4 vCPU). Provided value was: 256');
+    });
+
+    test('fails when a runtime platform is set on an External task definition', () => {
+      const stack = new cdk.Stack();
+
+      expect(() => {
+        new ecs.TaskDefinition(stack, 'TD', {
+          compatibility: ecs.Compatibility.EXTERNAL,
+          runtimePlatform: {
+            operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+          },
+        });
+      }).toThrow('Cannot specify runtimePlatform on tasks that run on External service');
+    });
   });
 
   describe('When importing from an existing Task definition', () => {
