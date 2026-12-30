@@ -1,4 +1,5 @@
 import type { Construct } from 'constructs';
+import type { PidMode } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import type { ApplicationTargetGroup } from '../../../aws-elasticloadbalancingv2';
 import { FeatureFlags, ValidationError } from '../../../core';
@@ -22,6 +23,20 @@ export interface ApplicationMultipleTargetGroupsFargateServiceProps extends Appl
    * @default false
    */
   readonly assignPublicIp?: boolean;
+
+  /**
+   * The process namespace to use for the containers in the task.
+   *
+   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
+   * If you set `pidMode`, you must also set `runtimePlatform.operatingSystemFamily`.
+   *
+   * This property is ignored if you provide your own `taskDefinition`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
+   *
+   * @default - each container has its own process namespace
+   */
+  readonly pidMode?: PidMode;
 }
 
 /**

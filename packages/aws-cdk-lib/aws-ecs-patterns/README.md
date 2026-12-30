@@ -947,7 +947,7 @@ applicationLoadBalancedFargateService.taskDefinition.addContainer('monitoring', 
 });
 ```
 
-You can set `pidMode` in the same way on `NetworkLoadBalancedFargateService`, `ApplicationMultipleTargetGroupsFargateService`, `NetworkMultipleTargetGroupsFargateService`, and `QueueProcessingFargateService`. If you pass your own `taskDefinition`, set `pidMode` there instead. `ScheduledFargateTask` ignores `pidMode` and shows a warning, so it also needs your own task definition.
+You can set `pidMode` in the same way on `NetworkLoadBalancedFargateService`, `ApplicationMultipleTargetGroupsFargateService`, `NetworkMultipleTargetGroupsFargateService`, and `QueueProcessingFargateService`. If you pass your own `taskDefinition`, set `pidMode` there instead. `ScheduledFargateTask` does not have this property, so it also needs your own task definition with `pidMode`.
 
 ### Customize Container Name for ScheduledFargateTask
 

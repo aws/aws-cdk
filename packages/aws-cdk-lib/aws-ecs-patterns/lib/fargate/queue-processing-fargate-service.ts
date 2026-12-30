@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type * as ec2 from '../../../aws-ec2';
-import type { HealthCheck } from '../../../aws-ecs';
+import type { HealthCheck, PidMode } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import type { Duration } from '../../../core';
 import { ValidationError } from '../../../core';
@@ -58,6 +58,20 @@ export interface QueueProcessingFargateServiceProps extends QueueProcessingServi
    * @default - defaults to 60 seconds if at least one load balancer is in-use and it is not already set
    */
   readonly healthCheckGracePeriod?: Duration;
+
+  /**
+   * The process namespace to use for the containers in the task.
+   *
+   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
+   * If you set `pidMode`, you must also set `runtimePlatform.operatingSystemFamily`.
+   *
+   * This property is ignored if you provide your own `taskDefinition`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
+   *
+   * @default - each container has its own process namespace
+   */
+  readonly pidMode?: PidMode;
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { DeploymentCircuitBreaker, FargatePlatformVersion, FargateTaskDefinition, PidMode, RuntimePlatform } from '../../../aws-ecs';
+import type { DeploymentCircuitBreaker, FargatePlatformVersion, FargateTaskDefinition, RuntimePlatform } from '../../../aws-ecs';
 
 export interface FargateServiceBaseProps {
   /**
@@ -92,20 +92,6 @@ export interface FargateServiceBaseProps {
    * @default - If the property is undefined, `operatingSystemFamily` is LINUX and `cpuArchitecture` is X86_64
    */
   readonly runtimePlatform?: RuntimePlatform;
-
-  /**
-   * The process namespace to use for the containers in the task.
-   *
-   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
-   * If you set `pidMode`, you must also set `runtimePlatform.operatingSystemFamily`.
-   *
-   * This property is ignored if you provide your own `taskDefinition`, and it is not supported by `ScheduledFargateTask`.
-   *
-   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
-   *
-   * @default - each container has its own process namespace
-   */
-  readonly pidMode?: PidMode;
 
   /**
    * Whether to enable the deployment circuit breaker. If this property is defined, circuit breaker will be implicitly

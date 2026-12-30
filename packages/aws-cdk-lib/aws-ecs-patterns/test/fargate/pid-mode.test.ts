@@ -2,7 +2,7 @@ import type { Construct } from 'constructs';
 import { Match, Template } from '../../../assertions';
 import * as ecs from '../../../aws-ecs';
 import { Stack } from '../../../core';
-import type { FargateServiceBaseProps } from '../../lib';
+import type { ApplicationLoadBalancedFargateServiceProps } from '../../lib';
 import {
   ApplicationLoadBalancedFargateService,
   ApplicationMultipleTargetGroupsFargateService,
@@ -15,7 +15,8 @@ import { acknowledgeTestValidationRules } from '../util';
 const image = ecs.ContainerImage.fromRegistry('test');
 const taskImageOptions = { image };
 
-type ServiceFactory = (scope: Construct, props: FargateServiceBaseProps) => Construct;
+type ServiceProps = Pick<ApplicationLoadBalancedFargateServiceProps, 'taskDefinition' | 'runtimePlatform' | 'pidMode'>;
+type ServiceFactory = (scope: Construct, props: ServiceProps) => Construct;
 
 const services: Array<[string, ServiceFactory]> = [
   ['ApplicationLoadBalancedFargateService', (scope, props) => new ApplicationLoadBalancedFargateService(scope, 'Service', { ...(props.taskDefinition ? {} : { taskImageOptions }), ...props })],
