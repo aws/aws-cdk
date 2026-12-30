@@ -33,7 +33,7 @@
     "jsii-diff": "1.501.0",
     "jsii-pacmak": "1.145.0",
     "jsii-reflect": "1.501.0",
-    "jsii-rosetta": "~7.1.2",
+    "jsii-rosetta": "~7.1.4",
     "nx": "^24",
     "semver": "^7.8.6",
     "standard-version": "^9.5.0",
