@@ -76,9 +76,11 @@ async function cfnEventHandler(props: ResourceProperties, isDeleteEvent: boolean
 }
 
 async function getHostedZoneIdByName(name: string, route53: Route53): Promise<string> {
-  const zones = await route53.listHostedZonesByName({ DNSName: name });
+  // Route 53 returns hosted zone names with a trailing dot, even if the input omits it.
+  const normalizedName = name.endsWith('.') ? name.slice(0, -1) : name;
+  const zones = await route53.listHostedZonesByName({ DNSName: normalizedName });
   const matchedZones = zones.HostedZones?.filter(zone => {
-    const matchZoneName = zone.Name === `${name}.`;
+    const matchZoneName = zone.Name === `${normalizedName}.`;
     const isPublic = zone.Config?.PrivateZone !== true;
 
     return matchZoneName && isPublic;

@@ -63,6 +63,7 @@ class ParentStack extends cdk.Stack {
 }
 
 interface ChildStackProps extends cdk.StackProps {
+  readonly parentZoneName: string;
   readonly subZoneName: string;
   readonly assumeRoleRegion?: string;
 }
@@ -86,7 +87,7 @@ class ChildStack extends cdk.Stack {
 
     new route53.CrossAccountZoneDelegationRecord(this, 'delegate', {
       delegatedZone: subZone,
-      parentHostedZoneName: parentZoneName,
+      parentHostedZoneName: props.parentZoneName,
       delegationRole,
       assumeRoleRegion: props.assumeRoleRegion,
     });
@@ -105,6 +106,7 @@ const childStack = new ChildStack(app, 'child-stack', {
     account: crossAccount,
     region: 'us-east-1',
   },
+  parentZoneName: `${parentZoneName}.`,
   subZoneName: 'sub.uniqueexample.com',
 });
 
@@ -113,6 +115,7 @@ const childOptInStack = new ChildStack(app, 'child-opt-in-stack', {
     account: crossAccount,
     region: 'af-south-1',
   },
+  parentZoneName,
   subZoneName: 'sub2.uniqueexample.com',
 });
 
@@ -122,6 +125,7 @@ const childOptInStackWithAssumeRoleRegion = new ChildStack(app, 'child-opt-in-st
     region: 'af-south-1',
   },
   assumeRoleRegion: 'eu-west-1',
+  parentZoneName,
   subZoneName: 'sub3.uniqueexample.com',
 });
 
