@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "AlbFargateServicePidModeTest/DefaultTest": {
+      "stacks": [
+        "aws-ecs-integ-alb-fargate-pid-mode"
+      ],
+      "assertionStack": "AlbFargateServicePidModeTest/DefaultTest/DeployAssert",
+      "assertionStackName": "AlbFargateServicePidModeTestDefaultTestDeployAssert06E579A2"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

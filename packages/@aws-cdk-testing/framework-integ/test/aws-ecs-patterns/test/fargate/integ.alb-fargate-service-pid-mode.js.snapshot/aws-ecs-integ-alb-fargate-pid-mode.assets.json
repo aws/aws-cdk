@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "fcccc54485b7c1b252f30b13a191b1690ebd6ea3e9be70d34c72aa6a4869c51f": {
+      "displayName": "aws-ecs-integ-alb-fargate-pid-mode Template",
+      "source": {
+        "path": "aws-ecs-integ-alb-fargate-pid-mode.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-14cc03de": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "fcccc54485b7c1b252f30b13a191b1690ebd6ea3e9be70d34c72aa6a4869c51f.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
