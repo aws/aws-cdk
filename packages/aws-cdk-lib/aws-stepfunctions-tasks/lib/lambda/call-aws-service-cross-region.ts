@@ -8,6 +8,16 @@ import { CrossRegionAwsSdkFunction, CrossRegionAwsSdkSingletonFunction } from '.
 import * as cxapi from '../../../cx-api';
 import { integrationResourceArn, isJsonPathOrJsonataExpression } from '../private/task-utils';
 
+/**
+ * Credentials the Lambda handler uses to assume a role for the AWS SDK call.
+ */
+export interface CallAwsServiceCrossRegionSdkCredentials {
+  /**
+   * The role the Lambda handler assumes to make the AWS SDK call.
+   */
+  readonly role: sfn.TaskRole;
+}
+
 interface CallAwsServiceCrossRegionOptions {
   /**
    * The AWS service to call in AWS SDK for JavaScript v3 format.
@@ -34,6 +44,11 @@ interface CallAwsServiceCrossRegionOptions {
   /**
    * The resources for the IAM statement that will be added to the Lambda
    * function role's policy to allow the state machine to make the API call.
+   *
+   * This statement is always added to the Lambda function's own execution role,
+   * even when `awsSdkCredentials` is set. In that case, grant the API
+   * permissions on the assumed role instead; this statement alone will not
+   * allow the call to succeed.
    */
   readonly iamResources: string[];
 
@@ -94,6 +109,30 @@ interface CallAwsServiceCrossRegionOptions {
    * @default true
    */
   readonly retryOnServiceExceptions?: boolean;
+
+  /**
+   * Credentials for an IAM Role that the Lambda handler assumes to make the AWS SDK call.
+   *
+   * The Lambda function itself continues to run using its own execution role;
+   * these credentials are only used for the AWS SDK call made inside the handler.
+   * This is different from `credentials`, which controls the role Step Functions
+   * assumes to invoke the Lambda function.
+   *
+   * The target role's trust policy must allow the Lambda function's execution
+   * role (or its account) to call `sts:AssumeRole`, or the call fails at
+   * runtime rather than at synthesis time. The target role must itself grant
+   * the permissions for the API call; `iamResources`/`iamAction` are still
+   * applied to the Lambda function's own role, not to the assumed role.
+   *
+   * If `role` is built with `TaskRole.fromRoleArnJsonPath()`, the target role ARN
+   * is only known at runtime, so the Lambda's execution role is granted
+   * `sts:AssumeRole` on all resources (`*`) instead of the specific role. In
+   * that case, whoever starts the state machine execution effectively chooses
+   * which role is assumed, and synthesis emits a warning.
+   *
+   * @default - None (the AWS SDK call is made using the Lambda's execution role)
+   */
+  readonly awsSdkCredentials?: CallAwsServiceCrossRegionSdkCredentials;
 }
 
 /**
@@ -168,6 +207,16 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
       );
     }
 
+    if (props.awsSdkCredentials?.role.resource === '*') {
+      Annotations.of(this).addWarningV2(
+        '@aws-cdk/aws-stepfunctions-tasks:crossRegionAssumeRoleRuntimeRole',
+        'The awsSdkCredentials role is resolved from the Step Functions state input (TaskRole.fromRoleArnJsonPath). '
+        + 'This means the role is controlled at runtime by whoever starts the execution, so they choose which role the Lambda assumes, '
+        + 'and the grant widens to sts:AssumeRole on all resources (*). '
+        + 'Only use a runtime-resolved role if you trust all principals that can start executions of this state machine.',
+      );
+    }
+
     // props.service expects a service name in the AWS SDK for JavaScript v3 format.
     // In some services, this format differs from the one used in IAM.
     // We try to automatically convert those formats here (not exhaustive though).
@@ -206,6 +255,13 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
         actions: [props.iamAction ?? `${iamService}:${props.action}`],
       }),
       ...(props.additionalIamStatements ?? []),
+      ...(props.awsSdkCredentials ? [
+        new iam.PolicyStatement({
+          effect: iam.Effect.ALLOW,
+          actions: ['sts:AssumeRole'],
+          resources: [props.awsSdkCredentials.role.resource],
+        }),
+      ] : []),
     ].forEach((policy) => this.lambdaFunction.addToRolePolicy(policy));
 
     this.taskPolicies = [
@@ -233,6 +289,10 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
    */
   protected _renderTask(topLevelQueryLanguage?: sfn.QueryLanguage): any {
     const queryLanguage = sfn._getActualQueryLanguage(topLevelQueryLanguage, this.props.queryLanguage);
+    const assumeRoleArn = this.props.awsSdkCredentials?.role.roleArn;
+    if (queryLanguage === sfn.QueryLanguage.JSONATA && assumeRoleArn !== undefined && sfn.JsonPath.isEncodedJsonPath(assumeRoleArn)) {
+      throw new ValidationError(lit`AwsSdkCredentialsJsonPathWithJsonata`, 'awsSdkCredentials created with TaskRole.fromRoleArnJsonPath() cannot be used with the JSONata query language, use TaskRole.fromRole() instead', this);
+    }
     if (this.integrationPattern === sfn.IntegrationPattern.REQUEST_RESPONSE) {
       return {
         Resource: this.lambdaFunction.functionArn,
@@ -242,6 +302,7 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
           action: this.props.action,
           service: this.props.service,
           parameters: this.props.parameters,
+          assumeRoleArn,
         }, queryLanguage),
       };
     } else {
@@ -255,6 +316,7 @@ export class CallAwsServiceCrossRegion extends sfn.TaskStateBase {
             action: this.props.action,
             service: this.props.service,
             parameters: this.props.parameters,
+            assumeRoleArn,
           },
         }, queryLanguage),
       };
