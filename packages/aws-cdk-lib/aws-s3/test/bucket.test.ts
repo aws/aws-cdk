@@ -934,6 +934,60 @@ describe('bucket', () => {
     });
   });
 
+  test.each([
+    [s3.BucketDefaultStorageClass.STANDARD, 'STANDARD'],
+    [s3.BucketDefaultStorageClass.INTELLIGENT_TIERING, 'INTELLIGENT_TIERING'],
+    [undefined, Match.absent()],
+  ])('bucket with default storage class %s', (defaultStorageClass, expected) => {
+    const stack = new cdk.Stack();
+    // TODO: Remove this acknowledge once the bundled CFN validation schema includes DefaultStorageClass
+    cdk.Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::F3002', reason: 'DefaultStorageClass is a newly launched property not yet in the bundled schema' });
+    new s3.Bucket(stack, 'MyBucket', {
+      defaultStorageClass,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3::Bucket', {
+      DefaultStorageClass: expected,
+    });
+  });
+
+  test('default storage class is independent of intelligent tiering configurations', () => {
+    const stack = new cdk.Stack();
+    // TODO: Remove this acknowledge once the bundled CFN validation schema includes DefaultStorageClass
+    cdk.Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::F3002', reason: 'DefaultStorageClass is a newly launched property not yet in the bundled schema' });
+    new s3.Bucket(stack, 'MyBucket', {
+      defaultStorageClass: s3.BucketDefaultStorageClass.INTELLIGENT_TIERING,
+      intelligentTieringConfigurations: [{
+        name: 'archive',
+        archiveAccessTierTime: cdk.Duration.days(90),
+      }],
+    });
+    new s3.Bucket(stack, 'TieringOnly', {
+      intelligentTieringConfigurations: [{
+        name: 'archive',
+        archiveAccessTierTime: cdk.Duration.days(90),
+      }],
+    });
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::S3::Bucket', {
+      DefaultStorageClass: 'INTELLIGENT_TIERING',
+      IntelligentTieringConfigurations: [{
+        Id: 'archive',
+        Status: 'Enabled',
+        Tierings: [{ AccessTier: 'ARCHIVE_ACCESS', Days: 90 }],
+      }],
+    });
+    template.hasResourceProperties('AWS::S3::Bucket', {
+      DefaultStorageClass: Match.absent(),
+      IntelligentTieringConfigurations: [{
+        Id: 'archive',
+        Status: 'Enabled',
+        Tierings: [{ AccessTier: 'ARCHIVE_ACCESS', Days: 90 }],
+      }],
+    });
+  });
+
   test('bucket with bucketNamePrefix and bucketNamespace', () => {
     const stack = new cdk.Stack();
     new s3.Bucket(stack, 'MyBucket', {
