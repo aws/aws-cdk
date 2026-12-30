@@ -5015,6 +5015,37 @@ describe('cluster', () => {
   });
 });
 
+test('Bottlerocket capacity providers sharing a launch template configure the cluster only once', () => {
+  const stack = new cdk.Stack();
+  acknowledgeTestValidationRules(stack);
+  const cluster = new ecs.Cluster(stack, 'Cluster');
+  const launchTemplate = new ec2.LaunchTemplate(stack, 'LaunchTemplate', {
+    machineImage: new ecs.BottleRocketImage(),
+    instanceType: new ec2.InstanceType('m5.large'),
+    role: new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com') }),
+    userData: ec2.UserData.forLinux({ shebang: '' }),
+  });
+
+  for (const id of ['One', 'Two']) {
+    const autoScalingGroup = new autoscaling.AutoScalingGroup(stack, `Group${id}`, {
+      vpc: cluster.vpc,
+      launchTemplate,
+    });
+    cluster.addAsgCapacityProvider(new ecs.AsgCapacityProvider(stack, `Provider${id}`, {
+      autoScalingGroup,
+      machineImageType: ecs.MachineImageType.BOTTLEROCKET,
+    }));
+  }
+
+  const template = Template.fromStack(stack);
+  template.resourceCountIs('AWS::ECS::CapacityProvider', 2);
+  template.hasResourceProperties('AWS::EC2::LaunchTemplate', {
+    LaunchTemplateData: {
+      UserData: stack.resolve(cdk.Fn.base64(`\n[settings.ecs]\ncluster = "${cluster.clusterName}"`)),
+    },
+  });
+});
+
 test('can add ASG capacity via Capacity Provider by not specifying machineImageType', () => {
   // GIVEN
   const app = new cdk.App();
