@@ -59,7 +59,7 @@ export interface ServiceManagedEBSVolumeConfiguration {
   readonly volumeType?: ec2.EbsDeviceVolumeType;
 
   /**
-   * The size of the volume in GiB.
+   * The size of the volume in whole GiB.
    *
    * You must specify either `size` or `snapshotId`.
    * You can optionally specify a volume size greater than or equal to the snapshot size.
@@ -290,11 +290,15 @@ export class ServiceManagedVolume extends Construct {
       [ec2.EbsDeviceVolumeType.STANDARD]: { minSize: 1, maxSize: 1024 },
     };
 
-    // Validate volume size ranges.
-    if (size !== undefined) {
+    const sizeInGiB = size?.toGibibytes();
+    if (sizeInGiB !== undefined && !Token.isUnresolved(sizeInGiB)) {
+      if (!Number.isInteger(sizeInGiB)) {
+        throw new ValidationError(lit`VolumeSizeMustBeInteger`, `volume size must be a whole number of GiB, got ${sizeInGiB} GiB`, this);
+      }
+
       const { minSize, maxSize } = sizeInGiBRanges[volumeType];
-      if (size.toGibibytes() < minSize || size.toGibibytes() > maxSize) {
-        throw new ValidationError(lit`VolumesSizeBetween`, `'${volumeType}' volumes must have a size between ${minSize} and ${maxSize} GiB, got ${size.toGibibytes()} GiB`, this);
+      if (sizeInGiB < minSize || sizeInGiB > maxSize) {
+        throw new ValidationError(lit`VolumesSizeBetween`, `'${volumeType}' volumes must have a size between ${minSize} and ${maxSize} GiB, got ${sizeInGiB} GiB`, this);
       }
     }
 

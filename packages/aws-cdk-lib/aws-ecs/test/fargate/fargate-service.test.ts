@@ -2227,6 +2227,36 @@ describe('fargate service', () => {
       });
     });
 
+    test('fails when the EBS volume size is a fractional number of GiB', () => {
+      expect(() => new ServiceManagedVolume(stack, 'EBS Volume', {
+        name: 'nginx-vol',
+        managedEBSVolume: {
+          size: cdk.Size.gibibytes(193.6),
+        },
+      })).toThrow('volume size must be a whole number of GiB, got 193.6 GiB');
+    });
+
+    test('accepts an EBS volume size supplied at deployment', () => {
+      const size = new cdk.CfnParameter(stack, 'VolumeSize', { type: 'Number' });
+      const volume = new ServiceManagedVolume(stack, 'EBS Volume', {
+        name: 'nginx-vol',
+        managedEBSVolume: {
+          size: cdk.Size.gibibytes(size.valueAsNumber),
+        },
+      });
+      taskDefinition.addVolume(volume);
+      service.addVolume(volume);
+      volume.mountIn(container, { containerPath: '/var/lib', readOnly: false });
+
+      Template.fromStack(stack).hasResourceProperties('AWS::ECS::Service', {
+        VolumeConfigurations: [{
+          ManagedEBSVolume: {
+            SizeInGiB: { Ref: 'VolumeSize' },
+          },
+        }],
+      });
+    });
+
     test('throw an error when size is greater than 16384 for gp2', ()=> {
       // WHEN
       container.addMountPoints({
