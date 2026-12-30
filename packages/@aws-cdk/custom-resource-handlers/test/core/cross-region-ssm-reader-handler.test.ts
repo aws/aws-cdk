@@ -1,5 +1,5 @@
 
-import { InvalidResourceId } from '@aws-sdk/client-ssm';
+import { InvalidResourceId, InvalidResourceType, TooManyUpdates } from '@aws-sdk/client-ssm';
 import { handler } from '../../lib/core/cross-region-ssm-reader-handler/index';
 import { SSM_EXPORT_PATH_PREFIX } from '../../lib/core/types';
 
@@ -23,6 +23,7 @@ jest.mock('@aws-sdk/client-ssm', () => {
 beforeEach(() => {
   jest.spyOn(console, 'info').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
   mockDeleteParameters = jest.fn();
   mockGetParametersByPath = jest.fn();
   mockRemoveTagsFromResource = jest.fn().mockImplementation(() => { return {}; });
@@ -158,6 +159,143 @@ describe('cross-region-ssm-reader entrypoint', () => {
       TagKeys: ['aws-cdk:strong-ref:MyStack'],
     });
     expect(mockDeleteParameters).toHaveBeenCalledTimes(0);
+  });
+
+  test('Update event does not throw when a re-added import no longer exists', async () => {
+    // GIVEN
+    const event = makeEvent({
+      RequestType: 'Update',
+      OldResourceProperties: {
+        ReaderProps: {
+          region: 'us-east-1',
+          prefix: 'MyStack',
+          imports: {
+            '/cdk/exports/MyStack/ExistingExport': 'abc',
+            '/cdk/exports/MyStack/NewExport': 'def',
+          },
+        },
+        ServiceToken: '<ServiceToken>',
+      },
+      ResourceProperties: {
+        ServiceToken: '<ServiceToken>',
+        ReaderProps: {
+          region: 'us-east-1',
+          prefix: 'MyStack',
+          imports: {
+            '/cdk/exports/MyStack/ExistingExport': 'abc',
+            '/cdk/exports/MyStack/DeletedExport': 'ghi',
+            '/cdk/exports/MyStack/OtherExport': 'jkl',
+          },
+        },
+      },
+    });
+    mockAddTagsToResource.mockImplementation(({ ResourceId }) => {
+      if (ResourceId === '/cdk/exports/MyStack/DeletedExport') {
+        return Promise.reject(new InvalidResourceId({ message: 'UnknownError', $metadata: {} }));
+      }
+      return Promise.resolve({});
+    });
+
+    // WHEN
+    const response = await handler(event);
+
+    // THEN
+    expect(response).toEqual({
+      Data: {
+        '/cdk/exports/MyStack/ExistingExport': 'abc',
+        '/cdk/exports/MyStack/DeletedExport': 'ghi',
+        '/cdk/exports/MyStack/OtherExport': 'jkl',
+      },
+    });
+    expect(mockAddTagsToResource).toHaveBeenCalledTimes(2);
+    expect(mockAddTagsToResource).toHaveBeenCalledWith(expect.objectContaining({
+      ResourceId: '/cdk/exports/MyStack/DeletedExport',
+    }));
+    expect(mockAddTagsToResource).toHaveBeenCalledWith({
+      ResourceId: '/cdk/exports/MyStack/OtherExport',
+      ResourceType: 'Parameter',
+      Tags: [{
+        Key: 'aws-cdk:strong-ref:MyStack',
+        Value: 'true',
+      }],
+    });
+    expect(mockRemoveTagsFromResource).toHaveBeenCalledWith({
+      ResourceId: '/cdk/exports/MyStack/NewExport',
+      ResourceType: 'Parameter',
+      TagKeys: ['aws-cdk:strong-ref:MyStack'],
+    });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledWith('SSM parameter /cdk/exports/MyStack/DeletedExport no longer exists, skipping tagging');
+  });
+
+  test('Create event does not throw when an import no longer exists', async () => {
+    // GIVEN
+    const event = makeEvent({
+      RequestType: 'Create',
+      ResourceProperties: {
+        ReaderProps: {
+          region: 'us-east-1',
+          prefix: 'MyStack',
+          imports: {
+            '/cdk/exports/MyStack/DeletedExport': 'abc',
+            '/cdk/exports/MyStack/MyExport': 'def',
+          },
+        },
+        ServiceToken: '<ServiceToken>',
+      },
+    });
+    mockAddTagsToResource.mockImplementation(({ ResourceId }) => {
+      if (ResourceId === '/cdk/exports/MyStack/DeletedExport') {
+        return Promise.reject(new InvalidResourceId({ message: 'UnknownError', $metadata: {} }));
+      }
+      return Promise.resolve({});
+    });
+
+    // WHEN
+    const response = await handler(event);
+
+    // THEN
+    expect(response).toEqual({
+      Data: {
+        '/cdk/exports/MyStack/DeletedExport': 'abc',
+        '/cdk/exports/MyStack/MyExport': 'def',
+      },
+    });
+    expect(mockAddTagsToResource).toHaveBeenCalledTimes(2);
+    expect(mockAddTagsToResource).toHaveBeenCalledWith({
+      ResourceId: '/cdk/exports/MyStack/MyExport',
+      ResourceType: 'Parameter',
+      Tags: [{
+        Key: 'aws-cdk:strong-ref:MyStack',
+        Value: 'true',
+      }],
+    });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledWith('SSM parameter /cdk/exports/MyStack/DeletedExport no longer exists, skipping tagging');
+  });
+
+  test.each([
+    new InvalidResourceType({ message: 'Error Message', $metadata: {} }),
+    new TooManyUpdates({ message: 'Error Message', $metadata: {} }),
+  ])('fails when tagging an import fails with $name', async (error) => {
+    // GIVEN
+    const event = makeEvent({
+      RequestType: 'Create',
+      ResourceProperties: {
+        ReaderProps: {
+          region: 'us-east-1',
+          prefix: 'MyStack',
+          imports: {
+            '/cdk/exports/MyStack/MyExport': 'abc',
+          },
+        },
+        ServiceToken: '<ServiceToken>',
+      },
+    });
+    mockAddTagsToResource.mockRejectedValue(error);
+
+    // THEN
+    await expect(handler(event)).rejects.toThrow(`Error importing /cdk/exports/MyStack/MyExport: ${error.name}: Error Message`);
   });
 
   test('Delete event', async () => {
