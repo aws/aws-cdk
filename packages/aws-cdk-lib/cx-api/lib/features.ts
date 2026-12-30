@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const SSM_IMPORTED_STRING_PARAMETER_FULL_NAME = '@aws-cdk/aws-ssm:importedStringParameterFullName';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,26 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, a string parameter that is imported by ARN has its full name, not only the last level',
+    detailsMd: `
+      Without this flag, the \`parameterName\` of a parameter that is imported with \`StringParameter.fromStringParameterArn()\`
+      is only the last level of the name. For example, the name is \`param\` for an ARN that ends with
+      \`parameter/my/app/param\`. A program that reads the parameter by this name does not find it.
+
+      When this flag is enabled, \`parameterName\` is the full name (\`/my/app/param\`). Names with one level do not change.
+      The ARN, the value and the granted permissions of the parameter do not change.
+      An ARN that is not a parameter (for example, one that ends with \`document/my/doc\`) gives an error.
+
+      Enabling this flag also changes the value in stacks that use \`parameterName\` in another place, such as a stack
+      output. CloudFormation does not allow a change to an output value that another stack imports.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
   },
 };
 

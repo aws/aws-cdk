@@ -388,6 +388,79 @@ test('fromStringParameterArn StringParameter.fromStringParameterArn', () => {
   });
 });
 
+describe('parameterName of fromStringParameterArn', () => {
+  test.each([
+    { partition: 'aws', resourceName: 'dummyName', flag: true, expected: 'dummyName' },
+    { partition: 'aws', resourceName: 'dummyName', flag: false, expected: 'dummyName' },
+    { partition: 'aws', resourceName: 'dummyPath/dummyName', flag: true, expected: '/dummyPath/dummyName' },
+    { partition: 'aws', resourceName: 'dummyPath/dummyName', flag: false, expected: 'dummyName' },
+    { partition: 'aws', resourceName: 'dummyPath/dummyName', flag: undefined, expected: 'dummyName' },
+    { partition: 'aws-cn', resourceName: 'a/b/c/dummyName', flag: true, expected: '/a/b/c/dummyName' },
+    { partition: 'aws', resourceName: '/dummyName', flag: true, expected: 'dummyName' },
+  ])('is $expected for $partition parameter/$resourceName with the feature flag set to $flag', ({ partition, resourceName, flag, expected }) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: flag } });
+    const stack = new cdk.Stack(app);
+    const sharingParameterArn = `arn:${partition}:ssm:us-east-1:123456789012:parameter/${resourceName}`;
+
+    // WHEN
+    const param = ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', sharingParameterArn);
+    void param.stringValue;
+
+    // THEN
+    expect(param.parameterName).toEqual(expected);
+    expect(param.parameterArn).toEqual(sharingParameterArn);
+    Template.fromStack(stack).hasParameter('MyParamNameParameter', { Default: sharingParameterArn });
+  });
+
+  test.each([
+    ['of another SSM resource', 'arn:aws:ssm:us-east-1:123456789012:document/my/doc'],
+    ['of another service', 'arn:aws:s3:us-east-1:123456789012:parameter/my/param'],
+    ['with no parameter name', 'arn:aws:ssm:us-east-1:123456789012:parameter/'],
+    ['with only slashes as the parameter name', 'arn:aws:ssm:us-east-1:123456789012:parameter//'],
+    ['with no region', 'arn:aws:ssm::123456789012:parameter/my/param'],
+    ['with no arn prefix', 'aws:aws:ssm:us-east-1:123456789012:parameter/my/param'],
+  ])('fails for an ARN %s with the feature flag set to true', (_, arn) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: true } });
+    const stack = new cdk.Stack(app);
+
+    // THEN
+    expect(() => {
+      ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', arn);
+    }).toThrow(`stringParameterArn must be in the format "arn:<partition>:ssm:<region>:<account>:parameter/<name>", got "${arn}"`);
+  });
+
+  test('accepts the ARN of a public parameter with the feature flag set to true', () => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: true } });
+    const stack = new cdk.Stack(app);
+
+    // WHEN
+    const param = ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', 'arn:aws:ssm:us-east-1::parameter/aws/service/my-param');
+
+    // THEN
+    expect(param.parameterName).toEqual('/aws/service/my-param');
+  });
+
+  test.each([
+    { resource: 'ssm:us-east-1:123456789012:document/my/doc', flag: false, expected: 'doc' },
+    { resource: 'ssm:us-east-1:123456789012:document/my/doc', flag: undefined, expected: 'doc' },
+    { resource: 's3:us-east-1:123456789012:parameter/my/param', flag: false, expected: 'param' },
+    { resource: 'ssm:us-east-1:123456789012:parameter/', flag: false, expected: '' },
+  ])('does not throw for arn:aws:$resource with the feature flag set to $flag', ({ resource, flag, expected }) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.SSM_IMPORTED_STRING_PARAMETER_FULL_NAME]: flag } });
+    const stack = new cdk.Stack(app);
+
+    // WHEN
+    const param = ssm.StringParameter.fromStringParameterArn(stack, 'MyParamName', `arn:aws:${resource}`);
+
+    // THEN
+    expect(param.parameterName).toEqual(expected);
+  });
+});
+
 test('fromStringParameterArn does not create a CfnParameter when stringValue is not read', () => {
   // GIVEN
   const stack = new cdk.Stack();
