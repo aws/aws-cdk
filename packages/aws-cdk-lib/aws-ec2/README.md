@@ -846,6 +846,35 @@ new ec2.Vpc(this, 'VPC', {
 If you set this property to `true` and then later remove it or set it to `false`
 the default ingress/egress will be restored on the default security group.
 
+### Replacing the default network ACL
+
+By default, subnets created by `Vpc` are associated with the
+[default network ACL](https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html),
+which allows all traffic. It is created outside your CDK app, so you can add
+rules to it, but not change the default ones. For example, reusing the default
+rule number `100` fails at deployment with
+`The network acl entry identified by 100 already exists`.
+
+If you need to control traffic at the subnet level, you can replace the default
+network ACL by creating a `NetworkAcl` using the `subnetSelection` property:
+
+```ts
+declare const vpc: ec2.Vpc;
+
+new ec2.NetworkAcl(this, 'PublicNacl', {
+  vpc,
+  subnetSelection: { subnetType: ec2.SubnetType.PUBLIC },
+});
+```
+
+> Note: By default, a `NetworkAcl` denies all inbound and outbound traffic until
+> you add [rules](https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html)
+> that allow it with `addEntry()`. Network ACLs are stateless, so you also need
+> to allow response traffic.
+
+A subnet can only be associated with one network ACL at a time, so the new
+network ACL replaces the default one.
+
 ## Allowing Connections
 
 In AWS, all network traffic in and out of **Elastic Network Interfaces** (ENIs)

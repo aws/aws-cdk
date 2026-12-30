@@ -87,7 +87,7 @@ export interface NetworkAclProps {
    * Subnets in the given VPC to associate the ACL with
    *
    * More subnets can always be added later by calling
-   * `associateWithSubnets()`.
+   * `associateWithSubnet()`.
    *
    * @default - No subnets associated
    */
