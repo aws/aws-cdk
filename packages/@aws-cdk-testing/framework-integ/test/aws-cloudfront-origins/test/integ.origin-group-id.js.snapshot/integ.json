@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "OriginGroupId/DefaultTest": {
+      "stacks": [
+        "cloudfront-custom-origin-group"
+      ],
+      "assertionStack": "OriginGroupId/DefaultTest/DeployAssert",
+      "assertionStackName": "OriginGroupIdDefaultTestDeployAssert5BDD4808"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}
