@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const DATABASE_PROXY_LOWERCASE_DERIVED_NAME = '@aws-cdk/aws-rds:databaseProxyLowercaseDerivedName';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [DATABASE_PROXY_LOWERCASE_DERIVED_NAME]: {
+    type: FlagType.BugFix,
+    summary: 'Lowercase the auto-derived name of a Database Proxy to match RDS',
+    detailsMd: `
+      When \`dbProxyName\` is not specified, \`DatabaseProxy\` derives the proxy name from the
+      construct \`id\` (or, when \`@aws-cdk/aws-rds:databaseProxyUniqueResourceName\` is enabled,
+      from a unique resource name). RDS converts DB proxy names to lowercase on creation, so an
+      auto-derived name with uppercase characters mismatches the deployed resource name when
+      referenced through \`proxy.dbProxyName\` (such as in CloudWatch metric dimensions).
+
+      When this flag is enabled, the auto-derived name is lowercased before being passed to
+      \`CfnDBProxy\` so \`dbProxyName\` matches the real deployed proxy. Explicitly supplied
+      \`dbProxyName\` values and unresolved tokens are left unchanged.
+    `,
+    introducedIn: { v2: 'V2NEXT' },
+    unconfiguredBehavesLike: { v2: false },
+    recommendedValue: true,
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag or set `dbProxyName` explicitly to retain legacy mixed-case derived proxy names.',
   },
 };
 
