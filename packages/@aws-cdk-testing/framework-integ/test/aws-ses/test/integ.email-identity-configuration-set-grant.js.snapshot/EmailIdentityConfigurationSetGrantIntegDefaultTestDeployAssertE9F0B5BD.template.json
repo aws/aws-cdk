@@ -1,0 +1,244 @@
+{
+ "Resources": {
+  "AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df": {
+   "Type": "Custom::DeployAssert@SdkCallIAMsimulatePrincipalPolicy",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "IAM",
+    "api": "simulatePrincipalPolicy",
+    "expected": "{\"$ObjectLike\":{\"EvaluationResults\":{\"$ArrayWith\":[{\"$ObjectLike\":{\"EvalActionName\":\"ses:SendEmail\",\"EvalDecision\":\"allowed\"}},{\"$ObjectLike\":{\"EvalActionName\":\"ses:SendRawEmail\",\"EvalDecision\":\"allowed\"}}]}}}",
+    "parameters": {
+     "PolicySourceArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputFnGetAttRole1ABCC5F0ArnB4C0B73E"
+        },
+        "\""
+       ]
+      ]
+     },
+     "ActionNames": "[\"ses:SendEmail\",\"ses:SendRawEmail\"]",
+     "ResourceArns": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":ses:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":",
+        {
+         "Ref": "AWS::AccountId"
+        },
+        ":identity/",
+        {
+         "Fn::ImportValue": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputRefEmailIdentity7187767DE6C74978"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796930198490"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "iam:SimulatePrincipalPolicy"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "iam:SimulatePrincipalPolicy"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "4ae632bdfcee714bca8c121720e41258f0980d706465393f9f9b92ec94130afc.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3": {
+   "Type": "Custom::DeployAssert@SdkCallIAMsimulatePrincipalPolicy",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "IAM",
+    "api": "simulatePrincipalPolicy",
+    "expected": "{\"$ObjectLike\":{\"EvaluationResults\":{\"$ArrayWith\":[{\"$ObjectLike\":{\"EvalActionName\":\"ses:SendEmail\",\"EvalDecision\":\"allowed\"}},{\"$ObjectLike\":{\"EvalActionName\":\"ses:SendRawEmail\",\"EvalDecision\":\"allowed\"}}]}}}",
+    "parameters": {
+     "PolicySourceArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputFnGetAttRole1ABCC5F0ArnB4C0B73E"
+        },
+        "\""
+       ]
+      ]
+     },
+     "ActionNames": "[\"ses:SendEmail\",\"ses:SendRawEmail\"]",
+     "ResourceArns": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":ses:",
+        {
+         "Ref": "AWS::Region"
+        },
+        ":",
+        {
+         "Ref": "AWS::AccountId"
+        },
+        ":configuration-set/",
+        {
+         "Fn::ImportValue": "cdk-ses-email-identity-configuration-set-grant-integ:ExportsOutputRefConfigurationSet3DD381867BBB7945"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1796930198493"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallIAMsimulatePrincipalPolicy432f6f2e943e71c6ffc59e9b8fbae5df",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallIAMsimulatePrincipalPolicya01985c75f566385966d91f1850589b3",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
