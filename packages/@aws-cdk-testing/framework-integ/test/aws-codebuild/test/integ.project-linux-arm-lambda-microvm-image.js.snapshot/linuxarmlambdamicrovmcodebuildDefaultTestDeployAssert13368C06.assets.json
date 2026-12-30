@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360": {
+      "source": {
+        "path": "asset.76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-474cb345": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "5fd7eb1cc8b930241fdd39479839a1f9f4bf9e682411295b91576fc634a8b7dc": {
+      "displayName": "linuxarmlambdamicrovmcodebuildDefaultTestDeployAssert13368C06 Template",
+      "source": {
+        "path": "linuxarmlambdamicrovmcodebuildDefaultTestDeployAssert13368C06.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ec22cbb4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "5fd7eb1cc8b930241fdd39479839a1f9f4bf9e682411295b91576fc634a8b7dc.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

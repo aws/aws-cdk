@@ -1,0 +1,66 @@
+{
+  "version": "56.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [],
+      "suppressedViolations": [
+        {
+          "ruleName": "W3030",
+          "description": "Environment.ComputeType: 'BUILD_MICROVM_BASE_2GB' is not one of ['ATTRIBUTE_BASED_COMPUTE', 'BUILD_GENERAL1_2XLARGE', 'BUILD_GENERAL1_LARGE', 'BUILD_GENERAL1_MEDIUM', 'BUILD_GENERAL1_SMALL', 'BUILD_GENERAL1_XLARGE', 'BUILD_LAMBDA_10GB', 'BUILD_LAMBDA_1GB', 'BUILD_LAMBDA_2GB', 'BUILD_LAMBDA_4GB', 'BUILD_LAMBDA_8GB', 'CUSTOM_INSTANCE_TYPE', 'large', 'medium', 'small', 'twoxlarge', 'xlarge']",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "codebuild-project-linux-arm-lambda-microvm/MyProject/Resource",
+              "constructFqn": "aws-cdk-lib.aws_codebuild.CfnProject",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "codebuild-project-linux-arm-lambda-microvm.template.json",
+                "logicalId": "MyProject39F7B0AE",
+                "propertyPaths": [
+                  "Properties.Environment.ComputeType"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::W3030",
+          "reason": "Lambda MicroVM values are not in the validator schema yet",
+          "acknowledgedAt": "codebuild-project-linux-arm-lambda-microvm",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
+        },
+        {
+          "ruleName": "W3030",
+          "description": "Environment.Type: 'ARM_LAMBDA_MICROVM' is not one of ['ARM_CONTAINER', 'ARM_EC2', 'ARM_LAMBDA_CONTAINER', 'LINUX_CONTAINER', 'LINUX_EC2', 'LINUX_GPU_CONTAINER', 'LINUX_LAMBDA_CONTAINER', 'MAC_ARM', 'WINDOWS_CONTAINER', 'WINDOWS_EC2', 'WINDOWS_SERVER_2019_CONTAINER', 'WINDOWS_SERVER_2022_CONTAINER', 'container', 'linuxContainer'] (case-insensitive)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "codebuild-project-linux-arm-lambda-microvm/MyProject/Resource",
+              "constructFqn": "aws-cdk-lib.aws_codebuild.CfnProject",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "codebuild-project-linux-arm-lambda-microvm.template.json",
+                "logicalId": "MyProject39F7B0AE",
+                "propertyPaths": [
+                  "Properties.Environment.Type"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::W3030",
+          "reason": "Lambda MicroVM values are not in the validator schema yet",
+          "acknowledgedAt": "codebuild-project-linux-arm-lambda-microvm",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at new LinuxArmLambdaMicrovmImageTestStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:12:44)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-codebuild/test/integ.project-linux-arm-lambda-microvm-image.js:44:37)\n    ...node internals..."
+        }
+      ]
+    }
+  ]
+}

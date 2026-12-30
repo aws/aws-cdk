@@ -3,6 +3,7 @@ import { ComputeType } from './compute-type';
 import { EnvironmentType } from './environment-type';
 import { ImagePullPrincipalType } from './image-pull-principal-type';
 import { isLambdaComputeType } from './is-lambda-compute-type';
+import { isMicrovmComputeType } from './is-microvm-compute-type';
 import { runScriptLinuxBuildSpec } from './private/run-script-linux-build-spec';
 import type { BuildEnvironment, IBuildImage, DockerImageOptions } from './project';
 import type * as ecr from '../../aws-ecr';
@@ -119,6 +120,9 @@ export class LinuxArmBuildImage implements IBuildImage {
     const ret = [];
     if (buildEnvironment.computeType && isLambdaComputeType(buildEnvironment.computeType)) {
       ret.push(`ARM images do not support Lambda ComputeTypes, got ${buildEnvironment.computeType}`);
+    }
+    if (buildEnvironment.computeType && isMicrovmComputeType(buildEnvironment.computeType)) {
+      ret.push(`ARM images do not support Lambda MicroVM ComputeTypes, got ${buildEnvironment.computeType}`);
     }
     return ret;
   }
