@@ -923,6 +923,18 @@ capacityProvider.addFunction(fn, {
 
 Note that once you use a capacity provider in a function, it cannot be removed, only changed.
 
+A capacity provider imported with `CapacityProvider.fromCapacityProviderArn()` or
+`CapacityProvider.fromCapacityProviderName()` can be associated with a function in the same way:
+
+```ts
+declare const fn: lambda.Function;
+
+const importedCapacityProvider = lambda.CapacityProvider.fromCapacityProviderArn(this, 'ImportedCapacityProvider',
+  'arn:aws:lambda:us-east-1:123456789012:capacity-provider:my-capacity-provider');
+
+importedCapacityProvider.addFunction(fn);
+```
+
 #### CapacityProviderFunctionOptions (addFunction method)
 
 | Name                                  | Type                         | Required | Description                                                    |
