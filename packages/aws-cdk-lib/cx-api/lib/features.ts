@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const BATCH_ENABLE_FARGATE_COMPUTE_ENVIRONMENT_UPDATES = '@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,38 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [BATCH_ENABLE_FARGATE_COMPUTE_ENVIRONMENT_UPDATES]: {
+    type: FlagType.BugFix,
+    summary: 'Make updates of Fargate Batch compute environments work',
+    detailsMd: `
+      When this flag is enabled, stack updates that change a \`FargateComputeEnvironment\`, for example its
+      \`maxvCpus\`, work. This is the recommended setting.
+
+      When this flag is disabled or not set, these updates fail by default with \`The following parameters can't be
+      updated for Fargate compute environment\`, and the stack can end in \`UPDATE_ROLLBACK_FAILED\`.
+      The CDK therefore emits a warning for every affected compute environment. This includes every
+      \`FargateComputeEnvironment\` with default properties, so \`cdk synth --strict\` and \`cdk deploy --strict\` fail
+      until you resolve the warning in one of these ways:
+
+      - Enable this flag.
+      - Set \`replaceComputeEnvironment: true\` and do not set \`terminateOnUpdate\` or \`updateTimeout\`.
+      - Acknowledge the warning \`@aws-cdk/aws-batch:fargateComputeEnvironmentUpdatesFail\`. Updates still fail then.
+
+      The updates fail because AWS Batch does not accept \`ReplaceComputeEnvironment: false\`, which the CDK sets by
+      default, or an \`UpdatePolicy\` in an update of a Fargate compute environment. With this flag, the CDK no longer writes these two properties and
+      \`UpdateToLatestImageVersion\`, which causes unnecessary replacements, to the template. If you set one of them
+      explicitly, it is ignored with a warning. \`replaceComputeEnvironment: true\` is still written to the template.
+
+      Enabling this flag on an existing stack updates its Fargate compute environments in place. Deploy this
+      change on its own: if another resource fails in the same deployment, the rollback restores the old
+      properties and fails as well.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Disable the feature flag to write the properties to the template again. For a single compute environment, set them on the underlying `CfnComputeEnvironment` with an escape hatch.',
   },
 };
 

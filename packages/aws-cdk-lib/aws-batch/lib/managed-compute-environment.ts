@@ -7,7 +7,7 @@ import type * as eks from '../../aws-eks';
 import * as iam from '../../aws-iam';
 import type { IRole } from '../../aws-iam';
 import type { Duration, ITaggable } from '../../core';
-import { ArnFormat, FeatureFlags, Lazy, Resource, Stack, TagManager, TagType, Token, ValidationError } from '../../core';
+import { Annotations, ArnFormat, FeatureFlags, Lazy, Resource, Stack, TagManager, TagType, Token, ValidationError } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
@@ -41,6 +41,9 @@ export interface IManagedComputeEnvironment extends IComputeEnvironment, ec2.ICo
    * However, if you can continue to roll it back,
    * you can return the stack to its original settings and then try to update it again.
    *
+   * For a `FargateComputeEnvironment`, this is the configured value. `false` is not written to the template if the
+   * `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag is enabled.
+   *
    * The properties which require a replacement of the Compute Environment are:
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-batch-computeenvironment.html#cfn-batch-computeenvironment-replacecomputeenvironment
@@ -63,6 +66,9 @@ export interface IManagedComputeEnvironment extends IComputeEnvironment, ec2.ICo
    * when an infrastructure update is triggered, any running jobs
    * will be allowed to run until `updateTimeout` has expired.
    *
+   * For a `FargateComputeEnvironment`, this is the configured value. It is not written to the template if the
+   * `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag is enabled.
+   *
    * @see https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html
    * @default 30 minutes
    */
@@ -72,6 +78,9 @@ export interface IManagedComputeEnvironment extends IComputeEnvironment, ec2.ICo
    * Whether or not any running jobs will be immediately terminated when an infrastructure update
    * occurs. If this is enabled, any terminated jobs may be retried, depending on the job's
    * retry policy.
+   *
+   * For a `FargateComputeEnvironment`, this is the configured value. It is not written to the template if the
+   * `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag is enabled.
    *
    * @see https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html
    *
@@ -94,6 +103,9 @@ export interface IManagedComputeEnvironment extends IComputeEnvironment, ec2.ICo
    * when an infrastructure update occurs.
    *
    * If you specify a specific AMI, this property will be ignored.
+   *
+   * For a `FargateComputeEnvironment`, this is the configured value. It is not written to the template if the
+   * `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag is enabled.
    *
    * Note: the CDK will never set this value by default, `false` will set by CFN.
    * This is to avoid a deployment failure that occurs when this value is set.
@@ -139,7 +151,8 @@ export interface ManagedComputeEnvironmentProps extends ComputeEnvironmentProps 
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-batch-computeenvironment.html#cfn-batch-computeenvironment-replacecomputeenvironment
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-continueupdaterollback.html
    *
-   * @default false
+   * @default - `false`. For a `FargateComputeEnvironment` with the `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates`
+   * feature flag enabled, the property is not set
    */
   readonly replaceComputeEnvironment?: boolean;
 
@@ -158,6 +171,10 @@ export interface ManagedComputeEnvironmentProps extends ComputeEnvironmentProps 
    * when an infrastructure update is triggered, any running jobs
    * will be allowed to run until `updateTimeout` has expired.
    *
+   * Not applicable to a `FargateComputeEnvironment`: AWS Batch ignores this property when the Compute Environment is created,
+   * but rejects every later update of the Compute Environment if it is set.
+   * With the `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag enabled, the property is ignored.
+   *
    * @see https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html
    *
    * @default 30 minutes
@@ -168,6 +185,10 @@ export interface ManagedComputeEnvironmentProps extends ComputeEnvironmentProps 
    * Whether or not any running jobs will be immediately terminated when an infrastructure update
    * occurs. If this is enabled, any terminated jobs may be retried, depending on the job's
    * retry policy.
+   *
+   * Not applicable to a `FargateComputeEnvironment`: AWS Batch ignores this property when the Compute Environment is created,
+   * but rejects every later update of the Compute Environment if it is set.
+   * With the `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag enabled, the property is ignored.
    *
    * @see https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html
    *
@@ -199,6 +220,9 @@ export interface ManagedComputeEnvironmentProps extends ComputeEnvironmentProps 
    * when an infrastructure update occurs.
    *
    * If you specify a specific AMI, this property will be ignored.
+   *
+   * Not applicable to a `FargateComputeEnvironment`: updates can replace the Compute Environment if this property is `true`.
+   * With the `@aws-cdk/aws-batch:enableFargateComputeEnvironmentUpdates` feature flag enabled, the property is ignored.
    *
    * Note: the CDK will never set this value by default, `false` will set by CFN.
    * This is to avoid a deployment failure that occurs when this value is set.
@@ -1286,15 +1310,70 @@ export class FargateComputeEnvironment extends ManagedComputeEnvironmentBase imp
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    const isUpdateSupportEnabled = FeatureFlags.of(this).isEnabled(cxapi.BATCH_ENABLE_FARGATE_COMPUTE_ENVIRONMENT_UPDATES);
+    if (isUpdateSupportEnabled) {
+      this.warnAboutIgnoredProperties(props);
+    } else {
+      this.warnAboutFailingUpdates(props);
+    }
+
     const { subnetIds } = props.vpc.selectSubnets(props.vpcSubnets);
+    const baseProperties = baseManagedResourceProperties(this, subnetIds);
     this.resource = new CfnComputeEnvironment(this, 'Resource', {
-      ...baseManagedResourceProperties(this, subnetIds),
+      ...baseProperties,
       computeEnvironmentName: props.computeEnvironmentName,
       computeResources: {
-        ...baseManagedResourceProperties(this, subnetIds).computeResources as CfnComputeEnvironment.ComputeResourcesProperty,
+        ...baseProperties.computeResources as CfnComputeEnvironment.ComputeResourcesProperty,
         type: this.spot ? 'FARGATE_SPOT' : 'FARGATE',
+        // Updates do not fail with this property, but `true` can replace the compute environment, although Fargate has no AMI to update
+        ...(isUpdateSupportEnabled ? { updateToLatestImageVersion: undefined } : {}),
       },
+      // Batch rejects every update of a Fargate compute environment if `replaceComputeEnvironment` is `false` or an
+      // update policy is set. An explicit `true` is kept, because updates work with it.
+      // The AWS documentation says that Batch ignores the update policy for Fargate, but the UpdateComputeEnvironment API
+      // rejects it, even if it is the only unsupported property. See https://github.com/aws/aws-cdk/issues/27054
+      ...(isUpdateSupportEnabled ? {
+        replaceComputeEnvironment: this.replaceComputeEnvironment || undefined,
+        updatePolicy: undefined,
+      } : {}),
     });
+  }
+
+  private warnAboutFailingUpdates(props: FargateComputeEnvironmentProps) {
+    const updatePolicyProperties = [
+      ...(props.terminateOnUpdate !== undefined ? ['terminateOnUpdate'] : []),
+      ...(props.updateTimeout !== undefined ? ['updateTimeout'] : []),
+    ];
+    // `replaceComputeEnvironment: true` alone is not enough, an update policy makes updates fail as well
+    if (this.replaceComputeEnvironment && updatePolicyProperties.length === 0) {
+      return;
+    }
+
+    const alternatives = [
+      ...(!this.replaceComputeEnvironment ? ["set 'replaceComputeEnvironment' to true"] : []),
+      ...(updatePolicyProperties.length > 0 ? [`remove ${updatePolicyProperties.map((name) => `'${name}'`).join(' and ')}`] : []),
+    ];
+    Annotations.of(this).addWarningV2(
+      '@aws-cdk/aws-batch:fargateComputeEnvironmentUpdatesFail',
+      'Updates of this Fargate compute environment will fail, because its template contains properties that AWS Batch does not accept for Fargate. ' +
+      `To make updates work, enable the '${cxapi.BATCH_ENABLE_FARGATE_COMPUTE_ENVIRONMENT_UPDATES}' feature flag, or ${alternatives.join(' and ')}. ` +
+      'In an existing stack, deploy this change on its own: if another resource fails in the same deployment, the rollback fails as well.',
+    );
+  }
+
+  private warnAboutIgnoredProperties(props: FargateComputeEnvironmentProps) {
+    const ignored = [
+      ...(props.replaceComputeEnvironment === false ? ['replaceComputeEnvironment: false'] : []),
+      ...(props.terminateOnUpdate !== undefined ? ['terminateOnUpdate'] : []),
+      ...(props.updateTimeout !== undefined ? ['updateTimeout'] : []),
+      ...(props.updateToLatestImageVersion !== undefined ? ['updateToLatestImageVersion'] : []),
+    ];
+    if (ignored.length > 0) {
+      Annotations.of(this).addWarningV2(
+        '@aws-cdk/aws-batch:fargateComputeEnvironmentPropertiesIgnored',
+        `The following properties do not apply to Fargate compute environments and are ignored: ${ignored.join(', ')}. Remove them from the 'FargateComputeEnvironment'.`,
+      );
+    }
   }
 }
 
