@@ -1468,6 +1468,9 @@ export class Table extends TableBase {
   /**
    * Enable read capacity scaling for this table
    *
+   * Call `scaleOnUtilization()` or `scaleOnSchedule()` on the returned object. Without a scaling policy or a
+   * scheduled action, the capacity does not change when the load changes, and CDK adds a warning at synth.
+   *
    * @returns An object to configure additional AutoScaling settings
    */
   @MethodMetadata()
@@ -1482,6 +1485,7 @@ export class Table extends TableBase {
     return this.tableScaling.scalableReadAttribute = new ScalableTableAttribute(this, 'ReadScaling', {
       serviceNamespace: appscaling.ServiceNamespace.DYNAMODB,
       resourceId: `table/${this.tableName}`,
+      literalResourceId: this.literalResourceId(),
       dimension: 'dynamodb:table:ReadCapacityUnits',
       role: this.scalingRole,
       ...props,
@@ -1490,6 +1494,12 @@ export class Table extends TableBase {
 
   /**
    * Enable write capacity scaling for this table
+   *
+   * Call `scaleOnUtilization()` or `scaleOnSchedule()` on the returned object. Without a scaling policy or a
+   * scheduled action, the capacity does not change when the load changes, and CDK adds a warning at synth. For a
+   * table with `replicationRegions` and `PROVISIONED` billing, synth fails unless the app calls `scaleOnUtilization()`
+   * or `scaleOnSchedule()` on the returned object. A scaling policy that the app creates in another way does not
+   * prevent this failure.
    *
    * @returns An object to configure additional AutoScaling settings for this attribute
    */
@@ -1505,6 +1515,7 @@ export class Table extends TableBase {
     this.tableScaling.scalableWriteAttribute = new ScalableTableAttribute(this, 'WriteScaling', {
       serviceNamespace: appscaling.ServiceNamespace.DYNAMODB,
       resourceId: `table/${this.tableName}`,
+      literalResourceId: this.literalResourceId(),
       dimension: 'dynamodb:table:WriteCapacityUnits',
       role: this.scalingRole,
       ...props,
@@ -1517,6 +1528,9 @@ export class Table extends TableBase {
 
   /**
    * Enable read capacity scaling for the given GSI
+   *
+   * Call `scaleOnUtilization()` or `scaleOnSchedule()` on the returned object. Without a scaling policy or a
+   * scheduled action, the capacity does not change when the load changes, and CDK adds a warning at synth.
    *
    * @returns An object to configure additional AutoScaling settings for this attribute
    */
@@ -1536,6 +1550,7 @@ export class Table extends TableBase {
     return attributePair.scalableReadAttribute = new ScalableTableAttribute(this, `${indexName}ReadScaling`, {
       serviceNamespace: appscaling.ServiceNamespace.DYNAMODB,
       resourceId: `table/${this.tableName}/index/${indexName}`,
+      literalResourceId: this.literalResourceId(indexName),
       dimension: 'dynamodb:index:ReadCapacityUnits',
       role: this.scalingRole,
       ...props,
@@ -1544,6 +1559,9 @@ export class Table extends TableBase {
 
   /**
    * Enable write capacity scaling for the given GSI
+   *
+   * Call `scaleOnUtilization()` or `scaleOnSchedule()` on the returned object. Without a scaling policy or a
+   * scheduled action, the capacity does not change when the load changes, and CDK adds a warning at synth.
    *
    * @returns An object to configure additional AutoScaling settings for this attribute
    */
@@ -1563,6 +1581,7 @@ export class Table extends TableBase {
     return attributePair.scalableWriteAttribute = new ScalableTableAttribute(this, `${indexName}WriteScaling`, {
       serviceNamespace: appscaling.ServiceNamespace.DYNAMODB,
       resourceId: `table/${this.tableName}/index/${indexName}`,
+      literalResourceId: this.literalResourceId(indexName),
       dimension: 'dynamodb:index:WriteCapacityUnits',
       role: this.scalingRole,
       ...props,
@@ -1769,6 +1788,18 @@ export class Table extends TableBase {
         attributeType: type,
       });
     }
+  }
+
+  /**
+   * The Application Auto Scaling resource ID of the table or of an index, with the literal table name
+   *
+   * Undefined when `tableName` is unset or a token.
+   */
+  private literalResourceId(indexName?: string): string | undefined {
+    if (Token.isUnresolved(this.physicalName)) {
+      return undefined;
+    }
+    return indexName === undefined ? `table/${this.physicalName}` : `table/${this.physicalName}/index/${indexName}`;
   }
 
   /**
