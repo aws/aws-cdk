@@ -1,8 +1,11 @@
 import type { Construct } from 'constructs';
+import type { IHealthCheckSource } from './health-check-source';
 import { CfnHealthCheck } from './route53.generated';
 import type { IResource } from '../../core';
-import { Duration, Resource } from '../../core';
+import { Duration, Resource, Token, Tokenization } from '../../core';
+import { ValidationError } from '../../core/lib/errors';
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { HealthCheckReference, IHealthCheckRef } from '../../interfaces/generated/aws-route53-interfaces.generated';
 
@@ -98,6 +101,9 @@ export interface HealthCheckProps {
   /**
    * A list of health checks to monitor for this 'CALCULATED' health check.
    *
+   * A private endpoint health check, which is a health check with a `healthCheckSource`, can't be a child health check.
+   * The construct rejects one that is defined in this app; Route 53 rejects any other at deployment.
+   *
    * @default - if the type is CALCULATED, this property is required. Otherwise, it is not configured.
    */
   readonly childHealthChecks?: IHealthCheck[];
@@ -139,6 +145,26 @@ export interface HealthCheckProps {
   readonly fqdn?: string;
 
   /**
+   * The health check source from which Route 53 sends the health check requests.
+   *
+   * Setting it makes the health check a private endpoint health check, which monitors an endpoint
+   * that is reachable from the VPC of the source. Only HTTP, HTTPS, HTTP_STR_MATCH, HTTPS_STR_MATCH
+   * and TCP health checks can have a health check source. Route 53 doesn't measure latency for it and
+   * doesn't use checker Regions for it, so `measureLatency` can't be `true` and `regions` can't list
+   * any Region together with it.
+   *
+   * The endpoint can't be an IPv4 address in 0.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16 or 224.0.0.0/4, a link-local,
+   * loopback, multicast or unspecified IPv6 address, an IPv4-mapped or IPv4-compatible IPv6 address, or an address
+   * in fd00:ec2::/32.
+   *
+   * Adding this property to an existing health check, or removing it, replaces the health check.
+   * Changing it to another health check source in the same AWS Region updates the health check in place.
+   *
+   * @default - the health check is a public health check
+   */
+  readonly healthCheckSource?: IHealthCheckSource;
+
+  /**
    * The number of child health checks that are associated with a CALCULATED health that Amazon Route 53 must consider healthy for the CALCULATED health check to be considered healthy.
    *
    * @default - if the type is CALCULATED, the default value is number of child health checks. Otherwise, it is not configured.
@@ -171,6 +197,7 @@ export interface HealthCheckProps {
    *
    * @default - if the type is CALCULATED it's not configured
    * - if the type is CLOUDWATCH_METRIC it's not configured
+   * - if `healthCheckSource` is set it's not configured, and it can't be `true`
    * - otherwise, the default value is false.
    */
   readonly measureLatency?: boolean;
@@ -190,6 +217,7 @@ export interface HealthCheckProps {
    * Please refer to the CloudFormation documentation for the most up-to-date list of regions. @see https://docs.aws.amazon.com/Route53/latest/APIReference/API_HealthCheckConfig.html
    *
    * @default - if the type is CALCULATED, CLOUDWATCH_METRIC, or RECOVERY_CONTROL, this property is not configured.
+   * - if `healthCheckSource` is set, this property is not configured, and it can't list any Region.
    * - otherwise, the default value will be set by CloudFormation itself and will include all valid regions. Please refer to the CloudFormation documentation for the most up-to-date list of regions.
    */
   readonly regions?: string[];
@@ -285,21 +313,34 @@ export class HealthCheck extends Resource implements IHealthCheck {
     // Enhanced CDK Analytics Telemetry
     addConstructMetadata(this, props);
 
+    validatePrivateEndpointHealthCheck(this, props);
+    if (props.childHealthChecks?.some(isPrivateEndpointHealthCheck)) {
+      throw new ValidationError(lit`PrivateEndpointHealthCheckAsChild`,
+        'a private endpoint health check, which is a health check with a healthCheckSource, can\'t be a child of a calculated health check', this);
+    }
+
     const resource = new CfnHealthCheck(this, 'Resource', {
       healthCheckConfig: {
         type: props.type,
         alarmIdentifier: props.alarmIdentifier,
         childHealthChecks: props.childHealthChecks?.map((childHealthCheck) => childHealthCheck.healthCheckId),
         enableSni: props.enableSNI ?? getDefaultEnableSNIForType(props.type),
+        endpointType: props.healthCheckSource !== undefined ? 'PRIVATE' : undefined,
         failureThreshold: props.failureThreshold ?? getDefaultFailureThresholdForType(props.type),
         fullyQualifiedDomainName: props.fqdn,
+        healthCheckSourceId: props.healthCheckSource?.healthCheckSourceId,
         healthThreshold: props.healthThreshold ?? getDefaultHealthThresholdForType(props),
         insufficientDataHealthStatus: props.insufficientDataHealthStatus ?? getDefaultInsufficientDataHealthStatusForType(props.type),
         inverted: props.inverted ?? false,
         ipAddress: props.ipAddress,
-        measureLatency: props.measureLatency ?? getDefaultMeasureLatencyForType(props.type),
+        // A private endpoint health check runs only from the Region of its health check source,
+        // so neither MeasureLatency nor Regions is rendered for it. A regions list that is not
+        // known until deployment is passed through, and Route 53 rejects it unless it is empty.
+        measureLatency: props.healthCheckSource !== undefined
+          ? undefined
+          : props.measureLatency ?? getDefaultMeasureLatencyForType(props.type),
         port: props.port ?? getDefaultPortForType(props.type),
-        regions: props.regions,
+        regions: props.healthCheckSource !== undefined && !Token.isUnresolved(props.regions) ? undefined : props.regions,
         requestInterval: props.requestInterval?.toSeconds() ?? getDefaultRequestIntervalForType(props.type)?.toSeconds(),
         resourcePath: props.resourcePath ?? getDefaultResourcePathForType(props.type),
         routingControlArn: props.routingControl,
@@ -392,6 +433,41 @@ function getDefaultPortForType(type: HealthCheckType): number | undefined {
       return 443;
     default:
       return undefined;
+  }
+}
+
+/** Whether a health check that is defined in this app has a health check source. */
+function isPrivateEndpointHealthCheck(healthCheck: IHealthCheck): boolean {
+  const resource = healthCheck.node?.defaultChild;
+  if (!CfnHealthCheck.isCfnHealthCheck(resource)) {
+    return false;
+  }
+  const config = resource.healthCheckConfig;
+  return !Tokenization.isResolvable(config) && config.endpointType === 'PRIVATE';
+}
+
+function validatePrivateEndpointHealthCheck(scope: Construct, props: HealthCheckProps): void {
+  if (props.healthCheckSource === undefined) {
+    return;
+  }
+  switch (props.type) {
+    case HealthCheckType.CALCULATED:
+    case HealthCheckType.CLOUDWATCH_METRIC:
+    case HealthCheckType.RECOVERY_CONTROL:
+      throw new ValidationError(lit`HealthCheckSourceNotSupportedForType`,
+        `healthCheckSource is not supported for health checks of type ${props.type}; ` +
+        'a private endpoint health check must be HTTP, HTTPS, HTTP_STR_MATCH, HTTPS_STR_MATCH or TCP',
+        scope);
+    default:
+      break;
+  }
+  if (props.regions !== undefined && !Token.isUnresolved(props.regions) && props.regions.length > 0) {
+    throw new ValidationError(lit`RegionsNotSupportedForPrivateHealthCheck`,
+      'regions is not supported for a private endpoint health check', scope);
+  }
+  if (props.measureLatency === true) {
+    throw new ValidationError(lit`MeasureLatencyNotSupportedForPrivateHealthCheck`,
+      'measureLatency is not supported for a private endpoint health check', scope);
   }
 }
 

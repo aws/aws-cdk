@@ -1,0 +1,148 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F3006",
+          "description": "Unknown resource type 'AWS::Route53::HealthCheckSource'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/HealthCheckSource/Resource",
+              "constructFqn": "aws-cdk-lib.aws_route53.CfnHealthCheckSource",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "HealthCheckSourceB257148B"
+              }
+            }
+          ]
+        }
+      ],
+      "suppressedViolations": [
+        {
+          "ruleName": "W3010",
+          "description": "AvailabilityZone: Avoid hardcoding availability zones 'us-east-1a'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Best Practice"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet1/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcappSubnet1SubnetAE489B2F",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet1/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcchecksSubnet1Subnet3523FC24",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::W3010",
+          "reason": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe",
+          "acknowledgedAt": "aws-cdk-route53-health-check-source-all-props",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at Stack._silenceLiteralAzWarning (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)\n    at get availabilityZones (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:880:18)\n    at new Vpc (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:829:83)\n    at <anonymous> (/local/home/kafrica/github/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-route53/test/integ.health-check-source-all-props.js:57:13)\n    ...node internals..."
+        },
+        {
+          "ruleName": "W3010",
+          "description": "AvailabilityZone: Avoid hardcoding availability zones 'us-east-1b'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Best Practice"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet2/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcappSubnet2Subnet2449FB56",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet2/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcchecksSubnet2Subnet4B25833C",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::W3010",
+          "reason": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe",
+          "acknowledgedAt": "aws-cdk-route53-health-check-source-all-props",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at Stack._silenceLiteralAzWarning (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)\n    at get availabilityZones (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:880:18)\n    at new Vpc (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:829:83)\n    at <anonymous> (/local/home/kafrica/github/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-route53/test/integ.health-check-source-all-props.js:57:13)\n    ...node internals..."
+        },
+        {
+          "ruleName": "W3010",
+          "description": "AvailabilityZone: Avoid hardcoding availability zones 'us-east-1c'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Best Practice"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/appSubnet3/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcappSubnet3SubnetA33EA91E",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-route53-health-check-source-all-props/Vpc/checksSubnet3/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-route53-health-check-source-all-props.template.json",
+                "logicalId": "VpcchecksSubnet3Subnet10B216E8",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::W3010",
+          "reason": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe",
+          "acknowledgedAt": "aws-cdk-route53-health-check-source-all-props",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at Stack._silenceLiteralAzWarning (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)\n    at get availabilityZones (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:880:18)\n    at new Vpc (/local/home/kafrica/github/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:829:83)\n    at <anonymous> (/local/home/kafrica/github/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-route53/test/integ.health-check-source-all-props.js:57:13)\n    ...node internals..."
+        }
+      ]
+    }
+  ]
+}

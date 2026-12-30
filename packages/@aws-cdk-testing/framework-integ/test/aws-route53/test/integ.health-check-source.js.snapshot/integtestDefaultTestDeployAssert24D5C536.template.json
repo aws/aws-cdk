@@ -1,0 +1,220 @@
+{
+ "Resources": {
+  "AwsApiCallCloudControlGetResourcec5af9a22764fe2995374fd2bd4762c27": {
+   "Type": "Custom::DeployAssert@SdkCallCloudControlGetResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CloudControl",
+    "api": "GetResource",
+    "expected": "{\"$ObjectLike\":{\"ResourceDescription\":{\"$ObjectLike\":{\"Properties\":{\"$StringLike\":\"\\\"HealthCheckSourceStatus\\\":\\\"CREATE_COMPLETED\\\"\"}}}}}",
+    "parameters": {
+     "TypeName": "\"AWS::Route53::HealthCheckSource\"",
+     "Identifier": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-route53-health-check-source:ExportsOutputFnGetAttHealthCheckSourceB257148BArnBD4C0C4B"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1797293119086"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "cloudcontrolapi:GetResource"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "cloudformation:GetResource",
+          "route53:GetHealthCheckSource",
+          "route53:GetHealthCheck",
+          "route53:ListTagsForResource"
+         ],
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "cloudcontrolapi:GetResource"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "cloudformation:GetResource",
+          "route53:GetHealthCheckSource",
+          "route53:GetHealthCheck",
+          "route53:ListTagsForResource"
+         ],
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "ba8dfa46d310e76664d79640deb90e648bd58ad11454e954d42d8a96606e77ea.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallCloudControlGetResourceef6b08f6f8afcd35517e732c7e185bf3": {
+   "Type": "Custom::DeployAssert@SdkCallCloudControlGetResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "CloudControl",
+    "api": "GetResource",
+    "expected": "{\"$ObjectLike\":{\"ResourceDescription\":{\"$ObjectLike\":{\"Properties\":{\"$StringLike\":\"\\\"EndpointType\\\":\\\"PRIVATE\\\"\"}}}}}",
+    "parameters": {
+     "TypeName": "\"AWS::Route53::HealthCheck\"",
+     "Identifier": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "aws-cdk-route53-health-check-source:ExportsOutputRefPrivateHealthCheck14457EC64DD2EC4C"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1797293119088"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallCloudControlGetResourcec5af9a22764fe2995374fd2bd4762c27": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCloudControlGetResourcec5af9a22764fe2995374fd2bd4762c27",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallCloudControlGetResourceef6b08f6f8afcd35517e732c7e185bf3": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallCloudControlGetResourceef6b08f6f8afcd35517e732c7e185bf3",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "integ-test/DefaultTest": {
+      "stacks": [
+        "aws-cdk-route53-health-check-source"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "diffAssets": true,
+      "assertionStack": "integ-test/DefaultTest/DeployAssert",
+      "assertionStackName": "integtestDefaultTestDeployAssert24D5C536"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
