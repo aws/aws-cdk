@@ -391,6 +391,42 @@ describe('default GameLift rules', () => {
   });
 });
 
+describe('default Lambda layer rule', () => {
+  const layer = 'arn:aws:lambda:us-east-1:111111111111:layer:sample';
+
+  test.each([
+    { name: 'different versions of one layer', second: `${layer}:2`, rule: 'CDK-Lambda-001' },
+    { name: 'different versions in strict mode', second: `${layer}:2`, rule: 'CDK-Lambda-001', strict: true },
+    { name: 'the same version twice', second: `${layer}:1`, rule: 'F3037' },
+    { name: 'the same name in a different account', second: `${layer.replace('111111111111', '222222222222')}:2` },
+    { name: 'the same name in a different region', second: `${layer.replace('us-east-1', 'us-west-2')}:2` },
+    { name: 'a different layer', second: `${layer.replace(':sample', ':other')}:2` },
+    { name: 'a deployment-time parameter' },
+  ])('checks $name', ({ second, rule, strict }) => {
+    const app = testApp();
+    app.node.setContext(cxapi.VALIDATE_AGAINST_DEFAULT_RULES, strict ?? false);
+    const stack = new core.Stack(app, 'TestStack');
+    new core.CfnResource(stack, 'MyFunction', {
+      type: 'AWS::Lambda::Function',
+      properties: {
+        Code: { ZipFile: 'exports.handler = async () => {};' },
+        Handler: 'index.handler',
+        Role: 'arn:aws:iam::111111111111:role/test',
+        Runtime: 'nodejs22.x',
+        Layers: [`${layer}:1`, second ?? new core.CfnParameter(stack, 'LayerArn').valueAsString],
+      },
+    });
+
+    const findings = pluginViolations(loadValidationReport(app.synth()))
+      .filter(v => v.ruleName === 'CDK-Lambda-001' || v.ruleName === 'F3037');
+    expect(findings).toEqual(rule ? [expect.objectContaining({
+      ruleName: rule,
+      severity: strict ? 'error' : 'warning',
+      description: expect.stringContaining(rule === 'F3037' ? 'not unique' : 'multiple versions of the same layer'),
+    })] : []);
+  });
+});
+
 const FLEET_BASE = {
   Name: 'my-fleet',
   BuildId: 'build-1234',
