@@ -1,4 +1,3 @@
-import * as os from 'os';
 import * as path from 'path';
 import { LogLevel } from './types';
 
@@ -78,11 +77,16 @@ export class PackageManager {
     this.argsSeparator = props.argsSeparator;
   }
 
+  /**
+   * The command that runs a binary installed in the project
+   *
+   * The package manager is named without a file extension on every platform. On Windows
+   * it can be a `.cmd` shim (`npx`, or `pnpm` installed with npm) or an `.exe` (standalone
+   * `pnpm` or `bun`), so finding the right file is left to the shell.
+   */
   public runBinCommand(bin: string): string[] {
-    const [runCommand, ...runArgs] = this.runCommand;
     return [
-      os.platform() === 'win32' ? `${runCommand}.cmd` : runCommand,
-      ...runArgs,
+      ...this.runCommand,
       ...(this.argsSeparator ? [this.argsSeparator] : []),
       bin,
     ];

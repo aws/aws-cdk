@@ -2079,6 +2079,37 @@ test('Local bundling on Windows resolves the spawned executable to an Applicatio
   osPlatformMock.mockRestore();
 });
 
+test.each([
+  ['pnpm-lock.yaml', 'pnpm', "'exec' '--' 'esbuild'"],
+  ['bun.lock', 'bun', "'run' 'esbuild'"],
+  ['package-lock.json', 'npx', "'--no-install' 'esbuild'"],
+])('Local bundling on Windows with %s runs %s whether it is a .cmd or an .exe', (lockFile, runner, args) => {
+  // pnpm and bun can be installed as pnpm.exe and bun.exe, with no .cmd file next
+  // to them, so asking for pnpm.cmd or bun.cmd finds nothing.
+  // See https://github.com/aws/aws-cdk/issues/27654
+  const osPlatformMock = jest.spyOn(os, 'platform').mockReturnValue('win32');
+  const spawnSyncMock = jest.spyOn(child_process, 'spawnSync').mockReturnValue(spawnSyncMockReturnValue);
+
+  const bundler = new Bundling(stack, {
+    entry,
+    projectRoot,
+    depsLockFilePath: `/project/${lockFile}`,
+    runtime: STANDARD_RUNTIME,
+    architecture: Architecture.X86_64,
+  });
+
+  bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingImage });
+
+  expect(spawnSyncMock).toHaveBeenCalledWith(
+    'powershell.exe',
+    ['-NoProfile', '-Command', expect.stringContaining(`& (Get-Command '${runner}' -CommandType Application)[0].Source ${args}`)],
+    expect.anything(),
+  );
+
+  spawnSyncMock.mockRestore();
+  osPlatformMock.mockRestore();
+});
+
 test('Local bundling on Windows uses cmd for shell steps', () => {
   const osPlatformMock = jest.spyOn(os, 'platform').mockReturnValue('win32');
   const spawnSyncMock = jest.spyOn(child_process, 'spawnSync').mockReturnValue(spawnSyncMockReturnValue);

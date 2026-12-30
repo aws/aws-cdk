@@ -649,7 +649,7 @@ type BundlingStep =
  * Separates running the esbuild binary directly from running it through a package manager.
  */
 function esbuildCounter(esbuildRunner: string[]): string {
-  const program = esbuildRunner[0].replace(/\.cmd$/, '');
+  const program = esbuildRunner[0];
   const known = ['esbuild', 'npx', 'yarn', 'pnpm', 'bun'];
   return `NodejsFunction#esbuild:${known.includes(program) ? program : 'other'}`;
 }

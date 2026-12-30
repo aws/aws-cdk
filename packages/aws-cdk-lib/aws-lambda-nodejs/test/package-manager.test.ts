@@ -83,11 +83,17 @@ test('defaults to NPM', () => {
   expect(packageManager.lockFile).toEqual(LockFile.NPM);
 });
 
-test('Windows', () => {
+test.each([
+  [LockFile.NPM, ['npx', '--no-install', 'my-bin']],
+  [LockFile.YARN, ['yarn', 'run', 'my-bin']],
+  [LockFile.PNPM, ['pnpm', 'exec', '--', 'my-bin']],
+  [LockFile.BUN, ['bun', 'run', 'my-bin']],
+  [LockFile.BUN_LOCK, ['bun', 'run', 'my-bin']],
+])('Windows: %s does not assume that the package manager is a .cmd file', (lockFile, expected) => {
   const osPlatformMock = jest.spyOn(os, 'platform').mockReturnValue('win32');
 
-  const packageManager = PackageManager.fromLockFile('/path/to/whatever');
-  expect(packageManager.runBinCommand('my-bin')).toEqual(['npx.cmd', '--no-install', 'my-bin']);
+  const packageManager = PackageManager.fromLockFile(`/path/to/${lockFile}`);
+  expect(packageManager.runBinCommand('my-bin')).toEqual(expected);
 
   osPlatformMock.mockRestore();
 });
