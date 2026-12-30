@@ -11,7 +11,7 @@ import { Box } from './helpers-internal';
 import { memoizedGetter } from './helpers-internal/memoize';
 import type { IStringProducer } from './lazy';
 import { Lazy } from './lazy';
-import { templateStackOf } from './private/core-construct-finders';
+import { outermostNestingStack, templateHostOf, templateStackOf } from './private/core-construct-finders';
 import { generatePhysicalName, isGeneratedWhenNeededMarker } from './private/physical-name-generator';
 import { Reference } from './reference';
 import type { RemovalPolicy } from './removal-policy';
@@ -278,7 +278,7 @@ export abstract class Resource extends Construct implements IResource {
   protected getResourceNameAttribute(nameAttr: string) {
     return mimicReference(nameAttr, {
       produce: (context: IResolveContext) => {
-        const consumingStack = templateStackOf(context.scope);
+        const consumingStack = referenceResolvingStack(templateStackOf(context.scope), this.stack);
 
         if (this.stack.account !== consumingStack.account ||
           (this.stack.region !== consumingStack.region &&
@@ -312,7 +312,7 @@ export abstract class Resource extends Construct implements IResource {
   protected getResourceArnAttribute(arnAttr: string, arnComponents: ArnComponents) {
     return mimicReference(arnAttr, {
       produce: (context: IResolveContext) => {
-        const consumingStack = templateStackOf(context.scope);
+        const consumingStack = referenceResolvingStack(templateStackOf(context.scope), this.stack);
         if (this.stack.account !== consumingStack.account ||
           (this.stack.region !== consumingStack.region &&
             !consumingStack._crossRegionReferences)) {
@@ -350,4 +350,21 @@ function mimicReference(refSource: any, producer: IStringProducer): string {
       return producer.produce(context);
     }
   }(reference, reference.target, reference.displayName));
+}
+
+/**
+ * The stack in which a reference from the consumer to the producer is resolved.
+ *
+ * The account and region of a StackSet are always the `AWS::AccountId` and `AWS::Region` pseudo
+ * parameters, so comparing them with the environment of the producer would make every reference look
+ * like a cross-environment one, which needs a physical name. The value is resolved in the stack that
+ * contains the StackSet and passed to it as a template parameter, so compare with that stack instead,
+ * unless the producer is part of the same template deployment.
+ */
+function referenceResolvingStack(consumer: Stack, producer: Stack): Stack {
+  if (outermostNestingStack(consumer) === outermostNestingStack(producer)) {
+    return consumer;
+  }
+  const templateHost = templateHostOf(consumer);
+  return templateHost ? referenceResolvingStack(templateHost, producer) : consumer;
 }

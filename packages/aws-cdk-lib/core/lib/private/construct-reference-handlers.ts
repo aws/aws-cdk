@@ -21,6 +21,7 @@ import { ResolutionTypeHint } from '../type-hints';
 import { AssociatedData } from './associated-data';
 import type { CfnReference } from './cfn-reference';
 import { iterateTemplateCfnResources } from './construct-iteration';
+import type { EmbeddedStack } from './embedded-stack';
 import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 import { CfnParameter } from '../cfn-parameter';
@@ -295,7 +296,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       return {
         ...value,
         nestedParameterRef: namingRef,
-        expression: createNestedStackParameter(self as NestedStack, produceExportableString(value.expression.value), namingRef),
+        expression: createEmbeddedStackParameter(self as NestedStack, produceExportableString(value.expression.value), namingRef),
       };
     },
   }),
@@ -378,22 +379,22 @@ function createNestedStackOutput(producer: Stack, reference: Reference): Referen
  *
  * If it's a list, join it using the appropriate delimiter.
  */
-function produceExportableString(x: Reference): string {
+export function produceExportableString(x: Reference): string {
   return x.typeHint === ResolutionTypeHint.STRING_LIST
     ? Fn.join(STRING_LIST_REFERENCE_DELIMITER, Token.asList(x))
     : Token.asString(x);
 }
 
 /**
- * Adds a CloudFormation parameter to a nested stack and assigns it with the
- * value of the reference.
+ * Adds a CloudFormation parameter to a stack whose template is deployed by a resource of another
+ * stack and passes the value through that resource.
  */
-function createNestedStackParameter(nested: NestedStack, value: string, reference: Reference): ReferenceExpression {
-  const paramId = generateUniqueId(nested, reference, 'reference-to-');
-  let param = nested.node.tryFindChild(paramId) as CfnParameter;
+export function createEmbeddedStackParameter(stack: EmbeddedStack, value: string, reference: Reference): ReferenceExpression {
+  const paramId = generateUniqueId(stack, reference, 'reference-to-');
+  let param = stack.node.tryFindChild(paramId) as CfnParameter;
   if (!param) {
-    param = new CfnParameter(nested, paramId, { type: 'String' });
-    nested.setParameter(param.logicalId, value);
+    param = new CfnParameter(stack, paramId, { type: 'String' });
+    stack._setTemplateParameter(param.logicalId, value);
   }
 
   return {
@@ -543,7 +544,7 @@ function stackEnv(stack: Stack) {
 /**
  * Return a human readable version of this reference
  */
-function renderReference(ref: Reference) {
+export function renderReference(ref: Reference) {
   return `{${ref.target.node.path}[${ref.displayName}]}`;
 }
 

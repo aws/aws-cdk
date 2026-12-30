@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389": {
+      "source": {
+        "path": "asset.2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-0e612d82": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "046ec78ffd7ccd22816c005711b610ba32756ccd7b5b4c2f69adda3636185bf2": {
+      "displayName": "integtestDefaultTestDeployAssert24D5C536 Template",
+      "source": {
+        "path": "integtestDefaultTestDeployAssert24D5C536.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-0c8364bd": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "046ec78ffd7ccd22816c005711b610ba32756ccd7b5b4c2f69adda3636185bf2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

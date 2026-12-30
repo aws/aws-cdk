@@ -1,0 +1,161 @@
+{
+  "/integ-stackset-test": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-stackset-test.template.json"
+    }
+  ],
+  "/integ-stackset-test/StackSet": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-stackset-test/StackSet.AdminRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/integ-stackset-test/StackSet.Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetResource"
+    }
+  ],
+  "/integ-stackset-test/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-stackset-test/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-stackset-test/StackSet/TopicDisplayName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TopicDisplayName"
+    }
+  ],
+  "/integ-stackset-test/StackSet/IntegStackSetSNSTopic": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "displayName": "*"
+      }
+    }
+  ],
+  "/integ-stackset-test/StackSet/AdminRoleName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdminRoleName"
+    }
+  ],
+  "/integ-stackset-test/StackSet/AdminRoleArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AdminRoleArn"
+    }
+  ],
+  "/integ-stackset-test/StackSet/reference-to-integstacksettestStackSetAdminRoleC0FA4E9ARef": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "referencetointegstacksettestStackSetAdminRoleC0FA4E9ARef"
+    }
+  ],
+  "/integ-stackset-test/StackSet/reference-to-integstacksettestStackSetAdminRoleC0FA4E9AArn": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "referencetointegstacksettestStackSetAdminRoleC0FA4E9AArn"
+    }
+  ],
+  "/integ-stackset-test/StackSet.AdminRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetAdminRole60BC89F6"
+    }
+  ],
+  "/integ-stackset-test/StackSet.AdminRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/integ-stackset-test/StackSet/IntegStackSetSNSTopic/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "IntegStackSetSNSTopic360B333E"
+    }
+  ],
+  "/integ-stackset-test/StackSet.AdminRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "StackSetAdminRoleDefaultPolicyA86F14C6"
+    }
+  ]
+}
