@@ -1379,8 +1379,7 @@ be upstreamed to the validation engine later.
 
 ### Current rules
 
-The current rules cover Amazon GameLift resources
-(`packages/aws-cdk-lib/core/lib/validation/rules/gamelift-fleet.rego`):
+The current rules cover Amazon GameLift and AWS Lambda resources:
 
 | Rule ID | Checks |
 |---------|--------|
@@ -1391,6 +1390,7 @@ The current rules cover Amazon GameLift resources
 | `CDK-GameLift-005` | An alias with `TERMINAL` routing does not reference a fleet |
 | `CDK-GameLift-006` | A fleet referencing a Windows build launches server processes from `C:\game` |
 | `CDK-GameLift-007` | A fleet referencing a Linux build launches server processes from `/local/game` |
+| `CDK-Lambda-001` | A function references at most one version of each Lambda layer when the layer ARNs are literal |
 
 The fleet rules (001–003) catch deployment failures: the GameLift API rejects
 these values, rolling back the stack mid-deployment. The alias rules (004–005)
