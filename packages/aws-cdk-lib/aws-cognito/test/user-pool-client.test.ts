@@ -1,7 +1,8 @@
 import { Match, Template } from '../../assertions';
 import { Role, ServicePrincipal } from '../../aws-iam';
 import { CfnApp } from '../../aws-pinpoint';
-import { Stack, Duration } from '../../core';
+import type { CfnElement } from '../../core';
+import { Stack, Duration, Validations } from '../../core';
 import type { AnalyticsConfiguration } from '../lib';
 import { OAuthScope, ResourceServerScope, UserPool, UserPoolClient, UserPoolClientIdentityProvider, UserPoolIdentityProvider, ClientAttributes } from '../lib';
 
@@ -1717,6 +1718,135 @@ describe('User Pool Client', () => {
           'ALLOW_REFRESH_TOKEN_AUTH',
         ],
       });
+    });
+  });
+
+  describe('publish secrets in Secrets Manager', () => {
+    function createStack(): Stack {
+      const stack = new Stack();
+      // TODO: Remove these acknowledgements once the bundled CFN validation schema includes PublishSecretsInAWSSecretsManager and ClientSecretArn
+      Validations.of(stack).acknowledge(
+        { id: 'CloudFormation-Validate::F3002', reason: 'PublishSecretsInAWSSecretsManager is a newly launched property not yet in the bundled schema' },
+        { id: 'CloudFormation-Validate::E9004', reason: 'ClientSecretArn is a newly launched attribute not yet in the bundled schema' },
+      );
+      return stack;
+    }
+
+    test('is not set by default', () => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+
+      // WHEN
+      const client = new UserPoolClient(stack, 'Client', {
+        userPool: pool,
+        generateSecret: true,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        GenerateSecret: true,
+        PublishSecretsInAWSSecretsManager: Match.absent(),
+      });
+      expect(client.managedSecret).toBeUndefined();
+    });
+
+    test('publishes the client secret and exposes the managed secret', () => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+
+      // WHEN
+      const client = pool.addClient('Client', {
+        generateSecret: true,
+        publishSecretsInAwsSecretsManager: true,
+      });
+
+      // THEN
+      const clientLogicalId = stack.getLogicalId(client.node.defaultChild as CfnElement);
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        GenerateSecret: true,
+        PublishSecretsInAWSSecretsManager: true,
+      });
+      expect(client.managedSecret).toBeDefined();
+      expect(stack.resolve(client.managedSecret!.secretArn)).toEqual({
+        'Fn::GetAtt': [clientLogicalId, 'ClientSecretArn'],
+      });
+      expect(stack.resolve(client.managedSecret!.secretFullArn)).toEqual({
+        'Fn::GetAtt': [clientLogicalId, 'ClientSecretArn'],
+      });
+    });
+
+    test('sets publishSecretsInAwsSecretsManager to false when explicitly disabled', () => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+
+      // WHEN
+      const client = pool.addClient('Client', {
+        generateSecret: true,
+        publishSecretsInAwsSecretsManager: false,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        PublishSecretsInAWSSecretsManager: false,
+      });
+      expect(client.managedSecret).toBeUndefined();
+    });
+
+    test('managed secret can be granted read access', () => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+      const role = new Role(stack, 'Role', {
+        assumedBy: new ServicePrincipal('lambda.amazonaws.com'),
+      });
+      const client = pool.addClient('Client', {
+        generateSecret: true,
+        publishSecretsInAwsSecretsManager: true,
+      });
+
+      // WHEN
+      client.managedSecret!.grantRead(role);
+
+      // THEN
+      const clientLogicalId = stack.getLogicalId(client.node.defaultChild as CfnElement);
+      Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: [{
+            Action: ['secretsmanager:GetSecretValue', 'secretsmanager:DescribeSecret'],
+            Effect: 'Allow',
+            Resource: { 'Fn::GetAtt': [clientLogicalId, 'ClientSecretArn'] },
+          }],
+        },
+      });
+    });
+
+    test.each([false, undefined])('fails when generateSecret is %s', (generateSecret) => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+
+      // WHEN / THEN
+      expect(() => pool.addClient('Client', {
+        generateSecret,
+        publishSecretsInAwsSecretsManager: true,
+      })).toThrow('publishSecretsInAwsSecretsManager requires generateSecret to be set to true');
+    });
+
+    test('fails to access userPoolClientSecret when the secret is published to Secrets Manager', () => {
+      // GIVEN
+      const stack = createStack();
+      const pool = new UserPool(stack, 'Pool');
+      const client = pool.addClient('Client', {
+        generateSecret: true,
+        publishSecretsInAwsSecretsManager: true,
+      });
+
+      // WHEN / THEN
+      expect(() => client.userPoolClientSecret).toThrow('userPoolClientSecret is not available when publishSecretsInAwsSecretsManager is set to true, use managedSecret instead');
+      expect(Template.fromStack(stack).findResources('Custom::DescribeCognitoUserPoolClient')).toEqual({});
     });
   });
 });

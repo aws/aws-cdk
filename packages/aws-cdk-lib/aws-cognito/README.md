@@ -989,6 +989,26 @@ const userPoolClient = new cognito.UserPoolClient(this, 'UserPoolClient', {
 const secret = userPoolClient.userPoolClientSecret;
 ```
 
+Amazon Cognito can store the client secret in AWS Secrets Manager and rotate it for you. Set
+`publishSecretsInAwsSecretsManager: true` together with `generateSecret: true`. Amazon Cognito
+creates a managed secret named `cognito-idp!<client-id>` and rotates it automatically. The secret
+is exposed as `managedSecret`, so you can grant read access to it:
+
+```ts
+declare const pool: cognito.UserPool;
+declare const fn: lambda.Function;
+
+const client = pool.addClient('ConfidentialClient', {
+  generateSecret: true,
+  publishSecretsInAwsSecretsManager: true,
+});
+
+client.managedSecret!.grantRead(fn);
+```
+
+When `publishSecretsInAwsSecretsManager` is enabled, `userPoolClientSecret` is not available. Read the
+client secret from `managedSecret` instead.
+
 If you set `enablePropagateAdditionalUserContextData: true`, you can collect and pass
 information about your user's session to Amazon Cognito advanced security
 when you use the API to sign them up, sign them in, and reset their password.

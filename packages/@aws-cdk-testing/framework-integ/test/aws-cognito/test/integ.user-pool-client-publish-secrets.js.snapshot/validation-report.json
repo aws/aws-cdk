@@ -1,0 +1,88 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F3002",
+          "description": "PublishSecretsInAWSSecretsManager: Additional properties are not allowed ('PublishSecretsInAWSSecretsManager' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-user-pool-client-publish-secrets/Pool/Client/Resource",
+              "constructFqn": "aws-cdk-lib.aws_cognito.CfnUserPoolClient",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-user-pool-client-publish-secrets.template.json",
+                "logicalId": "PoolClient8A3E5EB7",
+                "propertyPaths": [
+                  "Properties.PublishSecretsInAWSSecretsManager"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ruleName": "F6101",
+          "description": "Outputs/ManagedSecretArn/Value.Fn::GetAtt.1: 'ClientSecretArn' is not one of ['ClientId', 'ClientSecret', 'Name']",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-user-pool-client-publish-secrets",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "0.0.0"
+            }
+          ]
+        },
+        {
+          "ruleName": "F6101",
+          "description": "Outputs/ExportsOutputFnGetAttPoolClient8A3E5EB7ClientSecretArn1BC70CBA/Value.Fn::GetAtt.1: 'ClientSecretArn' is not one of ['ClientId', 'ClientSecret', 'Name']",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-user-pool-client-publish-secrets",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "0.0.0"
+            }
+          ]
+        },
+        {
+          "ruleName": "E9004",
+          "description": "PolicyDocument.Statement.0.Resource: 'ClientSecretArn' is not one of ['ClientId', 'ClientSecret', 'Name']",
+          "suggestedFix": "Check the resource type documentation for valid GetAtt attributes",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Intrinsic Function"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-user-pool-client-publish-secrets/Role/DefaultPolicy/Resource",
+              "constructFqn": "aws-cdk-lib.aws_iam.CfnPolicy",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "integ-user-pool-client-publish-secrets.template.json",
+                "logicalId": "RoleDefaultPolicy5FFB7DAB",
+                "propertyPaths": [
+                  "Properties.PolicyDocument.Statement.0.Resource"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

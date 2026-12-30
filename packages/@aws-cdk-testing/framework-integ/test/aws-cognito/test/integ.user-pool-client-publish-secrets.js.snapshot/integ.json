@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "integ-user-pool-client-publish-secrets-test/DefaultTest": {
+      "stacks": [
+        "integ-user-pool-client-publish-secrets"
+      ],
+      "assertionStack": "integ-user-pool-client-publish-secrets-test/DefaultTest/DeployAssert",
+      "assertionStackName": "integuserpoolclientpublishsecretstestDefaultTestDeployAssert00D4EDBF"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}
