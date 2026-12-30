@@ -2598,17 +2598,42 @@ describe('CDK-Created-Guardrail', () => {
         }).toThrow(/name must be 100 characters or less/);
       });
 
-      test('throws error for custom topic with definition too long', () => {
-        expect(() => {
-          new bedrock.Guardrail(stack, 'TestGuardrail', {
-            guardrailName: 'TestGuardrail',
-            deniedTopics: [bedrock.Topic.custom({
-              name: 'test-topic',
-              definition: 'a'.repeat(1001),
-              examples: ['example 1'],
-            })],
-          });
-        }).toThrow(/definition must be 1000 characters or less/);
+      test('validates topic definition length per tier, addDeniedTopicFilter, built-in topics, and token tier', () => {
+        const mkTopic = (len: number, name = 'test-topic') => bedrock.Topic.custom({ name, definition: 'a'.repeat(len), examples: ['example 1'] });
+        const stdProps = {
+          guardrailName: 'StdGuardrail',
+          topicsTierConfig: bedrock.TierConfig.STANDARD,
+          crossRegionConfig: { guardrailProfileArn: `arn:${core.Aws.PARTITION}:bedrock:us-east-1:123456789012:guardrail-profile/my-profile` },
+        };
+
+        expect(() => new bedrock.Guardrail(stack, 'G1', { guardrailName: 'G1', deniedTopics: [mkTopic(201)] }))
+          .toThrow(/definition for topic "test-topic" is 201 characters long but must be 200 characters or less for the CLASSIC tier.*TierConfig\.STANDARD/);
+        expect(() => new bedrock.Guardrail(stack, 'G2', { guardrailName: 'G2', topicsTierConfig: bedrock.TierConfig.CLASSIC, deniedTopics: [mkTopic(201)] }))
+          .toThrow(/200 characters or less for the CLASSIC tier/);
+        expect(() => new bedrock.Guardrail(stack, 'G3', { guardrailName: 'G3', deniedTopics: [mkTopic(200)] })).not.toThrow();
+
+        expect(() => new bedrock.Guardrail(stack, 'ValidStd', { ...stdProps, deniedTopics: [mkTopic(1000)] })).not.toThrow();
+        expect(() => new bedrock.Guardrail(stack, 'InvalidStd', { ...stdProps, deniedTopics: [mkTopic(1001)] }))
+          .toThrow(/1000 characters or less for the STANDARD tier/);
+
+        const classic = new bedrock.Guardrail(stack, 'ClassicAdded', { guardrailName: 'ClassicAdded' });
+        expect(() => classic.addDeniedTopicFilter(mkTopic(201, 'added'))).toThrow(/200 characters or less for the CLASSIC tier/);
+        const standard = new bedrock.Guardrail(stack, 'StdAdded', stdProps);
+        expect(() => standard.addDeniedTopicFilter(mkTopic(1000, 'added'))).not.toThrow();
+        expect(() => standard.addDeniedTopicFilter(mkTopic(1001, 'added'))).toThrow(/1000 characters or less for the STANDARD tier/);
+
+        const tierToken = core.Token.asString(core.Fn.ref('TierParam')) as bedrock.TierConfig;
+        expect(() => new bedrock.Guardrail(stack, 'Tok', { guardrailName: 'Tok', topicsTierConfig: tierToken, deniedTopics: [mkTopic(250)] }))
+          .not.toThrow();
+        for (const [id, topic] of [
+          ['Fin', bedrock.Topic.FINANCIAL_ADVICE],
+          ['Inapp', bedrock.Topic.INAPPROPRIATE_CONTENT],
+          ['Legal', bedrock.Topic.LEGAL_ADVICE],
+          ['Med', bedrock.Topic.MEDICAL_ADVICE],
+          ['Pol', bedrock.Topic.POLITICAL_ADVICE],
+        ] as const) {
+          expect(() => new bedrock.Guardrail(stack, `Builtin${id}`, { guardrailName: `Builtin${id}`, deniedTopics: [topic] })).not.toThrow();
+        }
       });
 
       test('throws error for custom topic with too many examples', () => {

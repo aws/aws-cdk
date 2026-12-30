@@ -16,6 +16,11 @@ import type { Construct } from 'constructs';
 import * as filters from './guardrail-filters';
 import { GuardrailVersion } from './guardrail-version';
 
+const MAX_TOPIC_DEFINITION_LENGTH: Record<filters.TierConfig, number> = {
+  [filters.TierConfig.CLASSIC]: 200,
+  [filters.TierConfig.STANDARD]: 1000,
+};
+
 /******************************************************************************
  *                              COMMON
  *****************************************************************************/
@@ -1296,9 +1301,19 @@ export class Guardrail extends GuardrailBase {
         throw new ValidationError(lit`TopicNameTooLong`, `${prefix}: name must be 100 characters or less`, this);
       }
 
-      // Validate definition length
-      if (!Token.isUnresolved(topic.definition) && topic.definition.length > 1000) {
-        throw new ValidationError(lit`TopicDefinitionTooLong`, `${prefix}: definition must be 1000 characters or less`, this);
+      // Validate definition length (tier-conditional: 200 on CLASSIC, 1000 on STANDARD)
+      if (!Token.isUnresolved(topic.definition) && !Token.isUnresolved(this.topicsTierConfig)) {
+        const maxDefinitionLength = MAX_TOPIC_DEFINITION_LENGTH[this.topicsTierConfig];
+        if (maxDefinitionLength !== undefined && topic.definition.length > maxDefinitionLength) {
+          const hint = maxDefinitionLength < MAX_TOPIC_DEFINITION_LENGTH[filters.TierConfig.STANDARD]
+            ? `; shorten the definition or set topicsTierConfig to TierConfig.STANDARD (requires crossRegionConfig) to allow up to ${MAX_TOPIC_DEFINITION_LENGTH[filters.TierConfig.STANDARD]} characters`
+            : '';
+          throw new ValidationError(
+            lit`TopicDefinitionTooLong`,
+            `${prefix}: definition for topic ${JSON.stringify(topic.name)} is ${topic.definition.length} characters long but must be ${maxDefinitionLength} characters or less for the ${this.topicsTierConfig} tier${hint}`,
+            this,
+          );
+        }
       }
 
       // Validate examples if provided
