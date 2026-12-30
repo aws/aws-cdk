@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.280.1](https://github.com/aws/aws-cdk/compare/v2.280.0...v2.280.1) (2026-12-30)
+
 ## [2.280.0](https://github.com/aws/aws-cdk/compare/v2.279.0...v2.280.0) (2026-12-28)
 
 
