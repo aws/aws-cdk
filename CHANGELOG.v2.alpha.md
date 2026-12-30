@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.280.1-alpha.0](https://github.com/aws/aws-cdk/compare/v2.280.0-alpha.0...v2.280.1-alpha.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **mixins-preview:** code examples are missing translations ([#40307](https://github.com/aws/aws-cdk/issues/40307)) ([b491c70](https://github.com/aws/aws-cdk/commit/b491c70a587551730d2d9e0030227475f83ea1ed))
+
 ## [2.280.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.279.0-alpha.0...v2.280.0-alpha.0) (2026-12-28)
 
 
