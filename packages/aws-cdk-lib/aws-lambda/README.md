@@ -1544,7 +1544,7 @@ Each helper function expects a version value from a corresponding enum-like clas
 * `AdotLambdaLayerJavaAutoInstrumentationSdkVersion`
 * `AdotLambdaLayerGenericSdkVersion`
 
-For more examples, see our [the integration test](test/integ.lambda-adot.ts).
+For more examples, see [the integration test](https://github.com/aws/aws-cdk/blob/main/packages/%40aws-cdk-testing/framework-integ/test/aws-lambda/test/integ.lambda-adot.ts).
 
 If you want to retrieve the ARN of a legacy ADOT Lambda layer without enabling ADOT in a Lambda function:
 
