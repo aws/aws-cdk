@@ -1,0 +1,83 @@
+{
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "emitRefStrengthHint (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:307:56)",
+        "Object.consumeOuterValue (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:119:13)",
+        "transportExpression (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:34)",
+        "synthesize (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
+        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
+        "App.synth (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "Object.<anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/custom-resources/test/provider-framework/integ.provider-framework-timeout.js:87:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1521:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1623:10)",
+        "Module.load (node:internal/modules/cjs/loader:1266:32)",
+        "Module._load (node:internal/modules/cjs/loader:1091:12)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)",
+        "node:internal/main/run_main_module:28:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ProviderFrameworkTimeoutTestDefaultTestDeployAssertAF827DCF.template.json"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/AwsApiCallSSMgetParameter1364b6c52e46063c1dd1286b53008b05/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/AwsApiCallSSMgetParameter1364b6c52e46063c1dd1286b53008b05/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallSSMgetParameter1364b6c52e46063c1dd1286b53008b05"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert/AwsApiCallSSMgetParameter1364b6c52e46063c1dd1286b53008b05/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallSSMgetParameter1364b6c52e46063c1dd1286b53008b05"
+    }
+  ]
+}

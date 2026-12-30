@@ -1,0 +1,171 @@
+{
+  "/ProviderFrameworkTimeoutStack": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::E3717": "AWS Lambda supports a timeout of up to 30 minutes"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/Users/masatomonomura/cdk/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:106:18)",
+        "    at <anonymous> (/Users/masatomonomura/cdk/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/custom-resources/test/provider-framework/integ.provider-framework-timeout.js:55:37)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ProviderFrameworkTimeoutStack.template.json"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/OnEvent": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Resource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Result": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/OnEvent/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/OnEvent/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OnEvent74718524"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Resource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Resource"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Result/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Result844B5F33"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Exports/Output{\"Ref\":\"Result844B5F33\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefResult844B5F33B6312418"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/OnEvent/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "OnEventServiceRole6D9476C1"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ProviderframeworkonEvent83C1D0A7"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ProviderframeworkonEventServiceRole9FF04296"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/ServiceRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/Code/AssetBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ProviderFrameworkTimeoutStack/Provider/framework-onEvent/ServiceRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ProviderframeworkonEventServiceRoleDefaultPolicy48CD2133"
+    }
+  ]
+}

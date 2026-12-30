@@ -364,14 +364,28 @@ new lambda.Function(this, 'OnEventHandler', {
 ### Timeouts
 
 Users are responsible to define the timeouts for the AWS Lambda functions for
-user-defined handlers. It is recommended not to exceed a **14 minutes** timeout,
-since all framework functions are configured to time out after 15 minutes, which
-is the maximal AWS Lambda timeout.
+user-defined handlers. The framework functions wait for the user-defined
+handlers to return, and time out after 15 minutes by default. It is recommended
+not to exceed a **14 minutes** timeout for the user-defined handlers.
 
 If your operation takes over **14 minutes**, the recommended approach is to
 implement an [asynchronous provider](#asynchronous-providers-iscomplete), and
 then configure the timeouts for the asynchronous retries through the
 `queryInterval` and the `totalTimeout` options.
+
+If you can't split the operation into asynchronous retries, you can set
+`frameworkLambdaTimeout` to raise the timeout of the framework functions, up to
+the maximum timeout of AWS Lambda. Set it to at least the timeout of your
+handlers:
+
+```ts
+declare const onEvent: lambda.Function;
+
+const provider = new cr.Provider(this, 'MyProvider', {
+  onEventHandler: onEvent,
+  frameworkLambdaTimeout: Duration.minutes(30),
+});
+```
 
 ### Provider Framework Examples
 

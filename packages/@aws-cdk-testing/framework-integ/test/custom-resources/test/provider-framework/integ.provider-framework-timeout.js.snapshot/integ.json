@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "ProviderFrameworkTimeoutTest/DefaultTest": {
+      "stacks": [
+        "ProviderFrameworkTimeoutStack"
+      ],
+      "assertionStack": "ProviderFrameworkTimeoutTest/DefaultTest/DeployAssert",
+      "assertionStackName": "ProviderFrameworkTimeoutTestDefaultTestDeployAssertAF827DCF"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}
