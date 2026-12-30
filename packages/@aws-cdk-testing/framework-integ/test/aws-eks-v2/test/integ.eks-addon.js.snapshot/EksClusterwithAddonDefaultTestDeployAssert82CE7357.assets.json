@@ -1,16 +1,30 @@
 {
   "version": "56.0.0",
   "files": {
-    "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22": {
+    "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d": {
+      "source": {
+        "path": "asset.474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-a25afaca": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "316faf78c2bdeca7af2b9ec47236525080392b9545d434502f141aa9dd0412b9": {
       "displayName": "EksClusterwithAddonDefaultTestDeployAssert82CE7357 Template",
       "source": {
         "path": "EksClusterwithAddonDefaultTestDeployAssert82CE7357.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-d8d86b35": {
+        "current_account-current_region-15d5afae": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "21fbb51d7b23f6a6c262b46a9caee79d744a3ac019fd45422d988b96d44b2a22.json",
+          "objectKey": "316faf78c2bdeca7af2b9ec47236525080392b9545d434502f141aa9dd0412b9.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

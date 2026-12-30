@@ -1,6 +1,7 @@
 import type { Construct } from 'constructs';
 import type { ICluster } from './cluster';
 import { CfnAddon } from './eks.generated';
+import type * as iam from '../../aws-iam';
 import type { IResource, RemovalPolicy } from '../../core';
 import { ArnFormat, Resource, Stack, Fn } from '../../core';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
@@ -58,6 +59,44 @@ export interface AddonProps {
    * @default - Use default configuration.
    */
   readonly configurationValues?: Record<string, any>;
+  /**
+   * The namespace configuration for the addon.
+   * This specifies the Kubernetes namespace where the addon is installed.
+   * Changing this value replaces the add-on.
+   *
+   * @default - Use addon's default namespace.
+   */
+  readonly namespace?: string;
+  /**
+   * An array of EKS Pod Identity associations owned by the add-on.
+   *
+   * Requires the EKS Pod Identity Agent on the cluster (see `Cluster.eksPodIdentityAgent`).
+   * If `serviceAccountRole` is also specified, Amazon EKS uses the Pod Identity associations
+   * when the agent is installed, and `serviceAccountRole` otherwise.
+   *
+   * @default - No Pod Identity associations.
+   */
+  readonly podIdentityAssociations?: AddonPodIdentityAssociation[];
+  /**
+   * How to resolve field value conflicts for an Amazon EKS add-on.
+   *
+   * @default - ResolveConflicts is not set; Amazon EKS applies its default conflict handling.
+   */
+  readonly resolveConflicts?: ResolveConflictsType;
+  /**
+   * The IAM role to bind to the add-on's service account (IRSA).
+   *
+   * The role must have the IAM permissions the add-on needs. To use this, the cluster
+   * must have an IAM OpenID Connect (OIDC) provider, for example by referencing
+   * `cluster.openIdConnectProvider`, and the role must trust that provider.
+   *
+   * If `podIdentityAssociations` is also specified, Amazon EKS ignores this role when the
+   * EKS Pod Identity Agent is installed on the cluster.
+   *
+   * @default - No IRSA role is bound. The add-on uses the credentials of its Pod Identity associations,
+   * if any, and otherwise the permissions of the node IAM role.
+   */
+  readonly serviceAccountRole?: iam.IRoleRef;
 
   /**
    * The removal policy applied to the EKS add-on.
@@ -87,6 +126,49 @@ export interface AddonAttributes {
    * The name of the Amazon EKS cluster the addon is associated with.
    */
   readonly clusterName: string;
+}
+
+/**
+ * How to resolve field value conflicts for an Amazon EKS add-on.
+ */
+export enum ResolveConflictsType {
+  /**
+   * If the self-managed version of the add-on is installed on your cluster,
+   * Amazon EKS doesn't change the value. Creation of the add-on might fail.
+   */
+  NONE = 'NONE',
+  /**
+   * If the self-managed version of the add-on is installed on your cluster
+   * and the Amazon EKS default value is different than the existing value,
+   * Amazon EKS changes the value to the Amazon EKS default value.
+   */
+  OVERWRITE = 'OVERWRITE',
+  /**
+   * This is similar to the NONE option.
+   * If the self-managed version of the add-on is installed on your cluster
+   * Amazon EKS doesn't change the add-on resource properties.
+   * Creation of the add-on might fail if conflicts are detected.
+   * This option works differently during the update operation.
+   */
+  PRESERVE = 'PRESERVE',
+}
+
+/**
+ * An EKS Pod Identity association that binds an IAM role to a Kubernetes service account for the add-on.
+ */
+export interface AddonPodIdentityAssociation {
+  /**
+   * The IAM role to associate with the service account.
+   *
+   * The role's trust policy must allow `pods.eks.amazonaws.com` to perform both
+   * `sts:AssumeRole` and `sts:TagSession`.
+   */
+  readonly role: iam.IRoleRef;
+
+  /**
+   * The name of the Kubernetes service account inside the cluster to associate the IAM credentials with.
+   */
+  readonly serviceAccount: string;
 }
 
 /**
@@ -174,12 +256,23 @@ export class Addon extends Resource implements IAddon {
 
     this.clusterName = props.cluster.clusterName;
 
+    const podIdentityAssociations = props.podIdentityAssociations && props.podIdentityAssociations.length > 0
+      ? props.podIdentityAssociations.map(value => ({
+        roleArn: value.role.roleRef.roleArn,
+        serviceAccount: value.serviceAccount,
+      }))
+      : undefined;
+
     this.resource = new CfnAddon(this, 'Resource', {
       addonName: props.addonName,
       clusterName: this.clusterName,
       addonVersion: props.addonVersion,
       preserveOnDelete: props.preserveOnDelete,
       configurationValues: this.stack.toJsonString(props.configurationValues),
+      namespaceConfig: props.namespace ? { namespace: props.namespace } : undefined,
+      podIdentityAssociations: podIdentityAssociations,
+      resolveConflicts: props.resolveConflicts,
+      serviceAccountRoleArn: props.serviceAccountRole?.roleRef.roleArn,
     });
 
     if (props.removalPolicy) {
