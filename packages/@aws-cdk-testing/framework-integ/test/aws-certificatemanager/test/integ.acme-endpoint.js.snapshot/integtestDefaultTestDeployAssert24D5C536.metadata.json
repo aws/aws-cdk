@@ -1,0 +1,262 @@
+{
+  "/integ-test/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "emitRefStrengthHint (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:307:56)",
+        "Object.consumeOuterValue (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:119:13)",
+        "transportExpression (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:34)",
+        "synthesize (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:64:34)",
+        "App.synth (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:192:92)",
+        "App.synth (/Users/feng.he/Workspace/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:205:27)",
+        "Object.<anonymous> (/Users/feng.he/Workspace/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-certificatemanager/test/integ.acme-endpoint.js:142:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1871:14)",
+        "Object..js (node:internal/modules/cjs/loader:2002:10)",
+        "Module.load (node:internal/modules/cjs/loader:1594:32)",
+        "Module._load (node:internal/modules/cjs/loader:1396:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integtestDefaultTestDeployAssert24D5C536.template.json"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction76b3e830a873425f8453eddd85c86925/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/WaitFor/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/WaitFor/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitFor46BCB538"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/WaitFor/IsCompleteProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForIsCompleteProviderInvokeF869FAA4"
+    }
+  ],
+  "/integ-test/DefaultTest/DeployAssert/AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7/WaitFor/TimeoutProvider/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForTimeoutProviderInvoke41636C75"
+    }
+  ]
+}

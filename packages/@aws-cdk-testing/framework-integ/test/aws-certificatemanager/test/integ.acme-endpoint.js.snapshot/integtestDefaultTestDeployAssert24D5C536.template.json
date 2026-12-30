@@ -1,0 +1,660 @@
+{
+ "Resources": {
+  "AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeEndpoint",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeEndpoint",
+    "expected": "{\"$ObjectLike\":{\"AcmeEndpoint\":{\"Status\":\"ACTIVE\",\"AuthorizationBehavior\":\"PRE_APPROVED\",\"Contact\":\"REQUIRED\"}}}",
+    "parameters": {
+     "AcmeEndpointArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttAcmeEndpoint78A75014AcmeEndpointArn599AA168"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495613"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "acm:DescribeAcmeEndpoint"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "acm:DescribeAcmeDomainValidation"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "states:StartExecution"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "acm:DescribeAcmeExternalAccountBinding"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "acm:DescribeAcmeEndpoint"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "acm:DescribeAcmeDomainValidation"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "acm:DescribeAcmeExternalAccountBinding"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs26.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "7d953250fa0b8b6b47e084fc2d1fef6701f3d02eecfd3c1d04319b350b5a6b97.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeDomainValidation",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeDomainValidation",
+    "expected": "{\"$ObjectLike\":{\"AcmeDomainValidation\":{\"DomainName\":\"example.com\",\"Status\":\"VALID\",\"PrevalidationType\":\"DNS\",\"PrevalidationDetails\":{\"DnsPrevalidation\":{\"HostedZoneId\":\"Z23ABC4XYZL05B\",\"DomainScope\":{\"ExactDomain\":\"ENABLED\",\"Subdomains\":\"ENABLED\",\"Wildcards\":\"DISABLED\"}}}}}}",
+    "stateMachineArn": {
+     "Ref": "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitFor46BCB538"
+    },
+    "parameters": {
+     "AcmeDomainValidationArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttAcmeEndpointDomainValidationB4B5D601Arn40FBD77A"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495613"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForIsCompleteProviderInvokeF869FAA4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE",
+      "Arn"
+     ]
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForTimeoutProviderInvoke41636C75": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA",
+      "Arn"
+     ]
+    },
+    "Principal": {
+     "Fn::GetAtt": [
+      "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "states.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "Policies": [
+     {
+      "PolicyName": "InlineInvokeFunctions",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": "lambda:InvokeFunction",
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::GetAtt": [
+            "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE",
+            "Arn"
+           ]
+          },
+          {
+           "Fn::GetAtt": [
+            "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA",
+            "Arn"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitFor46BCB538": {
+   "Type": "AWS::StepFunctions::StateMachine",
+   "Properties": {
+    "DefinitionString": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"StartAt\":\"framework-isComplete-task\",\"States\":{\"framework-isComplete-task\":{\"End\":true,\"Retry\":[{\"ErrorEquals\":[\"States.ALL\"],\"IntervalSeconds\":15,\"MaxAttempts\":20,\"BackoffRate\":1}],\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"framework-onTimeout-task\"}],\"Type\":\"Task\",\"Resource\":\"",
+       {
+        "Fn::GetAtt": [
+         "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE",
+         "Arn"
+        ]
+       },
+       "\"},\"framework-onTimeout-task\":{\"End\":true,\"Type\":\"Task\",\"Resource\":\"",
+       {
+        "Fn::GetAtt": [
+         "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA",
+         "Arn"
+        ]
+       },
+       "\"}}}"
+      ]
+     ]
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7WaitForRole130679F6"
+   ]
+  },
+  "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "acm:DescribeAcmeDomainValidation"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction76b3e830a873425f8453eddd85c86925Handler81461ECE": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs26.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "7d953250fa0b8b6b47e084fc2d1fef6701f3d02eecfd3c1d04319b350b5a6b97.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.isComplete",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction76b3e830a873425f8453eddd85c86925Role918961BB",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   }
+  },
+  "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aHandlerADF3E6EA": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs26.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "7d953250fa0b8b6b47e084fc2d1fef6701f3d02eecfd3c1d04319b350b5a6b97.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.onTimeout",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41aRoleB84BD8CE",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeExternalAccountBi",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeExternalAccountBinding",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$ObjectLike\":{\"ExternalAccountBinding\":{\"AcmeEndpointArn\":\"",
+       {
+        "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttAcmeEndpoint78A75014AcmeEndpointArn599AA168"
+       },
+       "\",\"RoleArn\":\"",
+       {
+        "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttAcmeEndpointExternalAccountBindingRole0260ADC0Arn7937706D"
+       },
+       "\",\"ExpiresAt\":{\"$ObjectLike\":{}}}}}"
+      ]
+     ]
+    },
+    "parameters": {
+     "AcmeExternalAccountBindingArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttAcmeEndpointExternalAccountBinding05A661BFAcmeExternalAccountBindingArnDCC110F1"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495614"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeEndpoint",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeEndpoint",
+    "expected": "{\"$ObjectLike\":{\"AcmeEndpoint\":{\"Status\":\"ACTIVE\",\"Contact\":\"REQUIRED\"}}}",
+    "parameters": {
+     "AcmeEndpointArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttMinimalAcmeEndpoint5DDCBDA0AcmeEndpointArn8D66DF19"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495614"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeDomainValidation",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeDomainValidation",
+    "expected": "{\"$ObjectLike\":{\"AcmeDomainValidation\":{\"DomainName\":\"example.com\",\"PrevalidationDetails\":{\"DnsPrevalidation\":{\"DomainScope\":{\"ExactDomain\":\"ENABLED\",\"Subdomains\":\"DISABLED\",\"Wildcards\":\"DISABLED\"}}}}}}",
+    "parameters": {
+     "AcmeDomainValidationArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttMinimalAcmeEndpointMinimalDomainValidation7C689FE2ArnBDE8C6DD"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495614"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03": {
+   "Type": "Custom::DeployAssert@SdkCallACMdescribeAcmeExternalAccountBi",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ACM",
+    "api": "describeAcmeExternalAccountBinding",
+    "expected": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"$ObjectLike\":{\"ExternalAccountBinding\":{\"AcmeEndpointArn\":\"",
+       {
+        "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttMinimalAcmeEndpoint5DDCBDA0AcmeEndpointArn8D66DF19"
+       },
+       "\",\"RoleArn\":\"",
+       {
+        "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttMinimalAcmeEndpointMinimalExternalAccountBindingRole0EAACF82ArnCC12B410"
+       },
+       "\"}}}"
+      ]
+     ]
+    },
+    "parameters": {
+     "AcmeExternalAccountBindingArn": {
+      "Fn::Join": [
+       "",
+       [
+        "\"",
+        {
+         "Fn::ImportValue": "integ-acme-endpoint:ExportsOutputFnGetAttMinimalAcmeEndpointMinimalExternalAccountBindingE9AA37DFAcmeExternalAccountBindingArn2D525BF0"
+        },
+        "\""
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "false",
+    "salt": "1798487495614"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeEndpoint3a8890c530953bab768efb211aab60b4",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeDomainValidation1839e134cf8bb00b5f5073e5deeb38a7",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeExternalAccountBinding64301318731a11a885520b00b6ed6cb9",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeEndpoint83a1fbd09ffbfb2692b241fe424f49ca",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeDomainValidation66c63839c2b36617ec0f193d59da5b8c",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallACMdescribeAcmeExternalAccountBinding0febf3e04d5dc3727cc828e8018fea03",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
