@@ -149,9 +149,25 @@ timeout for the replication operation:
 const globalTable = new dynamodb.Table(this, 'Table', {
   partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
   replicationRegions: ['us-east-1', 'us-east-2', 'us-west-2'],
-  replicationTimeout: Duration.hours(2), // defaults to Duration.minutes(30)
+  replicationTimeout: Duration.hours(1), // defaults to Duration.minutes(30)
 });
 ```
+
+CloudFormation waits at most one hour for the custom resource that creates a replica. A `replicationTimeout` above
+one hour does not make CloudFormation wait longer. CDK adds the warning
+`@aws-cdk/aws-dynamodb:replicationTimeoutAboveOneHour` for such a value, unless the value is a token. All tables with a
+non-empty `replicationRegions` in a stack use the `replicationTimeout` of the first such table that the code creates.
+
+For a replica that takes more than one hour to create, migrate the table to `TableV2`. `TableV2` creates replicas
+with the `AWS::DynamoDB::GlobalTable` resource instead of a custom resource. Its replicas need a stack with a known
+Region. A move from `Table` to `TableV2` needs extra deployment steps. The AWS Database Blog post
+[Zero-downtime DynamoDB construct migration: from Table to TableV2 with cdk orphan](https://aws.amazon.com/blogs/database/zero-downtime-dynamodb-construct-migration-from-table-to-tablev2-with-cdk-orphan/)
+describes them.
+
+With `waitForReplicationToFinish` set to `false`, the custom resource does not wait for a new replica to be `ACTIVE`.
+It still waits for the source table to be `ACTIVE`. The deployment fails if the source table is not `ACTIVE` within one
+hour or within `replicationTimeout`, whichever is shorter. Read the caveats in the API documentation of
+`waitForReplicationToFinish` before you change it.
 
 A maximum of 10 tables with replication can be added to a stack without a limit increase for
 [managed policies attached to an IAM role](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities).
