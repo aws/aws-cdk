@@ -217,6 +217,9 @@ export class Cluster extends Resource implements ICluster {
    */
   private _capacityProviderNames: string[] = [];
 
+  // Multiple Auto Scaling groups can share the same launch template and user data.
+  private readonly configuredBottlerocketUserData = new WeakSet<ec2.UserData>();
+
   /**
    * The names of cluster scoped capacity providers.
    */
@@ -702,12 +705,16 @@ export class Cluster extends Resource implements ICluster {
       switch (optionsClone.machineImageType) {
         // Bottlerocket AMI
         case MachineImageType.BOTTLEROCKET: {
-          autoScalingGroup.addUserData(
-            // Connect to the cluster
+          const userData = autoScalingGroup.userData;
+          if (!this.configuredBottlerocketUserData.has(userData)) {
+            // Bottlerocket rejects duplicate [settings.ecs] tables.
             // Source: https://github.com/bottlerocket-os/bottlerocket/blob/develop/QUICKSTART-ECS.md#connecting-to-your-cluster
-            '[settings.ecs]',
-            `cluster = "${this.clusterName}"`,
-          );
+            autoScalingGroup.addUserData(
+              '[settings.ecs]',
+              `cluster = "${this.clusterName}"`,
+            );
+            this.configuredBottlerocketUserData.add(userData);
+          }
           // Enabling SSM
           // Source: https://github.com/bottlerocket-os/bottlerocket/blob/develop/QUICKSTART-ECS.md#enabling-ssm
           autoScalingGroup.role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSSMManagedInstanceCore'));
