@@ -83,6 +83,45 @@ describe('staging', () => {
     expect(staging.isArchive).toEqual(true);
   });
 
+  test('source directory containing the Cloud Assembly output directory is not recursed into (#3899)', () => {
+    // GIVEN -- an asset source directory that is also an ancestor of the Cloud Assembly's
+    // asset output directory (e.g. `new DockerImageAsset(this, 'Image', { directory: '.' })`
+    // in a project where `cdk.out` lives inside the project root), with a previous synth's
+    // output already sitting on disk inside it.
+    const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asset-self-recursion-'));
+    const outdir = path.join(sourceDir, 'cdk.out');
+    fs.writeFileSync(path.join(sourceDir, 'index.js'), 'console.log("hi");');
+    fs.mkdirpSync(path.join(outdir, 'asset.previous-synth-output'));
+    fs.writeFileSync(path.join(outdir, 'asset.previous-synth-output', 'payload.bin'), 'a'.repeat(1024));
+
+    try {
+      // WHEN -- staging the same source directory again, as a later synth would
+      const app = new App({ outdir });
+      const stack = new Stack(app, 'stack');
+      const staging = new AssetStaging(stack, 's1', { sourcePath: sourceDir });
+      const assembly = app.synth();
+
+      // THEN -- the previous synth's output was not walked into the fingerprint/copy, so the
+      // asset hash only reflects `index.js`, and growing the old output does not change it
+      const firstHash = staging.assetHash;
+      fs.writeFileSync(path.join(outdir, 'asset.previous-synth-output', 'more.bin'), 'b'.repeat(1024));
+      AssetStaging.clearAssetHashCache();
+      const app2 = new App({ outdir });
+      const stack2 = new Stack(app2, 'stack');
+      const staging2 = new AssetStaging(stack2, 's1', { sourcePath: sourceDir });
+      expect(staging2.assetHash).toEqual(firstHash);
+
+      // THEN -- the staged copy itself contains no nested `cdk.out`, so repeated synths
+      // cannot grow it without bound
+      const stagedFiles = fs.readdirSync(staging.absoluteStagedPath);
+      expect(stagedFiles).toContain('index.js');
+      expect(stagedFiles).not.toContain('cdk.out');
+      expect(assembly.directory).toEqual(outdir);
+    } finally {
+      fs.removeSync(sourceDir);
+    }
+  });
+
   test('base case if source directory is a symlink', () => {
     // GIVEN
     const stack = new Stack();
