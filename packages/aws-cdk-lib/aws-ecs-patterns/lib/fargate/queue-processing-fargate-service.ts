@@ -1,6 +1,6 @@
 import type { Construct } from 'constructs';
 import type * as ec2 from '../../../aws-ec2';
-import type { HealthCheck } from '../../../aws-ecs';
+import type { HealthCheck, PidMode } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import type { Duration } from '../../../core';
 import { ValidationError } from '../../../core';
@@ -8,6 +8,7 @@ import { lit } from '../../../core/lib/private/literal-string';
 import type { FargateServiceBaseProps } from '../base/fargate-service-base';
 import type { QueueProcessingServiceBaseProps } from '../base/queue-processing-service-base';
 import { QueueProcessingServiceBase } from '../base/queue-processing-service-base';
+import { runtimePlatformForPidMode } from '../private/runtime-platform';
 
 /**
  * The properties for the QueueProcessingFargateService service.
@@ -58,6 +59,20 @@ export interface QueueProcessingFargateServiceProps extends QueueProcessingServi
    * @default - defaults to 60 seconds if at least one load balancer is in-use and it is not already set
    */
   readonly healthCheckGracePeriod?: Duration;
+
+  /**
+   * The process namespace to use for the containers in the task.
+   *
+   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
+   * If you do not set `runtimePlatform.operatingSystemFamily`, it is set to `LINUX`.
+   *
+   * This property is ignored if you provide your own `taskDefinition`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
+   *
+   * @default - each container has its own process namespace
+   */
+  readonly pidMode?: PidMode;
 }
 
 /**
@@ -90,7 +105,8 @@ export class QueueProcessingFargateService extends QueueProcessingServiceBase {
         cpu: props.cpu || 256,
         ephemeralStorageGiB: props.ephemeralStorageGiB,
         family: props.family,
-        runtimePlatform: props.runtimePlatform,
+        runtimePlatform: runtimePlatformForPidMode(props.pidMode, props.runtimePlatform),
+        pidMode: props.pidMode,
       });
 
       const containerName = props.containerName ?? 'QueueProcessingContainer';

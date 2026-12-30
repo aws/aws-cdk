@@ -922,6 +922,30 @@ const applicationLoadBalancedFargateService = new ecsPatterns.ApplicationLoadBal
 });
 ```
 
+### Set pidMode for Fargate services
+
+By default, each container in a Fargate task has its own process namespace. Set `pidMode` to `ecs.PidMode.TASK` to let all containers of the task share one, for example so that a monitoring sidecar can see the processes of your application container. This only works for Linux containers, and requires Fargate platform version 1.4.0 or later.
+
+```ts
+declare const cluster: ecs.Cluster;
+const applicationLoadBalancedFargateService = new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Service', {
+  cluster,
+  memoryLimitMiB: 512,
+  taskImageOptions: {
+    image: ecs.ContainerImage.fromRegistry('amazon/amazon-ecs-sample'),
+  },
+  minHealthyPercent: 100,
+  pidMode: ecs.PidMode.TASK,
+});
+
+// This container can see the processes of the application container
+applicationLoadBalancedFargateService.taskDefinition.addContainer('monitoring', {
+  image: ecs.ContainerImage.fromRegistry('my-monitoring-image'),
+});
+```
+
+You can set `pidMode` in the same way on `NetworkLoadBalancedFargateService`, `ApplicationMultipleTargetGroupsFargateService`, `NetworkMultipleTargetGroupsFargateService`, and `QueueProcessingFargateService`. If you pass your own `taskDefinition`, set `pidMode` there instead. `ScheduledFargateTask` does not have this property, so it also needs your own task definition with `pidMode`.
+
 ### Customize Container Name for ScheduledFargateTask
 
 ```ts

@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d": {
+      "source": {
+        "path": "asset.474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-a25afaca": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "474eafa635108c065fd9dcf40753d607b927be212838f840232333504ccfda2d.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "d67cb3f2faa8f2396ce9debaa8c3c95d71805c1807fa17b7fb85c3ab50ca4bf2": {
+      "displayName": "AlbFargateServicePidModeTestDefaultTestDeployAssert06E579A2 Template",
+      "source": {
+        "path": "AlbFargateServicePidModeTestDefaultTestDeployAssert06E579A2.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-4e7019d1": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d67cb3f2faa8f2396ce9debaa8c3c95d71805c1807fa17b7fb85c3ab50ca4bf2.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

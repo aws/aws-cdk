@@ -1,5 +1,6 @@
 import type { Construct } from 'constructs';
 import type { ISecurityGroup, SubnetSelection } from '../../../aws-ec2';
+import type { PidMode } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import { FeatureFlags, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
@@ -8,6 +9,7 @@ import * as cxapi from '../../../cx-api';
 import type { FargateServiceBaseProps } from '../base/fargate-service-base';
 import type { NetworkLoadBalancedServiceBaseProps } from '../base/network-load-balanced-service-base';
 import { NetworkLoadBalancedServiceBase } from '../base/network-load-balanced-service-base';
+import { runtimePlatformForPidMode } from '../private/runtime-platform';
 
 /**
  * The properties for the NetworkLoadBalancedFargateService service.
@@ -34,6 +36,20 @@ export interface NetworkLoadBalancedFargateServiceProps extends NetworkLoadBalan
    * @default - A new security group is created.
    */
   readonly securityGroups?: ISecurityGroup[];
+
+  /**
+   * The process namespace to use for the containers in the task.
+   *
+   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
+   * If you do not set `runtimePlatform.operatingSystemFamily`, it is set to `LINUX`.
+   *
+   * This property is ignored if you provide your own `taskDefinition`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
+   *
+   * @default - each container has its own process namespace
+   */
+  readonly pidMode?: PidMode;
 }
 
 /**
@@ -77,7 +93,8 @@ export class NetworkLoadBalancedFargateService extends NetworkLoadBalancedServic
         executionRole: taskImageOptions.executionRole,
         taskRole: taskImageOptions.taskRole,
         family: taskImageOptions.family,
-        runtimePlatform: props.runtimePlatform,
+        runtimePlatform: runtimePlatformForPidMode(props.pidMode, props.runtimePlatform),
+        pidMode: props.pidMode,
       });
 
       // Create log driver if logging is enabled

@@ -1,4 +1,5 @@
 import type { Construct } from 'constructs';
+import type { PidMode } from '../../../aws-ecs';
 import { FargateService, FargateTaskDefinition } from '../../../aws-ecs';
 import type { NetworkTargetGroup } from '../../../aws-elasticloadbalancingv2';
 import { FeatureFlags, ValidationError } from '../../../core';
@@ -10,6 +11,7 @@ import type { NetworkMultipleTargetGroupsServiceBaseProps } from '../base/networ
 import {
   NetworkMultipleTargetGroupsServiceBase,
 } from '../base/network-multiple-target-groups-service-base';
+import { runtimePlatformForPidMode } from '../private/runtime-platform';
 
 /**
  * The properties for the NetworkMultipleTargetGroupsFargateService service.
@@ -40,6 +42,20 @@ export interface NetworkMultipleTargetGroupsFargateServiceProps extends NetworkM
    * @default - 200%
    */
   readonly maxHealthyPercent?: number;
+
+  /**
+   * The process namespace to use for the containers in the task.
+   *
+   * Only `PidMode.TASK` is supported, and only for Linux containers on Fargate platform version 1.4.0 or later.
+   * If you do not set `runtimePlatform.operatingSystemFamily`, it is set to `LINUX`.
+   *
+   * This property is ignored if you provide your own `taskDefinition`.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#task_definition_pidmode
+   *
+   * @default - each container has its own process namespace
+   */
+  readonly pidMode?: PidMode;
 }
 
 /**
@@ -94,7 +110,8 @@ export class NetworkMultipleTargetGroupsFargateService extends NetworkMultipleTa
         executionRole: taskImageOptions.executionRole,
         taskRole: taskImageOptions.taskRole,
         family: taskImageOptions.family,
-        runtimePlatform: props.runtimePlatform,
+        runtimePlatform: runtimePlatformForPidMode(props.pidMode, props.runtimePlatform),
+        pidMode: props.pidMode,
       });
 
       const containerName = taskImageOptions.containerName ?? 'web';
