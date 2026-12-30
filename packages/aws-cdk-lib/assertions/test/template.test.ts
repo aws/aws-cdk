@@ -438,6 +438,22 @@ describe('Template', () => {
         .toThrow(/Missing key/);
     });
 
+    test('null property', () => {
+      const inspect = Template.fromJSON({
+        Resources: {
+          Foo: { Type: 'Foo::Bar', Properties: { baz: null } },
+        },
+      });
+
+      inspect.hasResourceProperties('Foo::Bar', { baz: null });
+
+      expect(() => inspect.hasResourceProperties('Foo::Bar', { baz: 'qux' }))
+        .toThrow(/Expected type string but received null/);
+
+      expect(() => inspect.hasResourceProperties('Foo::Bar', { baz: { qux: 'waldo' } }))
+        .toThrow(/Expected type object but received null/);
+    });
+
     test('absent - with properties', () => {
       const stack = new Stack();
       new CfnResource(stack, 'Foo', {
