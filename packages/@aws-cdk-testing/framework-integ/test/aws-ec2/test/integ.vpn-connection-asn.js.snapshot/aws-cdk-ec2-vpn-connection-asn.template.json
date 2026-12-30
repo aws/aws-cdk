@@ -1,0 +1,321 @@
+{
+ "Resources": {
+  "DefaultAmazonSideAsnVpcD7D5E259": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/DefaultAmazonSideAsnVpc"
+     }
+    ]
+   }
+  },
+  "DefaultAmazonSideAsnVpcIsolatedSubnet1Subnet6FB5D066": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.0.0/16",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/DefaultAmazonSideAsnVpc/IsolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "DefaultAmazonSideAsnVpcD7D5E259"
+    }
+   }
+  },
+  "DefaultAmazonSideAsnVpcIsolatedSubnet1RouteTableACFA3B74": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/DefaultAmazonSideAsnVpc/IsolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "DefaultAmazonSideAsnVpcD7D5E259"
+    }
+   }
+  },
+  "DefaultAmazonSideAsnVpcIsolatedSubnet1RouteTableAssociationB19D4F8E": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "DefaultAmazonSideAsnVpcIsolatedSubnet1RouteTableACFA3B74"
+    },
+    "SubnetId": {
+     "Ref": "DefaultAmazonSideAsnVpcIsolatedSubnet1Subnet6FB5D066"
+    }
+   }
+  },
+  "DefaultAmazonSideAsnVpcVpnGateway6110C48C": {
+   "Type": "AWS::EC2::VPNGateway",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/DefaultAmazonSideAsnVpc"
+     }
+    ],
+    "Type": "ipsec.1"
+   }
+  },
+  "DefaultAmazonSideAsnVpcVPCVPNGW922EB98F": {
+   "Type": "AWS::EC2::VPCGatewayAttachment",
+   "Properties": {
+    "VpcId": {
+     "Ref": "DefaultAmazonSideAsnVpcD7D5E259"
+    },
+    "VpnGatewayId": {
+     "Ref": "DefaultAmazonSideAsnVpcVpnGateway6110C48C"
+    }
+   }
+  },
+  "DefaultAmazonSideAsnVpcRoutePropagation12C6E603": {
+   "Type": "AWS::EC2::VPNGatewayRoutePropagation",
+   "Properties": {
+    "RouteTableIds": [
+     {
+      "Ref": "DefaultAmazonSideAsnVpcIsolatedSubnet1RouteTableACFA3B74"
+     }
+    ],
+    "VpnGatewayId": {
+     "Ref": "DefaultAmazonSideAsnVpcVpnGateway6110C48C"
+    }
+   },
+   "DependsOn": [
+    "DefaultAmazonSideAsnVpcVPCVPNGW922EB98F"
+   ]
+  },
+  "DefaultAmazonSideAsnCustomerGateway58F61AC3": {
+   "Type": "AWS::EC2::CustomerGateway",
+   "Properties": {
+    "BgpAsn": 65001,
+    "IpAddress": "52.85.255.164",
+    "Type": "ipsec.1"
+   }
+  },
+  "DefaultAmazonSideAsn9EDA0251": {
+   "Type": "AWS::EC2::VPNConnection",
+   "Properties": {
+    "CustomerGatewayId": {
+     "Ref": "DefaultAmazonSideAsnCustomerGateway58F61AC3"
+    },
+    "StaticRoutesOnly": false,
+    "Type": "ipsec.1",
+    "VpnGatewayId": {
+     "Ref": "DefaultAmazonSideAsnVpcVpnGateway6110C48C"
+    }
+   }
+  },
+  "CustomAmazonSideAsnVpcABE460D7": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/CustomAmazonSideAsnVpc"
+     }
+    ]
+   }
+  },
+  "CustomAmazonSideAsnVpcIsolatedSubnet1Subnet88F34F8F": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.0.0/16",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/CustomAmazonSideAsnVpc/IsolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "CustomAmazonSideAsnVpcABE460D7"
+    }
+   }
+  },
+  "CustomAmazonSideAsnVpcIsolatedSubnet1RouteTableE8C8D8AB": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/CustomAmazonSideAsnVpc/IsolatedSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "CustomAmazonSideAsnVpcABE460D7"
+    }
+   }
+  },
+  "CustomAmazonSideAsnVpcIsolatedSubnet1RouteTableAssociation6A887FB3": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "CustomAmazonSideAsnVpcIsolatedSubnet1RouteTableE8C8D8AB"
+    },
+    "SubnetId": {
+     "Ref": "CustomAmazonSideAsnVpcIsolatedSubnet1Subnet88F34F8F"
+    }
+   }
+  },
+  "CustomAmazonSideAsnVpcVpnGateway9E1A8D4E": {
+   "Type": "AWS::EC2::VPNGateway",
+   "Properties": {
+    "AmazonSideAsn": 64600,
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpn-connection-asn/CustomAmazonSideAsnVpc"
+     }
+    ],
+    "Type": "ipsec.1"
+   }
+  },
+  "CustomAmazonSideAsnVpcVPCVPNGWDDE4D4F3": {
+   "Type": "AWS::EC2::VPCGatewayAttachment",
+   "Properties": {
+    "VpcId": {
+     "Ref": "CustomAmazonSideAsnVpcABE460D7"
+    },
+    "VpnGatewayId": {
+     "Ref": "CustomAmazonSideAsnVpcVpnGateway9E1A8D4E"
+    }
+   }
+  },
+  "CustomAmazonSideAsnVpcRoutePropagation453610EE": {
+   "Type": "AWS::EC2::VPNGatewayRoutePropagation",
+   "Properties": {
+    "RouteTableIds": [
+     {
+      "Ref": "CustomAmazonSideAsnVpcIsolatedSubnet1RouteTableE8C8D8AB"
+     }
+    ],
+    "VpnGatewayId": {
+     "Ref": "CustomAmazonSideAsnVpcVpnGateway9E1A8D4E"
+    }
+   },
+   "DependsOn": [
+    "CustomAmazonSideAsnVpcVPCVPNGWDDE4D4F3"
+   ]
+  },
+  "CustomAmazonSideAsnCustomerGateway6606E9A2": {
+   "Type": "AWS::EC2::CustomerGateway",
+   "Properties": {
+    "BgpAsn": 65001,
+    "IpAddress": "52.85.255.197",
+    "Type": "ipsec.1"
+   }
+  },
+  "CustomAmazonSideAsn02373FD2": {
+   "Type": "AWS::EC2::VPNConnection",
+   "Properties": {
+    "CustomerGatewayId": {
+     "Ref": "CustomAmazonSideAsnCustomerGateway6606E9A2"
+    },
+    "StaticRoutesOnly": false,
+    "Type": "ipsec.1",
+    "VpnGatewayId": {
+     "Ref": "CustomAmazonSideAsnVpcVpnGateway9E1A8D4E"
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputRefDefaultAmazonSideAsnVpcVpnGateway6110C48C3634B5D0": {
+   "Value": {
+    "Ref": "DefaultAmazonSideAsnVpcVpnGateway6110C48C"
+   },
+   "Export": {
+    "Name": "aws-cdk-ec2-vpn-connection-asn:ExportsOutputRefDefaultAmazonSideAsnVpcVpnGateway6110C48C3634B5D0"
+   }
+  },
+  "ExportsOutputRefCustomAmazonSideAsnVpcVpnGateway9E1A8D4EC7D2523F": {
+   "Value": {
+    "Ref": "CustomAmazonSideAsnVpcVpnGateway9E1A8D4E"
+   },
+   "Export": {
+    "Name": "aws-cdk-ec2-vpn-connection-asn:ExportsOutputRefCustomAmazonSideAsnVpcVpnGateway9E1A8D4EC7D2523F"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

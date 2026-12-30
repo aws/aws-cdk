@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY = '@aws-cdk/aws-ec2:vpnConnectionAsnOnlyForCustomerGateway';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,26 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, the `asn` of a VpnConnection is only used for its customer gateway',
+    detailsMd: `
+      When a \`VpnConnection\` is added to a VPC that does not have a VPN gateway yet, it creates the VPN gateway.
+      Without this flag, the \`asn\` of the connection, which is the ASN of the customer gateway, is also used as the
+      Amazon side ASN of that VPN gateway. Both sides of the connection then have the same ASN, and creating the VPN
+      connection fails with "The ASN of the specified customer gateway and virtual private gateway are the same".
+
+      When this flag is enabled, the \`asn\` is only used for the customer gateway, and the VPN gateway gets the
+      default Amazon side ASN. Use the \`amazonSideAsn\` property of the \`VpnConnection\` to choose the Amazon side ASN.
+
+      The Amazon side ASN of a VPN gateway cannot be changed, so enabling this flag replaces a VPN gateway whose
+      Amazon side ASN was taken from the \`asn\` of a connection, together with the VPN connections attached to it.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
   },
 };
 

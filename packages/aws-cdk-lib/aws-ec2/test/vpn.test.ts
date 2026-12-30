@@ -1,6 +1,7 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
-import { Template } from '../../assertions';
-import { Duration, SecretValue, Stack, Token } from '../../core';
+import { Annotations, Match, Template } from '../../assertions';
+import { App, Duration, SecretValue, Stack, Token } from '../../core';
+import { EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY } from '../../cx-api';
 import { PublicSubnet, Vpc, VpnConnection } from '../lib';
 
 describe('vpn', () => {
@@ -428,6 +429,145 @@ describe('vpn', () => {
     // THEN
     Template.fromStack(stack).hasResourceProperties('AWS::EC2::CustomerGateway', {
       IpAddress: '192.0.2.1',
+    });
+  });
+
+  describe('Amazon side ASN of the VPN gateway created by the connection', () => {
+    function stackWithFlag(enabled?: boolean) {
+      const app = new App({
+        context: enabled === undefined ? {} : { [EC2_VPN_CONNECTION_ASN_ONLY_FOR_CUSTOMER_GATEWAY]: enabled },
+      });
+      return new Stack(app, 'Stack');
+    }
+
+    test.each([undefined, false])('uses asn for the Amazon side and warns when the feature flag is %p', (flag) => {
+      // GIVEN
+      const stack = stackWithFlag(flag);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001 });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: 65001 });
+      template.hasResourceProperties('AWS::EC2::CustomerGateway', { BgpAsn: 65001 });
+      Annotations.fromStack(stack).hasWarning('/Stack/Vpn', Match.stringLikeRegexp('both the customer gateway and the VPN gateway'));
+    });
+
+    test('does not use asn for the Amazon side when the feature flag is enabled', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001 });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: Match.absent() });
+      template.hasResourceProperties('AWS::EC2::CustomerGateway', { BgpAsn: 65001 });
+      Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+    });
+
+    test('does not use asn for the Amazon side with addVpnConnection when the feature flag is enabled', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // WHEN
+      vpc.addVpnConnection('Vpn', { ip: '192.0.2.1', asn: 65001 });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: Match.absent() });
+      template.hasResourceProperties('AWS::EC2::CustomerGateway', { BgpAsn: 65001 });
+    });
+
+    test.each([undefined, true])('does not set the Amazon side when asn is not specified and the feature flag is %p', (flag) => {
+      // GIVEN
+      const stack = stackWithFlag(flag);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1' });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: Match.absent() });
+      template.hasResourceProperties('AWS::EC2::CustomerGateway', { BgpAsn: 65000 });
+      Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+    });
+
+    test.each([undefined, true])('uses amazonSideAsn for the Amazon side when the feature flag is %p', (flag) => {
+      // GIVEN
+      const stack = stackWithFlag(flag);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001, amazonSideAsn: 64600 });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: 64600 });
+      template.hasResourceProperties('AWS::EC2::CustomerGateway', { BgpAsn: 65001 });
+      Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+    });
+
+    test('accepts a token for amazonSideAsn', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc');
+      const amazonSideAsn = Token.asNumber({ Ref: 'AmazonSideAsn' });
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001, amazonSideAsn });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: { Ref: 'AmazonSideAsn' } });
+    });
+
+    test('does not warn when the VPC already has a VPN gateway', () => {
+      // GIVEN
+      const stack = stackWithFlag(undefined);
+      const vpc = new Vpc(stack, 'Vpc', { vpnGatewayAsn: 64600 });
+
+      // WHEN
+      new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001 });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPNGateway', { AmazonSideAsn: 64600 });
+      Annotations.fromStack(stack).hasNoWarning('*', Match.anyValue());
+    });
+
+    test('fails when amazonSideAsn is specified and the VPC already has a VPN gateway', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc', { vpnGateway: true });
+
+      // THEN
+      expect(() => new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', amazonSideAsn: 64600 }))
+        .toThrow('`amazonSideAsn` cannot be specified because the VPC already has a VPN gateway, set the Amazon side ASN where the VPN gateway is created instead');
+    });
+
+    test('fails when amazonSideAsn is the same as asn', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // THEN
+      expect(() => new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', asn: 65001, amazonSideAsn: 65001 }))
+        .toThrow('`amazonSideAsn` (65001) must be different from the ASN of the customer gateway (65001)');
+    });
+
+    test('fails when amazonSideAsn is the same as the default customer gateway ASN', () => {
+      // GIVEN
+      const stack = stackWithFlag(true);
+      const vpc = new Vpc(stack, 'Vpc');
+
+      // THEN
+      expect(() => new VpnConnection(stack, 'Vpn', { vpc, ip: '192.0.2.1', amazonSideAsn: 65000 }))
+        .toThrow('`amazonSideAsn` (65000) must be different from the ASN of the customer gateway (65000)');
     });
   });
 });
