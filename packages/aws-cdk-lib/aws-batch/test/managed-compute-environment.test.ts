@@ -2,6 +2,7 @@ import { KubectlV31Layer } from '@aws-cdk/lambda-layer-kubectl-v31';
 import { capitalizePropertyNames } from './utils';
 import { Match, Template } from '../../assertions';
 import * as ec2 from '../../aws-ec2';
+import { ContainerInsights } from '../../aws-ecs';
 import * as eks from '../../aws-eks';
 import { ArnPrincipal, Role, ServicePrincipal } from '../../aws-iam';
 import { Stack, Duration, Tags, CfnParameter, App, Validations } from '../../core';
@@ -1470,5 +1471,49 @@ describe('FargateComputeEnvironment', () => {
 
     // THEN
     expect(ce.computeEnvironmentArn).toEqual('arn:aws:batch:us-east-1:123456789012:compute-environment/ce-name');
+  });
+});
+
+describe.each([ManagedEc2EcsComputeEnvironment, FargateComputeEnvironment])('containerInsights on %p', (ComputeEnvironment) => {
+  beforeEach(() => {
+    stack = new Stack();
+    vpc = new ec2.Vpc(stack, 'vpc');
+  });
+
+  test.each([
+    [ContainerInsights.ENABLED, 'ENABLED'],
+    [ContainerInsights.ENHANCED, 'ENHANCED'],
+    [ContainerInsights.DISABLED, 'DISABLED'],
+  ])('respects containerInsights %s', (containerInsights, expected) => {
+    // WHEN
+    new ComputeEnvironment(stack, 'MyCE', { vpc, containerInsights });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+      EcsSettings: { ContainerInsights: expected },
+    });
+  });
+
+  test('passes a containerInsights token through unchanged', () => {
+    // GIVEN
+    const parameter = new CfnParameter(stack, 'Insights');
+
+    // WHEN
+    new ComputeEnvironment(stack, 'MyCE', { vpc, containerInsights: parameter.valueAsString as ContainerInsights });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+      EcsSettings: { ContainerInsights: { Ref: 'Insights' } },
+    });
+  });
+
+  test('does not render EcsSettings when containerInsights is not set', () => {
+    // WHEN
+    new ComputeEnvironment(stack, 'MyCE', { vpc });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Batch::ComputeEnvironment', {
+      EcsSettings: Match.absent(),
+    });
   });
 });

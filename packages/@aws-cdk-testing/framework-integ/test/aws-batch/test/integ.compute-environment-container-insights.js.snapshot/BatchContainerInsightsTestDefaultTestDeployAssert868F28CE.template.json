@@ -1,0 +1,288 @@
+{
+ "Resources": {
+  "AwsApiCallBatchdescribeComputeEnvironmentsa28744d77a755fe0d1b67006763e5ba8": {
+   "Type": "Custom::DeployAssert@SdkCallBatchdescribeComputeEnvironments",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Batch",
+    "api": "describeComputeEnvironments",
+    "parameters": {
+     "computeEnvironments": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "batch-container-insights:ExportsOutputFnGetAttEc2Enabled6087E92CComputeEnvironmentArnBF1EE8BC"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "computeEnvironments.0.ecsClusterArn"
+    ],
+    "salt": "1798446491022"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyName": "Inline",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Action": [
+          "batch:DescribeComputeEnvironments"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "ecs:DescribeClusters"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "batch:DescribeComputeEnvironments"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        },
+        {
+         "Action": [
+          "ecs:DescribeClusters"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          "*"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Runtime": "nodejs24.x",
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "f28cdacf60331bf38fca8eb9f28ee21c88e94b91d79fc0fdca0ea8bef50a5ae4.zip"
+    },
+    "Timeout": 120,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73",
+      "Arn"
+     ]
+    },
+    "LoggingConfig": {
+     "LogFormat": "JSON",
+     "ApplicationLogLevel": "FATAL"
+    }
+   }
+  },
+  "AwsApiCallECSdescribeClusterse90c259c02a45c5bc216b2ae15f62956": {
+   "Type": "Custom::DeployAssert@SdkCallECSdescribeClusters",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ECS",
+    "api": "describeClusters",
+    "expected": "{\"$ObjectLike\":{\"clusters\":[{\"$ObjectLike\":{\"settings\":[{\"name\":\"containerInsights\",\"value\":\"enabled\"}]}}]}}",
+    "parameters": {
+     "clusters": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::GetAtt": [
+          "AwsApiCallBatchdescribeComputeEnvironmentsa28744d77a755fe0d1b67006763e5ba8",
+          "apiCallResponse.computeEnvironments.0.ecsClusterArn"
+         ]
+        },
+        "\"]"
+       ]
+      ]
+     },
+     "include": "[\"SETTINGS\"]"
+    },
+    "flattenResponse": "false",
+    "salt": "1798446491024"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallBatchdescribeComputeEnvironments943604e246f3b57ae3a5abd1cbba04f1": {
+   "Type": "Custom::DeployAssert@SdkCallBatchdescribeComputeEnvironments",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "Batch",
+    "api": "describeComputeEnvironments",
+    "parameters": {
+     "computeEnvironments": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::ImportValue": "batch-container-insights:ExportsOutputFnGetAttFargateEnhanced823C3709ComputeEnvironmentArn5A010516"
+        },
+        "\"]"
+       ]
+      ]
+     }
+    },
+    "flattenResponse": "true",
+    "outputPaths": [
+     "computeEnvironments.0.ecsClusterArn"
+    ],
+    "salt": "1798446491025"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "AwsApiCallECSdescribeClusters543e6c3ba185c63195a23aab2ecc23cc": {
+   "Type": "Custom::DeployAssert@SdkCallECSdescribeClusters",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "service": "ECS",
+    "api": "describeClusters",
+    "expected": "{\"$ObjectLike\":{\"clusters\":[{\"$ObjectLike\":{\"settings\":[{\"name\":\"containerInsights\",\"value\":\"enhanced\"}]}}]}}",
+    "parameters": {
+     "clusters": {
+      "Fn::Join": [
+       "",
+       [
+        "[\"",
+        {
+         "Fn::GetAtt": [
+          "AwsApiCallBatchdescribeComputeEnvironments943604e246f3b57ae3a5abd1cbba04f1",
+          "apiCallResponse.computeEnvironments.0.ecsClusterArn"
+         ]
+        },
+        "\"]"
+       ]
+      ]
+     },
+     "include": "[\"SETTINGS\"]"
+    },
+    "flattenResponse": "false",
+    "salt": "1798446491025"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  }
+ },
+ "Outputs": {
+  "AssertionResultsAwsApiCallECSdescribeClusterse90c259c02a45c5bc216b2ae15f62956": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallECSdescribeClusterse90c259c02a45c5bc216b2ae15f62956",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsAwsApiCallECSdescribeClusters543e6c3ba185c63195a23aab2ecc23cc": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AwsApiCallECSdescribeClusters543e6c3ba185c63195a23aab2ecc23cc",
+     "assertion"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

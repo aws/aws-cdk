@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "BatchContainerInsightsTest/DefaultTest": {
+      "stacks": [
+        "batch-container-insights"
+      ],
+      "assertionStack": "BatchContainerInsightsTest/DefaultTest/DeployAssert",
+      "assertionStackName": "BatchContainerInsightsTestDefaultTestDeployAssert868F28CE"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}
