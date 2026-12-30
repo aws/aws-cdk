@@ -35,6 +35,9 @@ export interface SubnetGroupProps {
   /**
    * The name of the subnet group.
    *
+   * Amazon RDS stores subnet group names in lowercase. CDK converts literal names
+   * to lowercase during synthesis and passes unresolved tokens through unchanged.
+   *
    * @default - a name is generated
    */
   readonly subnetGroupName?: string;
@@ -67,6 +70,8 @@ export class SubnetGroup extends Resource implements ISubnetGroup {
 
   /**
    * Imports an existing subnet group by name.
+   *
+   * Pass the lowercase name stored by Amazon RDS. This method preserves the supplied casing.
    */
   public static fromSubnetGroupName(scope: Construct, id: string, subnetGroupName: string): ISubnetGroup {
     return new class extends Resource implements ISubnetGroup {
