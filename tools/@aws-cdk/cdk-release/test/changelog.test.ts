@@ -131,6 +131,29 @@ describe('writeChangelogs', () => {
 
 * **aws-experimental:** new experimental feat`);
     });
+
+    test('renders patch versions with the same heading level as minor versions', async () => {
+      const changelogResult = await writeChangelogs({
+        ...defaultSeparateChangelogOpts,
+        currentVersion: { stableVersion: '1.24.0', alphaVersion: '1.24.0-alpha.0' },
+        newVersion: { stableVersion: '1.24.1', alphaVersion: '1.24.1-alpha.0' },
+      });
+
+      const mainResult = changelogResult.find(r => r.filePath === 'CHANGELOG.md');
+      const alphaResult = changelogResult.find(r => r.filePath === 'CHANGELOG.alpha.md');
+      expect(mainResult?.fileContents.trim()).toBe(
+        `## [1.24.1](https://github.com/aws/aws-cdk/compare/v1.24.0...v1.24.1)
+
+### Features
+
+* **aws-stable:** new stable feat`);
+      expect(alphaResult?.fileContents.trim()).toBe(
+        `## [1.24.1-alpha.0](https://github.com/aws/aws-cdk/compare/v1.24.0-alpha.0...v1.24.1-alpha.0)
+
+### Features
+
+* **aws-experimental:** new experimental feat`);
+    });
   });
 });
 
