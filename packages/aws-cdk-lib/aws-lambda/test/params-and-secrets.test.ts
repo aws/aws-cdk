@@ -433,6 +433,13 @@ describe('params and secrets', () => {
               Ref: 'SecretA720EF05',
             },
           },
+          {
+            Action: 'kms:Decrypt',
+            Effect: 'Allow',
+            Resource: {
+              'Fn::GetAtt': ['Key961B73FD', 'Arn'],
+            },
+          },
         ],
         Version: '2012-10-17',
       },
