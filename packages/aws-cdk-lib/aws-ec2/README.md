@@ -1694,6 +1694,12 @@ new ec2.Instance(this, 'Instance', {
           region: Stack.of(this).region,
         }),
 
+        // Serialize JSON to preserve numbers and booleans in the file
+        ec2.InitFile.fromString('/etc/app.json', JSON.stringify({
+          retries: 3,
+          debug: false,
+        })),
+
         // Create a group and user
         ec2.InitGroup.fromName('my-group'),
         ec2.InitUser.fromName('my-user'),
@@ -1718,6 +1724,11 @@ new ec2.Instance(this, 'Instance', {
   },
 });
 ```
+
+When you use `InitFile.fromObject`, CloudFormation can convert numbers and
+booleans to strings in the metadata that `cfn-init` receives. To keep values
+such as `3` and `false` as JSON numbers and booleans, serialize the object
+and pass the resulting string to `InitFile.fromString`, as shown above.
 
 `InitCommand` can not be used to start long-running processes. At deploy time,
 `cfn-init` will always wait for the process to exit before continuing, causing

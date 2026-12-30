@@ -355,7 +355,9 @@ export abstract class InitFile extends InitElement {
   /**
    * Use a JSON-compatible object as the file content, write it to a JSON file.
    *
-   * May contain tokens.
+   * The object may contain tokens. CloudFormation can convert numbers and
+   * booleans to strings in the metadata that cfn-init receives. To preserve
+   * their JSON types, serialize the object and pass it to `InitFile.fromString`.
    */
   public static fromObject(fileName: string, obj: Record<string, any>, options: InitFileOptions = {}): InitFile {
     return new class extends InitFile {
