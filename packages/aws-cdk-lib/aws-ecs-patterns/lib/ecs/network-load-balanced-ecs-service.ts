@@ -121,6 +121,7 @@ export class NetworkLoadBalancedEc2Service extends NetworkLoadBalancedServiceBas
       const containerName = taskImageOptions.containerName ?? 'web';
       const container = this.taskDefinition.addContainer(containerName, {
         image: taskImageOptions.image,
+        healthCheck: props.healthCheck,
         cpu: props.cpu,
         memoryLimitMiB: props.memoryLimitMiB,
         memoryReservationMiB: props.memoryReservationMiB,
@@ -128,6 +129,8 @@ export class NetworkLoadBalancedEc2Service extends NetworkLoadBalancedServiceBas
         secrets: taskImageOptions.secrets,
         logging: logDriver,
         dockerLabels: taskImageOptions.dockerLabels,
+        command: taskImageOptions.command,
+        entryPoint: taskImageOptions.entryPoint,
       });
       container.addPortMappings({
         containerPort: taskImageOptions.containerPort || 80,

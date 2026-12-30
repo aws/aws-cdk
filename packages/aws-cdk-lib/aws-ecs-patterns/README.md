@@ -171,6 +171,24 @@ const loadBalancedFargateService = new ecsPatterns.NetworkLoadBalancedFargateSer
 });
 ```
 
+You can override the entry point and the command of the container image with `entryPoint` and `command`. With `healthCheck` you define a container health check, which Amazon ECS runs inside the container. It does not replace the health check of the target group, which the load balancer runs from the outside. The tools that you use in the health check, like `curl` in this example, must be part of the container image:
+
+```ts
+declare const cluster: ecs.Cluster;
+const loadBalancedFargateService = new ecsPatterns.NetworkLoadBalancedFargateService(this, 'Service', {
+  cluster,
+  taskImageOptions: {
+    image: ecs.ContainerImage.fromRegistry('public.ecr.aws/nginx/nginx:latest'),
+    entryPoint: ['/bin/sh', '-c'],
+    command: ['echo "Hello from CDK" > /usr/share/nginx/html/index.html && exec nginx -g "daemon off;"'],
+  },
+  healthCheck: {
+    command: ['CMD-SHELL', 'curl -f http://localhost/ || exit 1'],
+  },
+  minHealthyPercent: 100,
+});
+```
+
 The CDK will create a new Amazon ECS cluster if you specify a VPC and omit `cluster`. If you deploy multiple services the CDK will only create one cluster per VPC.
 
 If `cluster` and `vpc` are omitted, the CDK creates a new VPC with subnets in two Availability Zones and a cluster within this VPC.
