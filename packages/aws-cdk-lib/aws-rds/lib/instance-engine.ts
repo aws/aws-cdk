@@ -464,7 +464,10 @@ export class MariaDbEngineVersion {
    * @deprecated MariaDB 10.5.26 is no longer supported by Amazon RDS.
    */
   public static readonly VER_10_5_26 = MariaDbEngineVersion.of('10.5.26', '10.5');
-  /** Version "10.5.27". */
+  /**
+   * Version "10.5.27".
+   * @deprecated MariaDB 10.5.27 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_5_27 = MariaDbEngineVersion.of('10.5.27', '10.5');
   /** Version "10.5.28". */
   public static readonly VER_10_5_28 = MariaDbEngineVersion.of('10.5.28', '10.5');
@@ -533,11 +536,20 @@ export class MariaDbEngineVersion {
    * @deprecated MariaDB 10.6.18 is no longer supported by Amazon RDS.
    */
   public static readonly VER_10_6_18 = MariaDbEngineVersion.of('10.6.18', '10.6');
-  /** Version "10.6.19". */
+  /**
+   * Version "10.6.19".
+   * @deprecated MariaDB 10.6.19 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_6_19 = MariaDbEngineVersion.of('10.6.19', '10.6');
-  /** Version "10.6.20". */
+  /**
+   * Version "10.6.20".
+   * @deprecated MariaDB 10.6.20 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_6_20 = MariaDbEngineVersion.of('10.6.20', '10.6');
-  /** Version "10.6.21". */
+  /**
+   * Version "10.6.21".
+   * @deprecated MariaDB 10.6.21 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_6_21 = MariaDbEngineVersion.of('10.6.21', '10.6');
   /** Version "10.6.22". */
   public static readonly VER_10_6_22 = MariaDbEngineVersion.of('10.6.22', '10.6');
@@ -575,11 +587,20 @@ export class MariaDbEngineVersion {
    * @deprecated MariaDB 10.11.8 is no longer supported by Amazon RDS.
    */
   public static readonly VER_10_11_8 = MariaDbEngineVersion.of('10.11.8', '10.11');
-  /** Version "10.11.9". */
+  /**
+   * Version "10.11.9".
+   * @deprecated MariaDB 10.11.9 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_11_9 = MariaDbEngineVersion.of('10.11.9', '10.11');
-  /** Version "10.11.10". */
+  /**
+   * Version "10.11.10".
+   * @deprecated MariaDB 10.11.10 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_11_10 = MariaDbEngineVersion.of('10.11.10', '10.11');
-  /** Version "10.11.11". */
+  /**
+   * Version "10.11.11".
+   * @deprecated MariaDB 10.11.11 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_10_11_11 = MariaDbEngineVersion.of('10.11.11', '10.11');
   /** Version "10.11.13". */
   public static readonly VER_10_11_13 = MariaDbEngineVersion.of('10.11.13', '10.11');
@@ -590,11 +611,20 @@ export class MariaDbEngineVersion {
   /** Version "10.11.16". */
   public static readonly VER_10_11_16 = MariaDbEngineVersion.of('10.11.16', '10.11');
 
-  /** Version "11.4.3". */
+  /**
+   * Version "11.4.3".
+   * @deprecated MariaDB 11.4.3 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_11_4_3 = MariaDbEngineVersion.of('11.4.3', '11.4');
-  /** Version "11.4.4". */
+  /**
+   * Version "11.4.4".
+   * @deprecated MariaDB 11.4.4 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_11_4_4 = MariaDbEngineVersion.of('11.4.4', '11.4');
-  /** Version "11.4.5". */
+  /**
+   * Version "11.4.5".
+   * @deprecated MariaDB 11.4.5 is no longer supported by Amazon RDS.
+   */
   public static readonly VER_11_4_5 = MariaDbEngineVersion.of('11.4.5', '11.4');
   /** Version "11.4.7". */
   public static readonly VER_11_4_7 = MariaDbEngineVersion.of('11.4.7', '11.4');
