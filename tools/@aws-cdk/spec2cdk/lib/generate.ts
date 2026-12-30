@@ -289,7 +289,11 @@ function mergeObjects<T>(all: T, res: T) {
 }
 
 function grantsConfigForModule(moduleName: string, modulePath: string, isStable: boolean): string | undefined {
-  const grantsFileLocation = isStable ? path.join(modulePath, moduleName) : path.join(modulePath, '..', `${moduleName}-alpha`);
+  // In aws-cdk-lib, every submodule has its own directory under the output path.
+  // An alpha package is generated into its own directory, which is where its grants.json lives.
+  // Its directory name does not have to match the module name derived from the CloudFormation
+  // namespace (e.g. aws-bedrock-agentcore-alpha for AWS::BedrockAgentCore).
+  const grantsFileLocation = isStable ? path.join(modulePath, moduleName) : modulePath;
   const config = readGrantsConfig(grantsFileLocation);
   return config == null ? undefined : config;
 }
