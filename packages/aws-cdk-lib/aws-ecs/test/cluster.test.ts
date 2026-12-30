@@ -5015,21 +5015,25 @@ describe('cluster', () => {
   });
 });
 
-test('Bottlerocket capacity providers sharing a launch template configure the cluster only once', () => {
+test.each([
+  { shared: true, templateCount: 1 },
+  { shared: false, templateCount: 2 },
+])('configures Bottlerocket user data once per launch template (shared: $shared)', ({ shared, templateCount }) => {
   const stack = new cdk.Stack();
   acknowledgeTestValidationRules(stack);
   const cluster = new ecs.Cluster(stack, 'Cluster');
-  const launchTemplate = new ec2.LaunchTemplate(stack, 'LaunchTemplate', {
+  const createLaunchTemplate = (id: string) => new ec2.LaunchTemplate(stack, `LaunchTemplate${id}`, {
     machineImage: new ecs.BottleRocketImage(),
     instanceType: new ec2.InstanceType('m5.large'),
-    role: new iam.Role(stack, 'Role', { assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com') }),
+    role: new iam.Role(stack, `Role${id}`, { assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com') }),
     userData: ec2.UserData.forLinux({ shebang: '' }),
   });
+  const sharedTemplate = shared ? createLaunchTemplate('Shared') : undefined;
 
   for (const id of ['One', 'Two']) {
     const autoScalingGroup = new autoscaling.AutoScalingGroup(stack, `Group${id}`, {
       vpc: cluster.vpc,
-      launchTemplate,
+      launchTemplate: sharedTemplate ?? createLaunchTemplate(id),
     });
     cluster.addAsgCapacityProvider(new ecs.AsgCapacityProvider(stack, `Provider${id}`, {
       autoScalingGroup,
@@ -5039,7 +5043,8 @@ test('Bottlerocket capacity providers sharing a launch template configure the cl
 
   const template = Template.fromStack(stack);
   template.resourceCountIs('AWS::ECS::CapacityProvider', 2);
-  template.hasResourceProperties('AWS::EC2::LaunchTemplate', {
+  template.resourceCountIs('AWS::EC2::LaunchTemplate', templateCount);
+  template.allResourcesProperties('AWS::EC2::LaunchTemplate', {
     LaunchTemplateData: {
       UserData: stack.resolve(cdk.Fn.base64(`\n[settings.ecs]\ncluster = "${cluster.clusterName}"`)),
     },
