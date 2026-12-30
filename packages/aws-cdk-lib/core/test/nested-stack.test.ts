@@ -6,6 +6,7 @@ import * as cxapi from '../../cx-api';
 import type { CfnStack } from '../lib';
 import {
   Stack, NestedStack, Resource, CfnResource, App, CfnOutput, FileAssetPackaging, LegacyStackSynthesizer,
+  CustomResource, Fn,
 } from '../lib';
 import { memoizedGetter } from '../lib/helpers-internal/memoize';
 import { CfnReference } from '../lib/private/cfn-reference';
@@ -459,3 +460,46 @@ class MyResource extends Resource {
     });
   }
 }
+
+// Changing a parameter id replaces the parameter in nested stacks that are already deployed
+describe('nested stack consuming a custom resource attribute', () => {
+  const getAtt = (attribute: any) => ({ 'Fn::GetAtt': ['AvailabilityZoneMapper', attribute] });
+
+  const synth = (attributes: string[]) => {
+    const app = new App();
+    const stack = new Stack(app, 'Parent');
+    const mapper = new CustomResource(stack, 'AvailabilityZoneMapper', {
+      serviceToken: 'arn:aws:lambda:us-east-1:123456789012:function:handler',
+    });
+    const nested = new NestedStack(stack, 'NestedStack');
+    attributes.forEach((attr, i) => new CfnResource(nested, `Queue${i}`, {
+      type: 'AWS::SQS::Queue',
+      properties: { QueueName: mapper.getAttString(attr) },
+    }));
+    const assembly = app.synth();
+    const nestedResource: any = Object.values(toCloudFormation(stack).Resources)
+      .find((r: any) => r.Type === 'AWS::CloudFormation::Stack');
+    const nestedTemplate = JSON.parse(readFileSync(path.join(assembly.directory, nested.templateFile), 'utf8'));
+    return { parameters: nestedResource.Properties.Parameters, nestedTemplate };
+  };
+
+  test.each([
+    ['a string attribute', ['Value'], { referencetoParentAvailabilityZoneMapper68D8BED0Value: getAtt('Value') }],
+    ['a token attribute', [Fn.ref('AWS::Region')], {
+      FnJoinreferencetoParentAvailabilityZoneMapper68D8BED0RefAWSRegion: getAtt({ Ref: 'AWS::Region' }),
+    }],
+    ['two token attributes', [Fn.ref('AWS::Region'), Fn.ref('AWS::AccountId')], {
+      FnJoinreferencetoParentAvailabilityZoneMapper68D8BED0RefAWSRegion: getAtt({ Ref: 'AWS::Region' }),
+      FnJoinreferencetoParentAvailabilityZoneMapper68D8BED0RefAWSAccountId: getAtt({ Ref: 'AWS::AccountId' }),
+    }],
+  ])('%s gives the expected nested stack parameters', (_name, attributes, expected) => {
+    expect(synth(attributes).parameters).toEqual(expected);
+  });
+
+  test('the nested stack reads a token attribute through its parameter', () => {
+    const { nestedTemplate } = synth([Fn.ref('AWS::Region')]);
+    expect(nestedTemplate.Resources.Queue0.Properties.QueueName).toEqual({
+      Ref: 'FnJoinreferencetoParentAvailabilityZoneMapper68D8BED0RefAWSRegion',
+    });
+  });
+});
