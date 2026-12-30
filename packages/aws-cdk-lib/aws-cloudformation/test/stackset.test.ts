@@ -11,7 +11,6 @@ import * as core from '../../core';
 import {
   Annotations as CoreAnnotations,
   App,
-  CfnCapabilities,
   CfnOutput,
   CfnParameter,
   LegacyStackSynthesizer,
@@ -27,7 +26,7 @@ import {
 import * as cxapi from '../../cx-api';
 import type { OperationPreferences, StackSetProps } from '../lib';
 import {
-  DeploymentType,
+  PermissionModel,
   RegionConcurrencyType,
   StackSet,
   StackSetAccountFilter,
@@ -202,7 +201,7 @@ test('service managed stackset', () => {
         Param1: 'Value1',
       },
     })],
-    deploymentType: DeploymentType.serviceManaged(),
+    permissionModel: PermissionModel.serviceManaged(),
   });
 
   Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -239,7 +238,7 @@ test('renders callAs and autoDeployment set together', () => {
       regions: ['us-east-1'],
       organizationalUnits: ['ou-1111111'],
     })],
-    deploymentType: DeploymentType.serviceManaged({
+    permissionModel: PermissionModel.serviceManaged({
       callAs: StackSetCallAs.SELF,
       autoDeployment: StackSetAutoDeployment.disabled(),
     }),
@@ -275,7 +274,7 @@ describe('service managed stackset auto-deployment', () => {
         regions: ['us-east-1'],
         organizationalUnits: ['ou-1111111'],
       })],
-      deploymentType: DeploymentType.serviceManaged({ autoDeployment }),
+      permissionModel: PermissionModel.serviceManaged({ autoDeployment }),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -299,7 +298,7 @@ describe('service managed stackset call-as', () => {
         regions: ['us-east-1'],
         organizationalUnits: ['ou-1111111'],
       })],
-      deploymentType: DeploymentType.serviceManaged({ callAs }),
+      permissionModel: PermissionModel.serviceManaged({ callAs }),
     });
     Validations.of(stack).acknowledge({ id: 'CloudFormation-Validate::W3030', reason: 'of() accepts values newer than the CloudFormation schema' });
 
@@ -318,7 +317,7 @@ test('self managed stackset renders neither AutoDeployment nor CallAs', () => {
       regions: ['us-east-1'],
       accounts: ['11111111111'],
     })],
-    deploymentType: DeploymentType.selfManaged(),
+    permissionModel: PermissionModel.selfManaged(),
   });
 
   Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -338,7 +337,7 @@ describe('organizational unit account filters', () => {
         organizationalUnits: ['ou-1111111'],
         accountFilter,
       })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
     const stackSets = Template.fromStack(stack).findResources('AWS::CloudFormation::StackSet');
     return Object.values(stackSets)[0].Properties.StackInstancesGroup[0].DeploymentTargets;
@@ -373,7 +372,7 @@ describe('organizational unit account filters', () => {
         organizationalUnits: ['ou-1111111'],
         accountFilter: factory(accounts),
       })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     expect(Token.isUnresolved(accounts)).toBe(true);
@@ -395,7 +394,7 @@ describe('organizational unit account filters', () => {
         regions: ['us-east-1'],
         organizationalUnits: ['r-a1b2'],
       })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -420,7 +419,7 @@ describe('organizational unit account filters', () => {
         regions: ['us-east-1'],
         organizationalUnits: [organizationalUnit.attrId],
       })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -441,7 +440,7 @@ describe('organizational unit account filters', () => {
         regions: ['us-east-1'],
         organizationalUnits: ['ou-1111111'],
       })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     stackSet.addTarget(StackSetTarget.fromOrganizationalUnits({
@@ -469,37 +468,29 @@ describe('organizational unit account filters', () => {
   });
 });
 
-test('has IAM capabilities', () => {
+test.each([
+  ['self managed', PermissionModel.selfManaged(), ['CAPABILITY_NAMED_IAM', 'CAPABILITY_AUTO_EXPAND']],
+  ['service managed', PermissionModel.serviceManaged(), ['CAPABILITY_NAMED_IAM']],
+])('a %s StackSet has all the capabilities it can use', (_name, permissionModel, capabilities) => {
   const app = new App();
   const stack = new Stack(app);
 
-  new StackSet(stack, 'StackSet', {
-    targets: [StackSetTarget.fromAccounts({
-      regions: ['us-east-1'],
-      accounts: ['11111111111'],
-      parameterOverrides: {
-        Param1: 'Value1',
-      },
-    })],
-    capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
-  });
+  new StackSet(stack, 'StackSet', { permissionModel });
 
   Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
-    ManagedExecution: { Active: true },
-    PermissionModel: 'SELF_MANAGED',
-    TemplateURL: {
-      'Fn::Sub': 'https://s3.${AWS::Region}.${AWS::URLSuffix}/cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.json',
-    },
-    StackInstancesGroup: [{
-      Regions: ['us-east-1'],
-      DeploymentTargets: {
-        Accounts: ['11111111111'],
-      },
-    }],
-    Capabilities: [
-      'CAPABILITY_IAM',
-      'CAPABILITY_NAMED_IAM',
-    ],
+    Capabilities: capabilities,
+  });
+});
+
+test('the capabilities can be overridden on the resource', () => {
+  const app = new App();
+  const stack = new Stack(app);
+
+  const stackSet = new StackSet(stack, 'StackSet');
+  stackSet.resource.capabilities = ['CAPABILITY_IAM'];
+
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+    Capabilities: ['CAPABILITY_IAM'],
   });
 });
 
@@ -560,7 +551,7 @@ describe('account filters with automatic deployments', () => {
     });
     const stackSet = new StackSet(stack, 'StackSet', {
       targets: viaAddTarget ? undefined : [target],
-      deploymentType: DeploymentType.serviceManaged({ autoDeployment }),
+      permissionModel: PermissionModel.serviceManaged({ autoDeployment }),
     });
     if (viaAddTarget) {
       stackSet.addTarget(target);
@@ -680,7 +671,7 @@ describe('StackSet targets prop', () => {
           parameterOverrides: { Param1: 'Value1' },
         }),
       ],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     expect(stackInstancesGroupOf(stack)).toEqual([
@@ -919,7 +910,7 @@ test('self managed stackset depends on the policy added to a supplied admin role
   const adminRole = iam.Role.fromRoleArn(stack, 'AdminRole', 'arn:aws:iam::123456789012:role/StackSetAdmin');
 
   new StackSet(stack, 'StackSet', {
-    deploymentType: DeploymentType.selfManaged({ adminRole }),
+    permissionModel: PermissionModel.selfManaged({ adminRole }),
   });
 
   const template = Template.fromStack(stack);
@@ -940,7 +931,7 @@ test.each([
       regions: ['us-east-1'],
       accounts: ['11111111111'],
     })],
-    deploymentType: DeploymentType.selfManaged({ executionRoleName }),
+    permissionModel: PermissionModel.selfManaged({ executionRoleName }),
   });
 
   const template = Template.fromStack(stack);
@@ -1039,7 +1030,7 @@ describe('StackSet self managed admin role', () => {
     const adminRole = iam.Role.fromRoleArn(stack, 'AdminRole', 'arn:aws:iam::123456789012:role/StackSetAdmin');
 
     const stackSet = new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.selfManaged({ adminRole }),
+      permissionModel: PermissionModel.selfManaged({ adminRole }),
     });
 
     expect(stackSet.adminRole).toBe(adminRole);
@@ -1232,7 +1223,7 @@ describe('StackSet self managed admin role', () => {
     function stackSetTo(stack: Stack, regions: string[], adminRole?: iam.IRole, id = 'StackSet') {
       return new StackSet(stack, id, {
         targets: [StackSetTarget.fromAccounts({ regions, accounts: ['111111111111'] })],
-        deploymentType: DeploymentType.selfManaged({ adminRole }),
+        permissionModel: PermissionModel.selfManaged({ adminRole }),
       });
     }
 
@@ -1423,7 +1414,7 @@ describe('StackSet self managed admin role', () => {
     });
 
     new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.selfManaged({ adminRole }),
+      permissionModel: PermissionModel.selfManaged({ adminRole }),
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::IAM::Role', {
@@ -1450,7 +1441,7 @@ describe('StackSet self managed admin role', () => {
     const app = new App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: true } });
     const stack = new Stack(app, 'TestStack', { env: { account: '111111111111', region: 'us-east-1' } });
     const first = new StackSet(stack, 'First');
-    new StackSet(stack, 'Second', { deploymentType: DeploymentType.selfManaged({ adminRole: first.adminRole }) });
+    new StackSet(stack, 'Second', { permissionModel: PermissionModel.selfManaged({ adminRole: first.adminRole }) });
 
     const trust = (name: string) => ({
       Effect: 'Allow',
@@ -1472,7 +1463,7 @@ describe('StackSet self managed admin role', () => {
     const stack = new Stack(new App(), 'TestStack', { env: { account: '111111111111', region: 'us-east-1' } });
     const adminRole = iam.Role.fromRoleArn(stack, 'Imported', 'arn:aws:iam::111111111111:role/StackSetAdmin');
 
-    new StackSet(stack, 'StackSet', { deploymentType: DeploymentType.selfManaged({ adminRole }) });
+    new StackSet(stack, 'StackSet', { permissionModel: PermissionModel.selfManaged({ adminRole }) });
 
     Template.fromStack(stack).resourceCountIs('AWS::IAM::Role', 0);
   });
@@ -1489,7 +1480,7 @@ describe('StackSet self managed admin role', () => {
         regions: ['us-east-1', 'af-south-1'],
         accounts: ['11111111111'],
       })],
-      deploymentType: DeploymentType.selfManaged({ adminRole }),
+      permissionModel: PermissionModel.selfManaged({ adminRole }),
     });
 
     const template = Template.fromStack(stack);
@@ -1546,7 +1537,7 @@ describe('StackSet self managed admin role', () => {
         regions: ['us-east-1', 'af-south-1'],
         accounts: ['11111111111'],
       })],
-      deploymentType: DeploymentType.selfManaged({ adminRole }),
+      permissionModel: PermissionModel.selfManaged({ adminRole }),
     });
 
     const template = Template.fromStack(stack);
@@ -1554,6 +1545,24 @@ describe('StackSet self managed admin role', () => {
     template.hasResourceProperties('AWS::IAM::Policy', {
       Roles: ['StackSetAdmin'],
     });
+  });
+});
+
+test('a StackSet can reference resources without a physical name in a stack with an environment', () => {
+  const app = new App();
+  const stack = new Stack(app, 'Host', { env: { account: '111111111111', region: 'us-east-1' } });
+  const role = new iam.Role(stack, 'Role', { assumedBy: new iam.AccountRootPrincipal() });
+  const topic = new sns.Topic(stack, 'Topic');
+
+  const stackSet = new StackSet(stack, 'StackSet');
+  new CfnOutput(stackSet, 'RoleArn', { value: role.roleArn });
+  new CfnOutput(stackSet, 'TopicName', { value: topic.topicName });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+    Parameters: [
+      { ParameterValue: { 'Fn::GetAtt': [stack.getLogicalId(role.node.defaultChild as iam.CfnRole), 'Arn'] } },
+      { ParameterValue: { 'Fn::GetAtt': [stack.getLogicalId(topic.node.defaultChild as sns.CfnTopic), 'TopicName'] } },
+    ],
   });
 });
 
@@ -1586,7 +1595,7 @@ test('a service managed StackSet has no admin role', () => {
       regions: ['us-east-1'],
       organizationalUnits: ['ou-1111111'],
     })],
-    deploymentType: DeploymentType.serviceManaged(),
+    permissionModel: PermissionModel.serviceManaged(),
   });
 
   expect(stackSet.adminRole).toBeUndefined();
@@ -1622,7 +1631,7 @@ describe('tokenized target lists', () => {
     [
       'fromOrganizationalUnits accepts a tokenized region list',
       (list: string[]) => StackSetTarget.fromOrganizationalUnits({ regions: list, organizationalUnits: ['ou-1111111'] }),
-      DeploymentType.serviceManaged(),
+      PermissionModel.serviceManaged(),
       { Regions: { Ref: 'List' }, DeploymentTargets: { OrganizationalUnitIds: ['ou-1111111'], AccountFilterType: 'NONE' } },
     ],
     [
@@ -1634,17 +1643,17 @@ describe('tokenized target lists', () => {
     [
       'fromOrganizationalUnits accepts a tokenized organizational unit list',
       (list: string[]) => StackSetTarget.fromOrganizationalUnits({ regions: ['us-east-1'], organizationalUnits: list }),
-      DeploymentType.serviceManaged(),
+      PermissionModel.serviceManaged(),
       { DeploymentTargets: { OrganizationalUnitIds: { Ref: 'List' }, AccountFilterType: 'NONE' } },
     ],
-  ])('%s', (_name, targetOf, deploymentType, expectedGroup) => {
+  ])('%s', (_name, targetOf, permissionModel, expectedGroup) => {
     const app = new App();
     const stack = new Stack(app);
     const list = new CfnParameter(stack, 'List', { type: 'CommaDelimitedList' }).valueAsList;
 
     new StackSet(stack, 'StackSet', {
       targets: [targetOf(list)],
-      deploymentType,
+      permissionModel,
     });
 
     Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
@@ -1722,7 +1731,7 @@ describe('StackSetTemplate.fromUrl', () => {
     const stack = new Stack(app);
 
     new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
       template: StackSetTemplate.fromUrl('https://s3.amazonaws.com/my-bucket/template.json'),
     });
 
@@ -2027,7 +2036,7 @@ describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSet
     new StackSet(stack, 'First', { targets });
     new StackSet(stack, 'Second', {
       targets: [StackSetTarget.fromOrganizationalUnits({ regions: ['us-east-1'], organizationalUnits: ['ou-abcd-12345678'] })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     expect(stackSetResourcesOf(stack)).toEqual({
@@ -2095,7 +2104,7 @@ describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSet
     const app = new App({ context: LEGACY_IDS });
     const stack = new Stack(app, 'Stack');
     const adminRole = new iam.Role(stack, 'MyAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
-    new StackSet(stack, 'StackSet', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+    new StackSet(stack, 'StackSet', { targets, permissionModel: PermissionModel.selfManaged({ adminRole }) });
 
     expect(Object.keys(Template.fromStack(stack).findResources('AWS::IAM::Role'))).toEqual([expect.stringMatching(/^MyAdminRole/)]);
   });
@@ -2120,8 +2129,8 @@ describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSet
     const app = new App({ context: LEGACY_IDS });
     const stack = new Stack(app, 'Stack');
     const adminRole = new iam.Role(stack, 'SharedAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
-    new StackSet(stack, 'First', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
-    new StackSet(stack, 'Second', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+    new StackSet(stack, 'First', { targets, permissionModel: PermissionModel.selfManaged({ adminRole }) });
+    new StackSet(stack, 'Second', { targets, permissionModel: PermissionModel.selfManaged({ adminRole }) });
 
     const template = Template.fromStack(stack);
     expect(Object.keys(template.findResources('AWS::CloudFormation::StackSet')).sort()).toEqual(['First8D4707F1', 'Second394350F9']);
@@ -2133,7 +2142,7 @@ describe('StackSet migration from cdk-stacksets with the useLegacyIdsForStackSet
     const stack = new Stack(app, 'Stack');
     const adminRole = new iam.Role(stack, 'MyAdminRole', { assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com') });
     new StackSet(stack, 'First', { targets });
-    new StackSet(stack, 'Second', { targets, deploymentType: DeploymentType.selfManaged({ adminRole }) });
+    new StackSet(stack, 'Second', { targets, permissionModel: PermissionModel.selfManaged({ adminRole }) });
 
     const template = Template.fromStack(stack);
     expect(Object.keys(template.findResources('AWS::CloudFormation::StackSet')).sort()).toEqual(['First8D4707F1', 'Second394350F9']);
@@ -2731,36 +2740,57 @@ describe('StackSet validation errors', () => {
   });
   const selfManagedCannotHaveOrganizationalUnits = expect.objectContaining({
     name: 'StackSetSelfManagedCannotHaveOrganizationalUnits',
-    message: 'a self managed StackSet cannot deploy to organizational units ["ou-1111111"], set \'deploymentType: DeploymentType.serviceManaged\' or use StackSetTarget.fromAccounts',
+    message: 'a self managed StackSet cannot deploy to organizational units ["ou-1111111"], set \'permissionModel: PermissionModel.serviceManaged()\' (the default if \'targets\' contains organizational units) or use StackSetTarget.fromAccounts',
     constructPath: 'Default/StackSet',
   });
   const serviceManagedRequiresOrganizationalUnits = expect.objectContaining({
     name: 'StackSetServiceManagedRequiresOrganizationalUnits',
-    message: 'a service managed StackSet cannot deploy without organizational units, use StackSetTarget.fromOrganizationalUnits or set \'deploymentType: DeploymentType.selfManaged\'',
+    message: 'a service managed StackSet cannot deploy without organizational units, use StackSetTarget.fromOrganizationalUnits or set \'permissionModel: PermissionModel.selfManaged()\'',
     constructPath: 'Default/StackSet',
   });
 
   test.each([
-    ['the default', undefined],
-    ['an explicit self managed', DeploymentType.selfManaged()],
-  ])('fails with an error code when %s deployment type gets an organizational unit target in the targets prop', (_name, deploymentType) => {
+    ['service managed', 'organizational units', organizationalUnitsTarget, 'SERVICE_MANAGED'],
+    ['self managed', 'accounts', accountsTarget, 'SELF_MANAGED'],
+  ])('is %s by default when the targets are %s', (_name, _targets, target, permissionModel) => {
+    const app = new App();
+    const stack = new Stack(app);
+
+    const stackSet = new StackSet(stack, 'StackSet', { targets: [target()] });
+
+    expect(stackSet.adminRole !== undefined).toBe(permissionModel === 'SELF_MANAGED');
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
+      PermissionModel: permissionModel,
+    });
+  });
+
+  test('fails with an error code when the targets prop mixes accounts and organizational units', () => {
     const app = new App();
     const stack = new Stack(app);
 
     expect(() => new StackSet(stack, 'StackSet', {
-      deploymentType,
+      targets: [accountsTarget(), organizationalUnitsTarget()],
+    })).toThrow(serviceManagedRequiresOrganizationalUnits);
+  });
+
+  test('fails with an error code when an explicit self managed StackSet gets an organizational unit target in the targets prop', () => {
+    const app = new App();
+    const stack = new Stack(app);
+
+    expect(() => new StackSet(stack, 'StackSet', {
+      permissionModel: PermissionModel.selfManaged(),
       targets: [organizationalUnitsTarget()],
     })).toThrow(selfManagedCannotHaveOrganizationalUnits);
   });
 
   test.each([
     ['the default', undefined],
-    ['an explicit self managed', DeploymentType.selfManaged()],
-  ])('fails with an error code when %s deployment type gets an organizational unit target from addTarget', (_name, deploymentType) => {
+    ['an explicit self managed', PermissionModel.selfManaged()],
+  ])('fails with an error code when %s permission model gets an organizational unit target from addTarget', (_name, permissionModel) => {
     const app = new App();
     const stack = new Stack(app);
     const stackSet = new StackSet(stack, 'StackSet', {
-      deploymentType,
+      permissionModel,
     });
 
     expect(() => stackSet.addTarget(organizationalUnitsTarget())).toThrow(selfManagedCannotHaveOrganizationalUnits);
@@ -2771,7 +2801,7 @@ describe('StackSet validation errors', () => {
     const stack = new Stack(app);
 
     expect(() => new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
       targets: [accountsTarget()],
     })).toThrow(serviceManagedRequiresOrganizationalUnits);
   });
@@ -2780,63 +2810,10 @@ describe('StackSet validation errors', () => {
     const app = new App();
     const stack = new Stack(app);
     const stackSet = new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     expect(() => stackSet.addTarget(accountsTarget())).toThrow(serviceManagedRequiresOrganizationalUnits);
-  });
-
-  test('fails with an error code when a service managed StackSet uses AUTO_EXPAND', () => {
-    const app = new App();
-    const stack = new Stack(app);
-
-    expect(() => new StackSet(stack, 'StackSet', {
-      deploymentType: DeploymentType.serviceManaged(),
-      capabilities: [CfnCapabilities.AUTO_EXPAND],
-    })).toThrow(expect.objectContaining({
-      name: 'StackSetAutoExpandNotSupported',
-      message: 'service managed stacksets do not currently support the "AUTO_EXPAND" capability',
-      constructPath: 'Default/StackSet',
-    }));
-  });
-
-  test.each([
-    ['only', [CfnCapabilities.NONE]],
-    ['with another capability', [CfnCapabilities.NONE, CfnCapabilities.NAMED_IAM]],
-  ])('fails with an error code when the capabilities contain CfnCapabilities.NONE %s', (_name, capabilities) => {
-    const app = new App();
-    const stack = new Stack(app);
-
-    expect(() => new StackSet(stack, 'StackSet', { capabilities })).toThrow(expect.objectContaining({
-      name: 'StackSetCapabilityNoneNotSupported',
-      message: 'a StackSet does not accept CfnCapabilities.NONE, remove it from \'capabilities\'',
-      constructPath: 'Default/StackSet',
-    }));
-  });
-
-  test('renders the capabilities when they do not contain CfnCapabilities.NONE', () => {
-    const app = new App();
-    const stack = new Stack(app);
-
-    new StackSet(stack, 'StackSet', { capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM] });
-
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudFormation::StackSet', {
-      Capabilities: ['CAPABILITY_IAM', 'CAPABILITY_NAMED_IAM'],
-    });
-  });
-
-  test('accepts a tokenized capabilities list and a tokenized capability', () => {
-    const app = new App();
-    const stack = new Stack(app);
-    const list = new CfnParameter(stack, 'Capabilities', { type: 'CommaDelimitedList' }).valueAsList as CfnCapabilities[];
-    const element = new CfnParameter(stack, 'Capability').valueAsString as CfnCapabilities;
-
-    new StackSet(stack, 'ListStackSet', { capabilities: list });
-    new StackSet(stack, 'ElementStackSet', { capabilities: [element] });
-
-    const template = Template.fromStack(stack);
-    template.hasResourceProperties('AWS::CloudFormation::StackSet', { Capabilities: { Ref: 'Capabilities' } });
-    template.hasResourceProperties('AWS::CloudFormation::StackSet', { Capabilities: [{ Ref: 'Capability' }] });
   });
 
   test('fails with an error code when a file asset is used without asset buckets', () => {

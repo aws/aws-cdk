@@ -14,6 +14,7 @@ import type { NestedStack } from '../nested-stack';
 import type { Stack } from '../stack';
 import type { Stage } from '../stage';
 import { AssociatedData, MarkedClassType } from './associated-data';
+import { EMBEDDED_STACK_TYPE } from './embedded-stack';
 import { lit } from './literal-string';
 
 export const APP_TYPE = new MarkedClassType<App>('@aws-cdk/core.App');
@@ -99,6 +100,6 @@ export function outermostNestingStack(stack: Stack): Stack {
  * considered deployed by another stack here.
  */
 export function templateHostOf(stack: Stack): Stack | undefined {
-  const deployingResource = outermostNestingStack(stack)._deployingResource;
-  return deployingResource ? templateStackOf(deployingResource) : undefined;
+  const outermost = outermostNestingStack(stack);
+  return EMBEDDED_STACK_TYPE.isMarked(outermost) ? templateStackOf(outermost._deployingResource) : undefined;
 }

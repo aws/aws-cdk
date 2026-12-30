@@ -1,7 +1,7 @@
 import * as path from 'path';
 import type { Construct } from 'constructs';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
-import { App, Aws, CfnCapabilities, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, Aws, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import type { CfnResource, StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -91,8 +91,7 @@ class TestCase extends Stack {
         regions: [targetRegion],
         accountFilter: cfn.StackSetAccountFilter.intersection([targetAccount]),
       })],
-      deploymentType: cfn.DeploymentType.serviceManaged(),
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
+      permissionModel: cfn.PermissionModel.serviceManaged(),
     });
 
     // Only the execution role that StackSets creates in the target account reads the code, when it

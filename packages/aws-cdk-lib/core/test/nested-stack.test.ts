@@ -10,6 +10,8 @@ import {
 import { Box } from '../lib/helpers-internal';
 import { memoizedGetter } from '../lib/helpers-internal/memoize';
 import { CfnReference } from '../lib/private/cfn-reference';
+import type { IEmbeddedStack } from '../lib/private/embedded-stack';
+import { EMBEDDED_STACK_TYPE } from '../lib/private/embedded-stack';
 import { prepareApp } from '../lib/private/prepare-app';
 import { resolveReferences } from '../lib/private/refs';
 
@@ -412,21 +414,28 @@ describe('template assets prepared before parent templates are hashed', () => {
    * A stack whose template is deployed by another stack (like a StackSet): it hands a value
    * to a resource of its host stack while the app is prepared.
    */
-  class TemplateProducer extends Stack {
+  class TemplateProducer extends Stack implements IEmbeddedStack {
     public consumer?: CfnResource;
     private readonly value = Box.fromValue<string | undefined>(undefined);
 
     constructor(scope: Construct, id: string, private readonly content: string) {
       super(scope, id);
+      EMBEDDED_STACK_TYPE.mark(this);
     }
+
+    public get _deployingResource(): CfnResource {
+      return this.consumer!;
+    }
+
+    public _setTemplateParameter(): void {}
 
     public get valueToken(): string {
       return Token.asString(this.value);
     }
 
-    public _prepareTemplateAsset(): CfnResource | undefined {
+    public _prepareTemplateAsset(): CfnResource {
       this.value.set(this.content);
-      return this.consumer;
+      return this._deployingResource;
     }
   }
 

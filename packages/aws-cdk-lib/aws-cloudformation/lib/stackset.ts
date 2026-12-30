@@ -27,14 +27,15 @@ import {
   UnscopedValidationError,
   ValidationError,
 } from '../../core';
-import { AssumptionError } from '../../core/lib/errors';
 import type { IArrayBox, IBox, IMapBox } from '../../core/lib/helpers-internal';
 import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import type { DependencyPair, DependencyProxy, IConstructReferenceHandler, ReferenceValue } from '../../core/lib/private/construct-reference-handlers';
-import { CONSTRUCT_REFERENCE_HANDLER, createDeployedTemplateParameter, produceExportableString, renderReference } from '../../core/lib/private/construct-reference-handlers';
+import { CONSTRUCT_REFERENCE_HANDLER, createEmbeddedStackParameter, produceExportableString, renderReference } from '../../core/lib/private/construct-reference-handlers';
 import { templateStackOf } from '../../core/lib/private/core-construct-finders';
+import type { IEmbeddedStack } from '../../core/lib/private/embedded-stack';
+import { EMBEDDED_STACK_TYPE } from '../../core/lib/private/embedded-stack';
 import { lit } from '../../core/lib/private/literal-string';
 import { makeUniqueResourceName } from '../../core/lib/private/unique-resource-name';
 import { makeUniqueId } from '../../core/lib/private/uniqueid';
@@ -218,7 +219,7 @@ export interface OrganizationsTargetOptions extends StackSetTargetOptions {
    * deploy to. The StackSet deploys the template to all accounts in the OU.
    * This can be further filtered by specifying `accountFilter`.
    *
-   * If the service managed `deploymentType` has `autoDeployment` enabled (the default),
+   * If the service managed `permissionModel` has `autoDeployment` enabled (the default),
    * the StackSet will automatically deploy the Stack to new accounts as they
    * are added to the specified `organizationalUnits`
    */
@@ -227,7 +228,7 @@ export interface OrganizationsTargetOptions extends StackSetTargetOptions {
   /**
    * Which accounts to deploy to, in combination with the organizational units
    *
-   * Automatic deployments, on by default with `DeploymentType.serviceManaged()`, don't apply the
+   * Automatic deployments, on by default with `PermissionModel.serviceManaged()`, don't apply the
    * filter, so accounts that join the organizational units later get the stack even if the filter
    * leaves them out. Set `autoDeployment: StackSetAutoDeployment.disabled()` to deploy only to the
    * accounts the filter selects.
@@ -276,7 +277,7 @@ export abstract class StackSetTarget {
   /**
    * Deploy the StackSet to a list of accounts
    *
-   * Only a self managed StackSet (`DeploymentType.selfManaged()`) can use this target.
+   * Only a self managed StackSet (`PermissionModel.selfManaged()`) can use this target.
    *
    * @example
    * StackSetTarget.fromAccounts({
@@ -293,7 +294,7 @@ export abstract class StackSetTarget {
    *
    * You can optionally narrow the accounts with `accountFilter`.
    *
-   * Only a service managed StackSet (`DeploymentType.serviceManaged()`) can use this target.
+   * Only a service managed StackSet (`PermissionModel.serviceManaged()`) can use this target.
    *
    * @example
    * StackSetTarget.fromOrganizationalUnits({
@@ -510,25 +511,25 @@ export interface SelfManagedOptions {
  *
  * @internal
  */
-enum PermissionModel {
+enum PermissionModelValue {
   SERVICE_MANAGED = 'SERVICE_MANAGED',
   SELF_MANAGED = 'SELF_MANAGED',
 }
 
-interface DeploymentTypeConfig {
-  readonly permissionsModel: PermissionModel;
+interface PermissionModelConfig {
+  readonly permissionModel: PermissionModelValue;
   readonly executionRoleName?: string;
   readonly adminRole?: iam.IRole;
   readonly autoDeployment?: CfnStackSet.AutoDeploymentProperty;
   readonly callAs?: string;
 }
 
-interface DeploymentTypeOptions {}
+interface PermissionModelOptions {}
 
 /**
  * The permission model a StackSet uses to deploy stack instances
  */
-export abstract class DeploymentType {
+export abstract class PermissionModel {
   /**
    * StackSets deployed using service managed permissions allow you to deploy
    * StackSet instances to accounts within an AWS Organization. AWS Organizations
@@ -545,8 +546,8 @@ export abstract class DeploymentType {
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-concepts.html#stacksets-concepts-stackset-permission-models
    */
-  public static serviceManaged(options: ServiceManagedOptions = {}): DeploymentType {
-    return new ServiceManagedDeploymentType(options);
+  public static serviceManaged(options: ServiceManagedOptions = {}): PermissionModel {
+    return new ServiceManagedPermissionModel(options);
   }
 
   /**
@@ -555,40 +556,40 @@ export abstract class DeploymentType {
    *
    * Its targets must use `StackSetTarget.fromAccounts()`.
    */
-  public static selfManaged(options: SelfManagedOptions = {}): DeploymentType {
-    return new SelfDeploymentType(options);
+  public static selfManaged(options: SelfManagedOptions = {}): PermissionModel {
+    return new SelfManagedPermissionModel(options);
   }
 
   /**
-   * Render the deployment type config
+   * Render the permission model config
    *
    * @internal
    */
-  public abstract _bind(scope: Construct, options?: DeploymentTypeOptions): DeploymentTypeConfig;
+  public abstract _bind(scope: Construct, options?: PermissionModelOptions): PermissionModelConfig;
 }
 
-class ServiceManagedDeploymentType extends DeploymentType {
+class ServiceManagedPermissionModel extends PermissionModel {
   constructor(private readonly options?: ServiceManagedOptions) {
     super();
   }
 
-  public _bind(_scope: Construct, _options: DeploymentTypeOptions = {}): DeploymentTypeConfig {
+  public _bind(_scope: Construct, _options: PermissionModelOptions = {}): PermissionModelConfig {
     return {
-      permissionsModel: PermissionModel.SERVICE_MANAGED,
+      permissionModel: PermissionModelValue.SERVICE_MANAGED,
       autoDeployment: (this.options?.autoDeployment ?? StackSetAutoDeployment.enabled())._render(),
       callAs: (this.options?.callAs ?? StackSetCallAs.DELEGATED_ADMIN).value,
     };
   }
 }
 
-class SelfDeploymentType extends DeploymentType {
+class SelfManagedPermissionModel extends PermissionModel {
   constructor(private readonly options?: SelfManagedOptions) {
     super();
   }
 
-  public _bind(_scope: Construct, _options: DeploymentTypeOptions = {}): DeploymentTypeConfig {
+  public _bind(_scope: Construct, _options: PermissionModelOptions = {}): PermissionModelConfig {
     return {
-      permissionsModel: PermissionModel.SELF_MANAGED,
+      permissionModel: PermissionModelValue.SELF_MANAGED,
       adminRole: this.options?.adminRole,
       executionRoleName: this.options?.executionRoleName,
     };
@@ -604,6 +605,9 @@ export interface StackSetProps {
    *
    * Each target becomes one group of stack instances. Use `addTarget()` to add more targets after
    * construction.
+   *
+   * The targets determine the default `permissionModel`. Changing from accounts to organizational
+   * units, or the other way around, changes the permission model, which replaces the StackSet.
    *
    * @default - no targets
    */
@@ -629,7 +633,10 @@ export interface StackSetProps {
   readonly stackSetName?: string;
 
   /**
-   * A description of the StackSet resource
+   * A description of the StackSet, shown in the account that manages it
+   *
+   * The stacks it creates don't get this description. Set theirs with
+   * `stackSet.templateOptions.description`.
    *
    * Must be 1 to 1024 characters long.
    *
@@ -647,16 +654,16 @@ export interface StackSetProps {
   readonly assetBuckets?: StackSetAssetBuckets;
 
   /**
-   * The type of deployment for this StackSet. The deployment can either be managed by
-   * AWS Organizations (i.e. DeploymentType.serviceManaged()) or by the AWS account that
-   * the StackSet is deployed from.
+   * The permission model of this StackSet. The permissions are either managed by AWS
+   * Organizations (`PermissionModel.serviceManaged()`), or by you in the account that the
+   * StackSet is deployed from and its target accounts (`PermissionModel.selfManaged()`).
    *
-   * In order to use DeploymentType.serviceManaged() the account needs to either be the
+   * In order to use `PermissionModel.serviceManaged()` the account needs to either be the
    * organization's management account or a delegated administrator account.
    *
-   * @default DeploymentType.selfManaged()
+   * @default - `PermissionModel.serviceManaged()` if `targets` contains organizational units, `PermissionModel.selfManaged()` otherwise
    */
-  readonly deploymentType?: DeploymentType;
+  readonly permissionModel?: PermissionModel;
 
   /**
    * If this is `true` then StackSets will perform non-conflicting operations concurrently
@@ -689,22 +696,6 @@ export interface StackSetProps {
   readonly parameters?: { [key: string]: string };
 
   /**
-   * Specify a list of capabilities required by your stackset.
-   *
-   * StackSets that contain certain functionality require an explicit acknowledgement
-   * that the stack contains these capabilities.
-   *
-   * If you deploy a stack that requires certain capabilities and they are
-   * not specified, the deployment will fail with a `InsufficientCapabilities` error.
-   *
-   * `CfnCapabilities.NONE` is not accepted; omit `capabilities` to specify no capabilities.
-   * `CfnCapabilities.AUTO_EXPAND` is not supported with `DeploymentType.serviceManaged()`.
-   *
-   * @default - no specific capabilities
-   */
-  readonly capabilities?: CfnCapabilities[];
-
-  /**
    * Tags of the StackSet resource
    *
    * CloudFormation propagates the tags of a StackSet to its stack instances, and applies them to
@@ -714,6 +705,13 @@ export interface StackSetProps {
    * resources inside the StackSet, so use this property to tag the StackSet itself. Without the flag,
    * `Tags.of(stackSet)` also tags the StackSet. `Tags.of()` on the parent stack or the app always tags
    * the StackSet. A tag from `Tags.of()` takes precedence over this property when the keys are the same.
+   *
+   * To keep a tag of the parent stack or the app off the targets, remove it from the resources inside
+   * the StackSet with `Tags.of(stackSet).remove(key)`, and from the StackSet itself with
+   * `Tags.of(stackSet.resource).remove(key)`.
+   *
+   * Tags can grant or block access in the target accounts, so check their tag-based access control
+   * (ABAC), service control policies and tag policies before you tag a StackSet.
    *
    * @default - no tags
    */
@@ -978,7 +976,7 @@ const STACK_SET_SYMBOL = Symbol.for('aws-cdk-lib.aws-cloudformation.StackSet');
  */
 @propertyInjectable
 @noBoxStackTraces
-export class StackSet extends Stack {
+export class StackSet extends Stack implements IEmbeddedStack {
   /** Uniquely identifies this class. */
   public static readonly PROPERTY_INJECTION_ID: string = 'aws-cdk-lib.aws-cloudformation.StackSet';
 
@@ -1043,7 +1041,7 @@ export class StackSet extends Stack {
   /**
    * The admin role that CloudFormation uses to perform StackSet operations.
    *
-   * This is the `adminRole` passed to `DeploymentType.selfManaged()`, or the role the StackSet
+   * This is the `adminRole` passed to `PermissionModel.selfManaged()`, or the role the StackSet
    * creates when none is passed. It is `undefined` for a service managed StackSet.
    *
    * This role should only have permissions to be assumed by the CloudFormation service
@@ -1071,7 +1069,7 @@ export class StackSet extends Stack {
   private readonly hostStack: Stack;
   private readonly externalTemplate: boolean;
   private readonly userParameters: { [key: string]: string };
-  private readonly permissionModel: PermissionModel;
+  private readonly permissionModelValue: PermissionModelValue;
   private readonly autoDeploymentEnabled: boolean;
 
   /**
@@ -1117,16 +1115,10 @@ export class StackSet extends Stack {
       this.node.addValidation({ validate: () => this.validateAssetBucketRegions(bucketRegions) });
     }
 
-    const deploymentTypeConfig = (props.deploymentType ?? DeploymentType.selfManaged())._bind(this);
-
-    if (props.capabilities?.includes(CfnCapabilities.AUTO_EXPAND) && deploymentTypeConfig.permissionsModel === PermissionModel.SERVICE_MANAGED) {
-      throw new ValidationError(lit`StackSetAutoExpandNotSupported`, 'service managed stacksets do not currently support the "AUTO_EXPAND" capability', this);
-    }
-
-    if (props.capabilities && !Token.isUnresolved(props.capabilities)
-      && props.capabilities.some((capability) => !Token.isUnresolved(capability) && capability === CfnCapabilities.NONE)) {
-      throw new ValidationError(lit`StackSetCapabilityNoneNotSupported`, 'a StackSet does not accept CfnCapabilities.NONE, remove it from \'capabilities\'', this);
-    }
+    // Organizational units can only be targeted by a service managed StackSet, and accounts only by a self managed one
+    const targetsOrganizationalUnits = props.targets?.some(target => target._bind(this).organizationalUnits !== undefined);
+    const permissionModel = props.permissionModel ?? (targetsOrganizationalUnits ? PermissionModel.serviceManaged() : PermissionModel.selfManaged());
+    const permissionModelConfig = permissionModel._bind(this);
 
     if (props.description !== undefined && !Token.isUnresolved(props.description)
       && (props.description.length < 1 || props.description.length > 1024)) {
@@ -1141,17 +1133,17 @@ export class StackSet extends Stack {
       ? legacyStackSetName(scope, id)
       : Names.uniqueResourceName(this, { maxLength: 128 }));
 
-    if (deploymentTypeConfig.permissionsModel === PermissionModel.SELF_MANAGED) {
+    if (permissionModelConfig.permissionModel === PermissionModelValue.SELF_MANAGED) {
       // cdklabs/cdk-stacksets defines the admin role as `AdminRole` in the scope of the StackSet
-      this.adminRole = deploymentTypeConfig.adminRole ?? new iam.Role(scope, isLegacyCompatibleIds ? 'AdminRole' : `${id}.AdminRole`, {
+      this.adminRole = permissionModelConfig.adminRole ?? new iam.Role(scope, isLegacyCompatibleIds ? 'AdminRole' : `${id}.AdminRole`, {
         assumedBy: new iam.ServicePrincipal('cloudformation.amazonaws.com', {
           conditions: this.adminRoleTrustConditions(),
         }),
       });
       // A role defined in the app may be shared, for example the admin role of another StackSet,
       // so it also trusts CloudFormation on behalf of this StackSet
-      if (deploymentTypeConfig.adminRole && iam.Role.isRole(deploymentTypeConfig.adminRole)) {
-        deploymentTypeConfig.adminRole.assumeRolePolicy?.addStatements(new iam.PolicyStatement({
+      if (permissionModelConfig.adminRole && iam.Role.isRole(permissionModelConfig.adminRole)) {
+        permissionModelConfig.adminRole.assumeRolePolicy?.addStatements(new iam.PolicyStatement({
           actions: ['sts:AssumeRole'],
           principals: [new iam.ServicePrincipal('cloudformation.amazonaws.com')],
           conditions: this.adminRoleTrustConditions(),
@@ -1167,14 +1159,14 @@ export class StackSet extends Stack {
             region: '',
             account: '*',
             resource: 'role',
-            resourceName: deploymentTypeConfig.executionRoleName ?? 'AWSCloudFormationStackSetExecutionRole',
+            resourceName: permissionModelConfig.executionRoleName ?? 'AWSCloudFormationStackSetExecutionRole',
           }),
         ],
       }));
     }
 
-    this.permissionModel = deploymentTypeConfig.permissionsModel;
-    this.autoDeploymentEnabled = deploymentTypeConfig.autoDeployment?.enabled === true;
+    this.permissionModelValue = permissionModelConfig.permissionModel;
+    this.autoDeploymentEnabled = permissionModelConfig.autoDeployment?.enabled === true;
 
     for (const target of props.targets ?? []) {
       this.addTarget(target);
@@ -1185,8 +1177,8 @@ export class StackSet extends Stack {
       : this.templateUrl;
 
     const stackSet = new CfnStackSet(scope, `${id}.Resource`, {
-      autoDeployment: deploymentTypeConfig.autoDeployment,
-      executionRoleName: deploymentTypeConfig.executionRoleName,
+      autoDeployment: permissionModelConfig.autoDeployment,
+      executionRoleName: permissionModelConfig.executionRoleName,
       administrationRoleArn: this.adminRole?.roleArn,
       description: props.description,
       managedExecution: {
@@ -1200,9 +1192,13 @@ export class StackSet extends Stack {
         regionOrder: props.operationPreferences.regionOrder,
       }) : undefined,
       stackSetName: this.stackSetName,
-      capabilities: props.capabilities,
-      permissionModel: deploymentTypeConfig.permissionsModel,
-      callAs: deploymentTypeConfig.callAs,
+      // The app defines the template, so acknowledging what it contains adds no protection. The default execution role
+      // of a service managed StackSet can't run macros.
+      capabilities: permissionModelConfig.permissionModel === PermissionModelValue.SELF_MANAGED
+        ? [CfnCapabilities.NAMED_IAM, CfnCapabilities.AUTO_EXPAND]
+        : [CfnCapabilities.NAMED_IAM],
+      permissionModel: permissionModelConfig.permissionModel,
+      callAs: permissionModelConfig.callAs,
       templateUrl,
       stackInstancesGroup: Token.asAny(this.stackInstances),
       parameters: Token.asAny(this.templateParameters.derive((templateParameters) => this.renderStackSetParameters(templateParameters))),
@@ -1212,6 +1208,7 @@ export class StackSet extends Stack {
       stackSet.overrideLogicalId(makeUniqueId([...pathWithinHostStack(scope, hostStack), id, 'Resource']));
     }
     this.resource = stackSet;
+    EMBEDDED_STACK_TYPE.mark(this);
     STACK_SET_RESOURCE_SYNTHESIZER.set(stackSet, synthesizer);
     this.grants = StackSetGrants.fromStackSet(stackSet);
     this.stackSetId = stackSet.attrStackSetId;
@@ -1249,9 +1246,10 @@ export class StackSet extends Stack {
   /**
    * Adds a target to the StackSet.
    *
-   * The target must match the deployment type:
+   * The target must match the permission model:
    * a self managed StackSet takes `StackSetTarget.fromAccounts()`,
    * a service managed StackSet takes `StackSetTarget.fromOrganizationalUnits()`.
+   * The permission model is set when the StackSet is created, and adding a target doesn't change it.
    *
    * @param target - the target to add to the StackSet
    */
@@ -1259,11 +1257,11 @@ export class StackSet extends Stack {
   public addTarget(target: StackSetTarget) {
     const targetConfig = target._bind(this);
 
-    if (this.permissionModel === PermissionModel.SELF_MANAGED && targetConfig.organizationalUnits !== undefined) {
-      throw new ValidationError(lit`StackSetSelfManagedCannotHaveOrganizationalUnits`, `a self managed StackSet cannot deploy to organizational units ${JSON.stringify(targetConfig.organizationalUnits)}, set 'deploymentType: DeploymentType.serviceManaged' or use StackSetTarget.fromAccounts`, this);
+    if (this.permissionModelValue === PermissionModelValue.SELF_MANAGED && targetConfig.organizationalUnits !== undefined) {
+      throw new ValidationError(lit`StackSetSelfManagedCannotHaveOrganizationalUnits`, `a self managed StackSet cannot deploy to organizational units ${JSON.stringify(targetConfig.organizationalUnits)}, set 'permissionModel: PermissionModel.serviceManaged()' (the default if 'targets' contains organizational units) or use StackSetTarget.fromAccounts`, this);
     }
-    if (this.permissionModel === PermissionModel.SERVICE_MANAGED && targetConfig.organizationalUnits === undefined) {
-      throw new ValidationError(lit`StackSetServiceManagedRequiresOrganizationalUnits`, 'a service managed StackSet cannot deploy without organizational units, use StackSetTarget.fromOrganizationalUnits or set \'deploymentType: DeploymentType.selfManaged\'', this);
+    if (this.permissionModelValue === PermissionModelValue.SERVICE_MANAGED && targetConfig.organizationalUnits === undefined) {
+      throw new ValidationError(lit`StackSetServiceManagedRequiresOrganizationalUnits`, 'a service managed StackSet cannot deploy without organizational units, use StackSetTarget.fromOrganizationalUnits or set \'permissionModel: PermissionModel.selfManaged()\'', this);
     }
 
     // Automatic deployments don't apply the account filter, so accounts that join the organizational units get the stack
@@ -1314,7 +1312,7 @@ export class StackSet extends Stack {
    *
    * @internal
    */
-  public get _deployingResource(): CfnResource | undefined {
+  public get _deployingResource(): CfnResource {
     return this.resource;
   }
 
@@ -1339,7 +1337,7 @@ export class StackSet extends Stack {
    *
    * @internal
    */
-  public _prepareTemplateAsset(): CfnResource | undefined {
+  public _prepareTemplateAsset(): CfnResource {
     // The tags of this StackSet are propagated by CloudFormation to the stack instances
     for (const [key, value] of Object.entries(this.tags.tagValues())) {
       this.resource.tags.setTag(key, value);
@@ -1513,11 +1511,7 @@ const STACK_SET_REFERENCE_HANDLER: IConstructReferenceHandler = {
     // The StackSet resource can depend on other constructs
   },
   dependencyProxy(self: IConstruct): DependencyProxy {
-    const deployingResource = (self as Stack)._deployingResource;
-    if (!deployingResource) {
-      throw new AssumptionError(lit`NoDeployingResource`, `dependencyProxy: StackSet ${self.node.path} has no StackSet resource`);
-    }
-    return { type: 'resources', resources: () => [deployingResource] };
+    return { type: 'resources', resources: () => [(self as StackSet)._deployingResource] };
   },
   exposeInnerValue(_self: IConstruct, value: ReferenceValue): ReferenceValue {
     const consumer = templateStackOf(value.source.construct);
@@ -1538,7 +1532,7 @@ const STACK_SET_REFERENCE_HANDLER: IConstructReferenceHandler = {
     return {
       ...value,
       nestedParameterRef: namingRef,
-      expression: createDeployedTemplateParameter(self as Stack, parameterValue, namingRef),
+      expression: createEmbeddedStackParameter(self as StackSet, parameterValue, namingRef),
     };
   },
 };

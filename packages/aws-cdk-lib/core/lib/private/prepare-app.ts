@@ -2,10 +2,11 @@ import type { IConstruct } from 'constructs';
 import { resolveReferences, resolveReferencesInElements } from './refs';
 import { CfnResource } from '../cfn-resource';
 import { debugModeEnabled } from '../debug';
-import type { Stack } from '../stack';
 import { iterateDfsPostorderStopAtStage, iterateDfsPreorder } from './construct-iteration';
-import { STACK_TYPE, STAGE_TYPE, stageOf } from './core-construct-finders';
+import { STAGE_TYPE, stageOf } from './core-construct-finders';
 import { reifyConstructDependencies } from './deps';
+import type { EmbeddedStack } from './embedded-stack';
+import { EMBEDDED_STACK_TYPE } from './embedded-stack';
 import { writePropertyAssignmentMetadataForConstruct } from './resolve';
 
 function writePropertyAssignmentMetadata(root: IConstruct) {
@@ -38,16 +39,10 @@ export function prepareApp(root: IConstruct) {
   resolveReferences(root);
   writePropertyAssignmentMetadata(root);
 
-  // Depth-first (children first) list of stacks, since the template hash of a
-  // stack deployed by another stack (e.g. a nested stack) will be reflected in
+  // Depth-first (children first) list of embedded stacks, since the template hash
+  // of a stack deployed by another stack (e.g. a nested stack) will be reflected in
   // its parent's template, which then changes the parent's hash, etc.
-  const templateAssetConsumers = new Array<CfnResource>();
-  for (const stack of findAllStacks(root)) {
-    const consumer = stack._prepareTemplateAsset();
-    if (consumer) {
-      templateAssetConsumers.push(consumer);
-    }
-  }
+  const templateAssetConsumers = findEmbeddedStacks(root).map(stack => stack._prepareTemplateAsset());
 
   if (templateAssetConsumers.length > 0) {
     // ▷[ Given the legacy synthesizer and a 3-or-deeper nesting of nested stacks ]
@@ -69,17 +64,17 @@ export function prepareApp(root: IConstruct) {
   }
 }
 
-function findAllStacks(root: IConstruct) {
-  const result = new Array<Stack>();
+function findEmbeddedStacks(root: IConstruct) {
+  const result = new Array<EmbeddedStack>();
 
   // Preserve legacy behavior: when synthesizing a bare Stack that lives inside a
   // Stage/App, the Stage owns the template assets of the stacks it contains, not us.
   if (!STAGE_TYPE.isMarked(root) && stageOf(root)) { return result; }
 
-  // create a list of all stacks in depth-first post order this means
+  // create a list of all embedded stacks in depth-first post order this means
   // that we first prepare the leaves and then work our way up.
   for (const node of iterateDfsPostorderStopAtStage(root)) { /* <== important to use postorder */
-    if (STACK_TYPE.isMarked(node)) {
+    if (EMBEDDED_STACK_TYPE.isMarked(node)) {
       result.push(node);
     }
   }

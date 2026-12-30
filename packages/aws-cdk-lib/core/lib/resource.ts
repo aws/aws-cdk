@@ -355,8 +355,10 @@ function mimicReference(refSource: any, producer: IStringProducer): string {
 /**
  * The stack in which a reference from the consumer to the producer is resolved.
  *
- * References consumed by a stack whose template is deployed by a resource of another stack
- * (e.g. a StackSet) are passed to it as template parameters, resolved in that other stack,
+ * The account and region of a StackSet are always the `AWS::AccountId` and `AWS::Region` pseudo
+ * parameters, so comparing them with the environment of the producer would make every reference look
+ * like a cross-environment one, which needs a physical name. The value is resolved in the stack that
+ * contains the StackSet and passed to it as a template parameter, so compare with that stack instead,
  * unless the producer is part of the same template deployment.
  */
 function referenceResolvingStack(consumer: Stack, producer: Stack): Stack {

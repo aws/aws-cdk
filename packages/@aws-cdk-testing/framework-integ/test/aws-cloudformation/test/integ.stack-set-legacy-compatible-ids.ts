@@ -112,7 +112,7 @@ class TestCase extends Stack {
         accounts: [targetAccount!],
         regions: [targetRegion],
       })],
-      deploymentType: cfn.DeploymentType.selfManaged({
+      permissionModel: cfn.PermissionModel.selfManaged({
         executionRoleName: props.executionRole.roleName,
       }),
     });

@@ -5,7 +5,6 @@ import {
   App,
   ArnFormat,
   Aws,
-  CfnCapabilities,
   RemovalPolicy,
   Stack,
 } from 'aws-cdk-lib';
@@ -54,6 +53,7 @@ const executionRoleName = 'AWSCloudFormationStackSetExecutionRole-integ-assets';
 const adminRoleName = 'AWSCloudFormationStackSetAdministrationRole-integ-assets';
 const stackSetName = 'integ-stackset-assets';
 const functionName = 'integ-stackset-assets-echo';
+const tag = { Key: 'integ:stackset-assets', Value: 'tagged' };
 
 const app = new App({
   postCliContext: {
@@ -158,15 +158,16 @@ class AssetTestCase extends Stack {
     const stackSet = new LambdaStackSet(this, 'StackSet', {
       assetBuckets: cfn.StackSetAssetBuckets.fromRegionalBuckets({ [assetTargetRegion]: props.assetBucket }),
       stackSetName,
+      // CloudFormation applies the tags of the StackSet to the resources of the stack instances
+      tags: { [tag.Key]: tag.Value },
       targets: [cfn.StackSetTarget.fromAccounts({
         accounts: [targetAccount!],
         regions: [assetTargetRegion],
       })],
-      deploymentType: cfn.DeploymentType.selfManaged({
+      permissionModel: cfn.PermissionModel.selfManaged({
         executionRoleName: props.executionRole.roleName,
         adminRole,
       }),
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
 
     // Only the StackSet execution role of the target account reads the code, when it creates the function.
@@ -229,6 +230,13 @@ integ.assertions.invokeFunction({
 }).expect(ExpectedResult.objectLike({
   StatusCode: 200,
   Payload: Match.serializedJson(payload),
+}));
+
+// The tag of the StackSet reaches the function in the target account
+integ.assertions.awsApiCall('Lambda', 'listTags', {
+  Resource: `arn:${Aws.PARTITION}:lambda:${assetTargetRegion}:${Aws.ACCOUNT_ID}:function:${functionName}`,
+}).expect(ExpectedResult.objectLike({
+  Tags: { [tag.Key]: tag.Value },
 }));
 
 app.synth();

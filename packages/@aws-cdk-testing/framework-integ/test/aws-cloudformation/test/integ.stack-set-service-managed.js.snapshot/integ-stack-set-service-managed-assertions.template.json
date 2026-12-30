@@ -17,7 +17,7 @@
      "Payload": "\"{\\\"message\\\":\\\"read from the asset bucket of the region\\\"}\""
     },
     "flattenResponse": "false",
-    "salt": "1797527802970"
+    "salt": "1798625926352"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -91,7 +91,7 @@
     "Runtime": "nodejs24.x",
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-111111111111-us-east-1",
-     "S3Key": "f342339e6e458f2272c51ab0835f712a7bd5087a2aca42e285a7ed3492d88ff9.zip"
+     "S3Key": "2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

@@ -13,7 +13,6 @@ import * as core from '../../core';
 import {
   Annotations as CoreAnnotations,
   App,
-  CfnCapabilities,
   CfnOutput,
   CfnParameter,
   DefaultStackSynthesizer,
@@ -27,7 +26,7 @@ import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId } from '
 import * as cxapi from '../../cx-api';
 import type { StackSetProps } from '../lib';
 import {
-  DeploymentType,
+  PermissionModel,
   StackSet,
   StackSetAssetBuckets,
   StackSetGrants,
@@ -62,7 +61,6 @@ test('requires asset bucket to be passed', () => {
         regions: ['us-east-1'],
         accounts: ['11111111111'],
       })],
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
     });
   }).toThrow('an asset bucket must be provided to use file assets, set \'assetBuckets\' in the StackSet props');
 });
@@ -83,7 +81,6 @@ test('test lambda assets with one asset bucket', () => {
         Param1: 'Value1',
       },
     })],
-    capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
   });
 
   Template.fromStack(stack).resourceCountIs('Custom::CDKBucketDeployment', 1);
@@ -108,7 +105,6 @@ test('test lambda assets with two asset buckets', () => {
         Param1: 'Value1',
       },
     })],
-    capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
   });
 
   Template.fromStack(stack).resourceCountIs('Custom::CDKBucketDeployment', 2);
@@ -128,7 +124,6 @@ test('lambda asset bucket name is looked up by region in the stackset template',
       regions: ['us-east-1'],
       accounts: ['11111111111'],
     })],
-    capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
   });
 
   Template.fromStack(lambdaStack).hasResourceProperties('AWS::Lambda::Function', {
@@ -151,7 +146,6 @@ test('lambda asset is staged to the parent asset bucket and copied via bucket de
       regions: ['us-east-1'],
       accounts: ['11111111111'],
     })],
-    capabilities: [CfnCapabilities.ANONYMOUS_IAM, CfnCapabilities.NAMED_IAM],
   });
 
   // The placeholder that every copy job has, and the code of the function, both staged by the parent
@@ -209,7 +203,6 @@ describe('StackSet template asset object keys', () => {
         regions: ['us-east-1'],
         accounts: ['11111111111'],
       })],
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
 
     options.addAssets(stackSet);
@@ -327,14 +320,12 @@ describe('StackSet asset bucket deployment dependencies', () => {
     new LambdaStackSet(stack, 'FirstStackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'FirstBucket', 'first-us-east-1') }),
       stackSetName: 'first',
-      deploymentType: DeploymentType.serviceManaged(),
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
+      permissionModel: PermissionModel.serviceManaged(),
     });
     new LambdaStackSet(stack, 'SecondStackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'SecondBucket', 'second-us-east-1') }),
       stackSetName: 'second',
-      deploymentType: DeploymentType.serviceManaged(),
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     const template = Template.fromStack(stack);
@@ -355,7 +346,6 @@ describe('StackSet asset bucket deployment dependencies', () => {
     const stackSet = new StackSet(stack, 'StackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'AssetBucket', 'late-us-east-1') }),
       stackSetName: 'late',
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
     new lambda.Function(stackSet, 'Lambda', {
       runtime: lambda.Runtime.NODEJS_18_X,
@@ -373,7 +363,6 @@ describe('StackSet asset bucket deployment dependencies', () => {
     new LambdaStackSet(new Construct(stack, 'Group'), 'StackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'AssetBucket', 'nested-us-east-1') }),
       stackSetName: 'nested',
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
 
     const template = Template.fromStack(stack);
@@ -535,7 +524,6 @@ describe('StackSet asset buckets', () => {
     const stack = hostStack();
     const stackSet = new StackSet(stack, 'StackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets') }),
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
     new lambda.Function(stackSet, 'Lambda', {
       runtime: lambda.Runtime.NODEJS_18_X,
@@ -805,7 +793,7 @@ describe('StackSet asset buckets', () => {
       const bucket = new s3.Bucket(assetsStack, 'Bucket', { bucketName: 'my-assets-eu-west-1' });
       const stackSet = new StackSet(stack, 'StackSet', {
         assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'eu-west-1': bucket }),
-        deploymentType: DeploymentType.serviceManaged(),
+        permissionModel: PermissionModel.serviceManaged(),
       });
       return { app, stack, assetsStack, stackSet };
     }
@@ -996,7 +984,7 @@ describe('StackSet asset read grants', () => {
     const stackSet = new StackSet(stack, 'StackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets(buckets),
       targets: [StackSetTarget.fromOrganizationalUnits({ organizationalUnits: ['ou-1'], regions: ['us-east-1', 'eu-west-1'] })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
     return { app, stack, bucketStacks, stackSet };
   }
@@ -1288,7 +1276,7 @@ describe('StackSet asset read grants', () => {
     const stack = new Stack(app, 'Admin');
     const stackSet = new StackSet(stack, 'StackSet', {
       assetBuckets: StackSetAssetBuckets.fromRegionalBuckets({ 'us-east-1': s3.Bucket.fromBucketName(stack, 'Bucket', 'my-assets') }),
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     const grant = stackSet.grants.readAssets(new iam.OrganizationPrincipal('o-a1b2c3d4e5'));
@@ -1353,7 +1341,7 @@ describe('StackSet asset read grants', () => {
         'eu-west-1': new s3.Bucket(s3BucketStack, 'Bucket', { bucketName: 'my-assets-eu-west-1', encryption: s3.BucketEncryption.S3_MANAGED }),
       }),
       targets: [StackSetTarget.fromOrganizationalUnits({ organizationalUnits: ['ou-1'], regions: ['us-east-1', 'eu-west-1'] })],
-      deploymentType: DeploymentType.serviceManaged(),
+      permissionModel: PermissionModel.serviceManaged(),
     });
 
     for (const s of [stack, kmsBucketStack, s3BucketStack]) {

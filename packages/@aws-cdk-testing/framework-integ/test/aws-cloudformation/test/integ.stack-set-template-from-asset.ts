@@ -108,7 +108,7 @@ class TestCase extends Stack {
         regions: [targetRegion],
       })],
       template: cfn.StackSetTemplate.fromAsset(path.join(__dirname, 'stack-set-template', 'template.json')),
-      deploymentType: cfn.DeploymentType.selfManaged({
+      permissionModel: cfn.PermissionModel.selfManaged({
         executionRoleName: props.executionRole.roleName,
         adminRole,
       }),

@@ -12,6 +12,8 @@ import { Box } from './helpers-internal/box';
 import { Lazy } from './lazy';
 import { Names } from './names';
 import { NESTED_STACK_TYPE, STACK_TYPE } from './private/core-construct-finders';
+import type { IEmbeddedStack } from './private/embedded-stack';
+import { EMBEDDED_STACK_TYPE } from './private/embedded-stack';
 import { RemovalPolicy } from './removal-policy';
 import type { IResolveContext } from './resolvable';
 import { Stack } from './stack';
@@ -108,7 +110,7 @@ export interface NestedStackProps {
  * outputs.
  *
  */
-export class NestedStack extends Stack {
+export class NestedStack extends Stack implements IEmbeddedStack {
   /**
    * Checks if `x` is an object of type `NestedStack`.
    */
@@ -161,6 +163,7 @@ export class NestedStack extends Stack {
     this.resource.applyRemovalPolicy(props.removalPolicy ?? RemovalPolicy.DESTROY);
 
     this.nestedStackResource = this.resource;
+    EMBEDDED_STACK_TYPE.mark(this);
     this.node.defaultChild = this.resource;
 
     // context-aware stack name: if resolved from within this stack, return AWS::StackName
@@ -211,7 +214,7 @@ export class NestedStack extends Stack {
   /**
    * @internal
    */
-  public get _deployingResource(): CfnResource | undefined {
+  public get _deployingResource(): CfnResource {
     return this.resource;
   }
 
@@ -235,7 +238,7 @@ export class NestedStack extends Stack {
    *
    * @internal
    */
-  public _prepareTemplateAsset(): CfnResource | undefined {
+  public _prepareTemplateAsset(): CfnResource {
     if (this._templateUrl.get()) {
       return this.resource;
     }

@@ -4,7 +4,7 @@
   "pluginReports": [
     {
       "pluginName": "CloudFormation Validate",
-      "pluginVersion": "1.12.1",
+      "pluginVersion": "1.17.1",
       "conclusion": "success",
       "violations": [
         {
@@ -51,6 +51,21 @@
                   "Properties.StackInstancesGroup.0.DeploymentTargets.Accounts.0"
                 ]
               }
+            }
+          ]
+        },
+        {
+          "ruleName": "F0001",
+          "description": "Resources: Resources section must exist and be non-empty",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "integ-stack-set-template-from-asset/StackSet",
+              "constructFqn": "aws-cdk-lib.aws_cloudformation.StackSet",
+              "libraryVersion": "0.0.0"
             }
           ]
         }

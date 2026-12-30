@@ -1,7 +1,7 @@
 import * as path from 'path';
 import type { Construct } from 'constructs';
 import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
-import { App, ArnFormat, CfnCapabilities, NestedStack, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { App, ArnFormat, NestedStack, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import type { StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -178,7 +178,7 @@ class TestCase extends Stack {
       accounts: [targetAccount!],
       regions: [targetRegion],
     })];
-    const deploymentType = cfn.DeploymentType.selfManaged({
+    const permissionModel = cfn.PermissionModel.selfManaged({
       executionRoleName: props.executionRole.roleName,
       adminRole,
     });
@@ -187,16 +187,15 @@ class TestCase extends Stack {
       stackSetName,
       assetBuckets,
       targets,
-      deploymentType,
+      permissionModel,
       // The function has a role
-      capabilities: [CfnCapabilities.ANONYMOUS_IAM],
     });
 
     new NestedTopicStackSet(this, 'NestedTopicStackSet', {
       stackSetName: topicStackSetName,
       assetBuckets,
       targets,
-      deploymentType,
+      permissionModel,
     });
   }
 }

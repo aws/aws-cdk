@@ -1,9 +1,9 @@
 // Fixture with packages imported, but nothing else
 import * as path from 'path';
 import { Construct } from 'constructs';
-import { App, CfnCapabilities, CfnParameter, CfnResource, Stack, Stage, StageProps, pipelines } from 'aws-cdk-lib';
+import { App, CfnParameter, Stack, Stage, StageProps, pipelines } from 'aws-cdk-lib';
 import {
-  DeploymentType,
+  PermissionModel,
   RegionConcurrencyType,
   StackSet,
   StackSetAccountFilter,

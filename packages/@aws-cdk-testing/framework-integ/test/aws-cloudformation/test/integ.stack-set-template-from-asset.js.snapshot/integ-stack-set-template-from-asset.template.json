@@ -104,6 +104,10 @@
       "Arn"
      ]
     },
+    "Capabilities": [
+     "CAPABILITY_NAMED_IAM",
+     "CAPABILITY_AUTO_EXPAND"
+    ],
     "ExecutionRoleName": "AWSCloudFormationStackSetExecutionRole-from-asset",
     "ManagedExecution": {
      "Active": true

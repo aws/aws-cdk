@@ -21,6 +21,7 @@ import { ResolutionTypeHint } from '../type-hints';
 import { AssociatedData } from './associated-data';
 import type { CfnReference } from './cfn-reference';
 import { iterateTemplateCfnResources } from './construct-iteration';
+import type { EmbeddedStack } from './embedded-stack';
 import type { Intrinsic } from './intrinsic';
 import { STRING_LIST_REFERENCE_DELIMITER } from './refs';
 import { CfnParameter } from '../cfn-parameter';
@@ -295,7 +296,7 @@ export const DEFAULT_REFERENCE_HANDLERS = {
       return {
         ...value,
         nestedParameterRef: namingRef,
-        expression: createNestedStackParameter(self as NestedStack, produceExportableString(value.expression.value), namingRef),
+        expression: createEmbeddedStackParameter(self as NestedStack, produceExportableString(value.expression.value), namingRef),
       };
     },
   }),
@@ -385,28 +386,10 @@ export function produceExportableString(x: Reference): string {
 }
 
 /**
- * Adds a CloudFormation parameter to a nested stack and assigns it with the
- * value of the reference.
- */
-function createNestedStackParameter(nested: NestedStack, value: string, reference: Reference): ReferenceExpression {
-  const paramId = generateUniqueId(nested, reference, 'reference-to-');
-  let param = nested.node.tryFindChild(paramId) as CfnParameter;
-  if (!param) {
-    param = new CfnParameter(nested, paramId, { type: 'String' });
-    nested.setParameter(param.logicalId, value);
-  }
-
-  return {
-    type: 'element-ref',
-    value: param.value as CfnReference,
-  };
-}
-
-/**
  * Adds a CloudFormation parameter to a stack whose template is deployed by a resource of another
  * stack and passes the value through that resource.
  */
-export function createDeployedTemplateParameter(stack: Stack, value: string, reference: Reference): ReferenceExpression {
+export function createEmbeddedStackParameter(stack: EmbeddedStack, value: string, reference: Reference): ReferenceExpression {
   const paramId = generateUniqueId(stack, reference, 'reference-to-');
   let param = stack.node.tryFindChild(paramId) as CfnParameter;
   if (!param) {

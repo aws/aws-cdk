@@ -29,8 +29,6 @@ new MyStackSet(stack, 'MyStackSet', {
     regions: ['us-east-1'],
     accounts: ['111111111111'],
   })],
-  // the template contains an IAM role
-  capabilities: [CfnCapabilities.ANONYMOUS_IAM],
 });
 ```
 
@@ -42,36 +40,16 @@ A `StackSet` has a couple of special requirements and behaviors compared to a `S
   That stack contains the `AWS::CloudFormation::StackSet` resource, its administration role (self managed
   only), and uploads the template and its file assets. They are created next to the StackSet, with its ID as a
   prefix (for example `MyStackSet.Resource`, which is available as `stackSet.resource`)
-- If the template contains IAM resources, including the ones that constructs such as `lambda.Function`
-  create, set `capabilities` (for example `CfnCapabilities.ANONYMOUS_IAM`). CDK doesn't add them for you,
-  and CloudFormation fails the deployment with an `InsufficientCapabilities` error without them
 
 *Behavior*
 
-- The resources of a `StackSet` are deployed to every account and region it targets, so the StackSet is
-  always environment agnostic, even if the stack that contains it has an environment: `stackSet.account`
-  and `stackSet.region` resolve to the account and region of each stack instance (`AWS::AccountId` and
-  `AWS::Region`). The `AWS::CloudFormation::StackSet` resource itself, `stackSet.resource`, has the
-  environment of the stack that contains the StackSet
-- The template is not deployed directly by CDK tooling, only as part of another stack's deployment
-- Values from other stacks that the template references are passed to it as StackSet parameters, the
-  same way a `NestedStack` gets values from its parent
-- Other stacks can't reference the resources of a `StackSet`, because its template is deployed to many
-  accounts and regions
-- The `description` is the description of the StackSet resource. Set the description of its template
-  with `stackSet.templateOptions.description`
-- The `tags` of the StackSet are applied to the StackSet resource, which CloudFormation propagates to
-  every stack instance and its resources. With the `@aws-cdk/core:explicitStackTags` feature flag,
-  `Tags.of(stackSet).add(...)` tags the resources defined in the StackSet, but not the StackSet itself.
-  Without the flag, it tags both. `Tags.of()` on the stack that contains the StackSet, or on the app,
-  always tags the StackSet resource. A tag from `Tags.of()` takes precedence over `tags` when the keys
-  are the same. Before you tag a StackSet, check the tag-based access control (ABAC), SCPs and tag
-  policies of the target accounts, because the tags can grant or block access there. To keep a tag of
-  the stack or the app off the targets, remove it with `Tags.of(stackSet).remove(key)`, which removes
-  it from the resources defined in the StackSet and from `tags`, and with
-  `Tags.of(stackSet.resource).remove(key)`, which removes it from the StackSet resource
-- Each `StackSet` has its own template. To deploy the same template with different StackSet settings,
-  instantiate the `StackSet` class twice
+- Resources in a `StackSet` can reference values from other stacks, but other stacks can't reference
+  resources in a `StackSet`, because there is a copy of them in every target account and region
+- Set the tags of the StackSet with `tags`. CloudFormation applies them to every stack instance and the
+  resources in it. `Tags.of(stackSet)` tags only the resources defined in the StackSet.¹ Tags of the
+  stack that contains the StackSet, or of the app, also apply to the StackSet
+
+¹ Without the `@aws-cdk/core:explicitStackTags` feature flag, `Tags.of(stackSet)` also tags the StackSet itself.
 
 For example, the template of a StackSet can trust a role of the stack that contains it:
 
@@ -81,38 +59,9 @@ const auditRole = new iam.Role(stack, 'AuditRole', {
   assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
 });
 
-const stackSet = new StackSet(stack, 'StackSet', {
-  capabilities: [CfnCapabilities.ANONYMOUS_IAM],
-});
+const stackSet = new StackSet(stack, 'StackSet');
 new iam.Role(stackSet, 'AuditAccess', {
-  // passed to the template as a StackSet parameter
   assumedBy: new iam.ArnPrincipal(auditRole.roleArn),
-});
-```
-
-To deploy the same template twice, for example to organizational units with a service managed
-StackSet and to the management account with a self managed StackSet:
-
-```ts
-class MyStackSet extends StackSet {
-  constructor(scope: Construct, id: string, props: StackSetProps) {
-    super(scope, id, props);
-    new iam.Role(this, 'MyRole', { assumedBy: new iam.ServicePrincipal('myservice.amazonaws.com') });
-  }
-}
-
-declare const stack: Stack;
-new MyStackSet(stack, 'OrgStackSet', {
-  deploymentType: DeploymentType.serviceManaged(),
-  targets: [StackSetTarget.fromOrganizationalUnits({
-    regions: ['us-east-1'],
-    organizationalUnits: ['ou-1111-11111111'],
-  })],
-  capabilities: [CfnCapabilities.ANONYMOUS_IAM],
-});
-new MyStackSet(stack, 'ManagementStackSet', {
-  targets: [StackSetTarget.fromAccounts({ regions: ['us-east-1'], accounts: ['111111111111'] })],
-  capabilities: [CfnCapabilities.ANONYMOUS_IAM],
 });
 ```
 
@@ -214,11 +163,14 @@ There are two ways to provide the template of a `StackSet`:
    the StackSet or `fromAsset()`: the template is then an asset whose object key is a hash of its
    content, so a change to it is a change to the template of the stack that contains the StackSet.
 
-#### Parameters
+#### Customizing the template per target
 
-To vary the template between targets, declare a `CfnParameter` in the StackSet, give its value with
-`parameters`, and override it for a target with `parameterOverrides`. A target can only override
-parameters that the template declares.
+A normal CDK app creates a template per environment, so you can vary it with an `if` in your code. A
+`StackSet` deploys one template to every account and region, so it's always environment agnostic:
+`stackSet.account` and `stackSet.region` are only known at deploy time, and an `if` on them doesn't work.
+
+To vary the template between targets, declare a `CfnParameter` in the StackSet, set its value with
+`parameters`, and override it for a target with `parameterOverrides`:
 
 ```ts
 class MyStackSet extends StackSet {
@@ -246,31 +198,24 @@ new MyStackSet(stack, 'MyStackSet', {
 });
 ```
 
-StackSet parameters are not secret. Anyone who can read the StackSet or its stack instances can see
-their values. The parameters that pass values from other stacks are never `NoEcho`, even when the
-value comes from a `NoEcho` parameter. So don't pass secrets as parameters. Instead, store the secret
-in each account and region that the StackSet deploys to (for example by replicating it to those
-regions), and read it in the template of the StackSet with a dynamic reference, such as
-`SecretValue.secretsManager('my-secret')`.
+Accounts that automatic deployment adds later get the values from `parameters`, not the overrides.
+
+Don't pass secrets as parameters or reference them from other stacks: anyone who can read the StackSet can
+see parameter values. Use a dynamic reference such as `SecretValue.secretsManager('my-secret')` instead.
 
 ### Deploying a StackSet
 
-AWS CloudFormation StackSets enable you to create, update, or delete stacks across multiple accounts and AWS Regions
-with a single operation. Using an administrator account, you define and manage an AWS CloudFormation template, and use
-the template as the basis for provisioning stacks into selected target accounts across specific AWS Regions.
+Deploying the stack that contains the StackSet also deploys to all current targets, and waits for them to finish.
+The targets are either accounts or organizational units:
 
-There are two methods for defining _where_ the StackSet should be deployed. You can either define individual accounts, or
-you can define AWS Organizations organizational units. The target must match the StackSet's
-[permission model](#stackset-permissions):
+- **Accounts (self managed):** each target account must already have an
+  [execution role](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-prereqs-self-managed.html).
+- **Organizational units (service managed):** StackSets creates the roles for you, once you
+  [activate trusted access](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-activate-trusted-access.html).
+  Accounts that join an OU later are deployed to automatically, outside of any CDK deployment.
 
-- A self managed StackSet (the default) deploys to individual accounts with `StackSetTarget.fromAccounts()`.
-- A service managed StackSet (`DeploymentType.serviceManaged()`) deploys to organizational units with
-  `StackSetTarget.fromOrganizationalUnits()`.
-
-The StackSet throws an error when it gets a target that doesn't match its permission model.
-
-A StackSet takes several targets through the `targets` property or `addTarget()`. Each target
-becomes one group of stack instances.
+The [permission model](#stackset-permissions) follows from `targets`, so you only need `permissionModel` to
+set its options. A StackSet can have several targets, but not of both kinds:
 
 ```ts
 declare const stack: Stack;
@@ -301,35 +246,7 @@ new StackSet(stack, 'StackSet', {
 
 #### Deploying to organizational units
 
-AWS Organizations is an AWS service that enables you to centrally manage and govern multiple accounts.
-AWS Organizations allows you to define organizational units (OUs) which are logical groupings of AWS accounts.
-OUs enable you to organize your accounts into a hierarchy and make it easier for you to apply management controls.
-For a deep dive on OU best practices you can read the [Best Practices for Organizational Units with AWS Organizations](https://aws.amazon.com/blogs/mt/best-practices-for-organizational-units-with-aws-organizations/) blog post.
-
-Deploying to organizational units requires a service managed StackSet.
-You can either specify the organization itself, or individual OUs. By default the StackSet will be deployed
-to all AWS accounts that are part of the OU. If the OU is nested it will also deploy to all accounts
-that are part of any nested OUs. So target the narrowest OUs that need the template, and restrict who can
-move accounts into them or create OUs under them (for example `organizations:MoveAccount` and
-`organizations:CreateOrganizationalUnit`). When you target the organization itself, also restrict who can
-add accounts to it (`organizations:CreateAccount` and `organizations:InviteAccountToOrganization`).
-
-For example, given the following org hierarchy
-
-```mermaid
-graph TD
-  root-->ou-1;
-  root-->ou-2;
-  ou-1-->ou-3;
-  ou-1-->ou-4;
-  ou-3-->account-1;
-  ou-3-->account-2;
-  ou-4-->account-4;
-  ou-2-->account-3;
-  ou-2-->account-5;
-```
-
-You could deploy to all AWS accounts under OUs `ou-1`, `ou-3`, `ou-4` by specifying the following:
+Pass OU IDs, or the root ID to target the whole organization. Nested OUs are included.
 
 ```ts
 declare const stack: Stack;
@@ -339,96 +256,35 @@ new StackSet(stack, 'StackSet', {
     regions: ['us-east-1'],
     organizationalUnits: ['ou-1'],
   })],
-  deploymentType: DeploymentType.serviceManaged(),
 });
 ```
 
-This would deploy the StackSet to `account-1`, `account-2`, `account-4`.
+You can fine-tune which accounts in the OUs to deploy to with `accountFilter`, using
+`StackSetAccountFilter.intersection()` (only these accounts) or `StackSetAccountFilter.difference()` (all but
+these accounts). Accounts that join an OU later get the stack regardless of the filter, unless you set
+`autoDeployment: StackSetAutoDeployment.disabled()`.
 
-If there are specific AWS accounts that are part of the specified OU hierarchy that you would like
-to exclude, this can be done by specifying an `accountFilter` with `StackSetAccountFilter.difference()`.
+A service managed StackSet doesn't deploy to the management account, even if it's in a target OU. Use a self
+managed StackSet for that account.
 
-```ts
-declare const stack: Stack;
-
-new StackSet(stack, 'StackSet', {
-  targets: [StackSetTarget.fromOrganizationalUnits({
-    regions: ['us-east-1'],
-    organizationalUnits: ['ou-1'],
-    accountFilter: StackSetAccountFilter.difference(['account-2']),
-  })],
-  deploymentType: DeploymentType.serviceManaged(),
-});
-```
-
-This would deploy only to `account-1` & `account-4`, and would exclude `account-2`.
-
-To deploy only to some of the accounts in the OU hierarchy, use `StackSetAccountFilter.intersection()`
-with the accounts to deploy to.
-
-Automatic deployments, which `DeploymentType.serviceManaged()` enables by default, don't apply
-account filters: an account that joins the OU later gets the stack even if the filter leaves it out.
-To deploy only to the accounts the filter selects, set
-`autoDeployment: StackSetAutoDeployment.disabled()` in `DeploymentType.serviceManaged()`. See
-[automatic deployment considerations](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html#stacksets-orgs-auto-deployment-considerations).
-
-To also deploy the StackSet to accounts in another OU, add another target with `addTarget()`. For
-example, starting from the first `ou-1` target (without an account filter), to deploy to `account-5`
-of `ou-2` as well:
-
-```ts
-declare const stackSet: StackSet;
-
-stackSet.addTarget(StackSetTarget.fromOrganizationalUnits({
-  regions: ['us-east-1'],
-  organizationalUnits: ['ou-2'],
-  accountFilter: StackSetAccountFilter.intersection(['account-5']),
-}));
-```
-
-This would deploy the StackSet to `account-1`, `account-2`, `account-4` & `account-5`.
+Target the narrowest OUs that need the template, and restrict who can move accounts into them.
 
 #### StackSet permissions
 
-There are two modes for managing StackSet permissions (i.e. _where_ StackSets can deploy & _what_ resources they can create).
-A StackSet can either be `Service Managed` or `Self Managed`.
-
-You can control this through the `deploymentType` parameter.
+A StackSet with organizational unit targets is service managed, any other StackSet is self managed. Pass
+`permissionModel` to set the options of either model, or when `targets` doesn't contain any organizational units yet.
 
 ##### Service Managed
 
-When a StackSet is service managed, the permissions are managed by AWS Organizations. This allows the StackSet to deploy the Stack to _any_
-account within the organization. In addition, the StackSet will be able to create _any_ type of resource, but its default execution
-role can't deploy nested stacks, transforms or macros, so a `NestedStack` in a StackSet needs a self managed StackSet.
+The permissions are managed by AWS Organizations, so the StackSet can deploy any type of resource to any account
+in the organization. The exceptions are nested stacks, transforms and macros, which need a self managed StackSet.
 
-By default a service managed StackSet is created from a delegated administrator account. Set
-`callAs` to `StackSetCallAs.SELF` if you deploy it from the AWS Organizations management
-account instead. For example:
+By default a service managed StackSet is created from a delegated administrator account. Set `callAs` to
+`StackSetCallAs.SELF` if you deploy it from the AWS Organizations management account instead.
 
-```ts
-declare const stack: Stack;
-
-const ou = new organizations.CfnOrganizationalUnit(stack, 'Workloads', {
-  name: 'Workloads',
-  parentId: 'r-a1b2',
-});
-
-new StackSet(stack, 'StackSet', {
-  targets: [StackSetTarget.fromOrganizationalUnits({
-    regions: ['us-east-1'],
-    organizationalUnits: [ou.attrId],
-  })],
-  deploymentType: DeploymentType.serviceManaged({ callAs: StackSetCallAs.SELF }),
-});
-```
-
-When you specify `serviceManaged` deployment type, automatic deployments are enabled by default.
-Automatic deployments allow the StackSet to be automatically deployed to AWS accounts when they
-are added to the specified organizational units. By default the Stack is retained in accounts
-that are removed from them. Use `autoDeployment` to delete the Stack from removed accounts
-instead, or to turn automatic deployments off with `StackSetAutoDeployment.disabled()`. A retained
-Stack keeps its resources in the account after the account leaves the OU, and the StackSet no longer
-updates or deletes it, so clean up retained Stacks yourself.
+Automatic deployment to accounts that join a target OU is on by default. Accounts that leave keep their Stack,
+which the StackSet no longer updates or deletes, so clean it up yourself. Use `autoDeployment` to delete the
+Stack from these accounts instead, or to turn automatic deployment off with `StackSetAutoDeployment.disabled()`.
 
 ```ts
 declare const stack: Stack;
@@ -443,7 +299,7 @@ new StackSet(stack, 'StackSet', {
     regions: ['us-east-1'],
     organizationalUnits: [ou.attrId],
   })],
-  deploymentType: DeploymentType.serviceManaged({
+  permissionModel: PermissionModel.serviceManaged({
     autoDeployment: StackSetAutoDeployment.enabled({ retainStacksOnAccountRemoval: false }),
     callAs: StackSetCallAs.SELF,
   }),
@@ -484,7 +340,7 @@ new StackSet(stack, 'StackSet', {
     regions: ['us-east-1'],
     accounts: ['111111111111'],
   })],
-  deploymentType: DeploymentType.selfManaged({
+  permissionModel: PermissionModel.selfManaged({
     executionRoleName: 'MyStackSetExecutionRole',
   }),
 });
@@ -562,9 +418,6 @@ accounts and regions, so they can't read these assets from the CDK bootstrap buc
    }));
    ```
 
-A `NestedStack` in a StackSet needs a self managed StackSet: the default execution role of a service managed
-StackSet can't deploy nested stacks.
-
 Here's an example that creates the buckets in the same CDK app, with one stack per region:
 
 ```ts
@@ -588,9 +441,6 @@ const stack = new Stack(app, 'Admin', { env: { account: '111111111111', region: 
 const stackSet = new StackSet(stack, 'MyStackSet', {
   assetBuckets: StackSetAssetBuckets.fromRegionalBuckets(buckets),
   targets: [StackSetTarget.fromOrganizationalUnits({ regions, organizationalUnits: ['ou-1'] })],
-  deploymentType: DeploymentType.serviceManaged(),
-  // the function creates an IAM role
-  capabilities: [CfnCapabilities.ANONYMOUS_IAM],
 });
 
 new lambda.Function(stackSet, 'Handler', {
@@ -707,9 +557,8 @@ class BootstrapStage extends Stage {
     new StackSet(stack, 'CDKToolkit', {
       template: StackSetTemplate.fromAsset(path.join(__dirname, 'bootstrap-template.yaml')),
       targets: [props.initialBootstrapTarget],
-      capabilities: [CfnCapabilities.NAMED_IAM],
       stackSetName: props.stackSetName,
-      deploymentType: DeploymentType.serviceManaged({
+      permissionModel: PermissionModel.serviceManaged({
         autoDeployment: StackSetAutoDeployment.enabled({ retainStacksOnAccountRemoval: false }),
       }),
       // the bootstrap template creates IAM roles, so deploy to one account at a time, one region at a
