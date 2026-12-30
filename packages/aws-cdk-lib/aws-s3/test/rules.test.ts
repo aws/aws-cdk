@@ -1,5 +1,5 @@
 import { Template } from '../../assertions';
-import { Duration, Stack } from '../../core';
+import { Duration, Stack, Validations } from '../../core';
 import { Bucket, StorageClass } from '../lib';
 
 describe('rules', () => {
@@ -335,6 +335,25 @@ describe('rules', () => {
         }],
       },
     });
+  });
+
+  test('acknowledges CloudFormation-Validate::W9003 when only objectSizeGreaterThan is specified', () => {
+    const stack = new Stack();
+    const bucket = new Bucket(stack, 'Bucket', {
+      lifecycleRules: [{
+        objectSizeGreaterThan: 1024 * 1024,
+        expiration: Duration.days(30),
+      }],
+    });
+
+    const ackMetadata = bucket.node.metadata.filter((m) => m.type === Validations.ACKNOWLEDGED_RULES_METADATA_KEY);
+    expect(ackMetadata).toEqual([
+      expect.objectContaining({
+        data: expect.objectContaining({
+          'CloudFormation-Validate::W9003': expect.any(String),
+        }),
+      }),
+    ]);
   });
 
   test('throws when neither transitionDate nor transitionAfter is specified', () => {
