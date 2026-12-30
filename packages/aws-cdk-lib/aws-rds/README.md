@@ -851,6 +851,33 @@ new rds.DatabaseInstance(this, 'InstanceWithCustomizedSecret', {
 });
 ```
 
+The default exclusion set leaves out characters that often cause problems in shell scripts and database engines, but it still allows `^`.
+That character is not valid in the user information part of a URL, so a connection URL such as `postgres://user:password@host/db` can be rejected by strict parsers (for example, Go's `net/url`) unless the password is percent-encoded.
+To generate a password that can be used in a URL as is, exclude `^` as well. The value of `excludeCharacters` replaces the default set, so include the default characters too:
+
+```ts
+declare const vpc: ec2.Vpc;
+const engine = rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16_3 });
+
+// The default exclusion set, plus '^'
+const urlSafeExcludeCharacters = ' %+~`#&$*()|[]{}:;<>?!\'/@"\\^';
+
+const instance = new rds.DatabaseInstance(this, 'InstanceWithUrlSafePassword', {
+  engine,
+  vpc,
+  credentials: rds.Credentials.fromGeneratedSecret('postgres', {
+    excludeCharacters: urlSafeExcludeCharacters,
+  }),
+});
+
+// Rotation does not inherit the setting from the secret, so pass it here as well
+instance.addRotationSingleUser({
+  excludeCharacters: urlSafeExcludeCharacters,
+});
+```
+
+**Note**: Changing `excludeCharacters` for an existing database that uses `fromGeneratedSecret()` replaces the secret and updates the master password.
+
 ### RDS-managed master password
 
 You can enable RDS to manage the master password in AWS Secrets Manager by setting `manageMasterUserPassword` to `true`. When enabled, RDS creates and manages the secret automatically, and you can only specify the `username` and optionally an `encryptionKey` in the credentials:
