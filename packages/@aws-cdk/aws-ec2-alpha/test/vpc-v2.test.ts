@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
-import { AddressFamily, AwsServiceName, Ipam, IpamPoolPublicIpSource } from '../lib';
+import { SubnetFilter, SubnetType } from 'aws-cdk-lib/aws-ec2';
+import { AddressFamily, AwsServiceName, IpCidr, Ipam, IpamPoolPublicIpSource, SubnetV2 } from '../lib';
 import * as vpc from '../lib/vpc-v2';
 
 describe('Vpc V2 with full control', () => {
@@ -403,5 +404,27 @@ describe('Vpc V2 with full control', () => {
       primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
       secondaryAddressBlocks: [vpc.IpAddresses.ipv4('10.2.0.0/16')],
     })).toThrow('Cidr Block Name is required to create secondary IP address');
+  });
+
+  test('subnetFilters can be reused across selections in different availability zones', () => {
+    // GIVEN
+    const testVpc = new vpc.VpcV2(stack, 'TestVpc', {
+      primaryAddressBlock: vpc.IpAddresses.ipv4('10.1.0.0/16'),
+    });
+    const subnets = ['us-east-1a', 'us-east-1b'].map((availabilityZone, i) => new SubnetV2(stack, `Subnet${i}`, {
+      vpc: testVpc,
+      availabilityZone,
+      ipv4CidrBlock: new IpCidr(`10.1.${i}.0/24`),
+      subnetType: SubnetType.PRIVATE_ISOLATED,
+    }));
+    const filter = SubnetFilter.byCidrRanges(['10.1.0.0/16']);
+    const subnetFilters = [filter];
+
+    // WHEN
+    const selections = subnets.map(s => testVpc.selectSubnets({ subnetFilters, availabilityZones: [s.availabilityZone] }));
+
+    // THEN
+    expect(selections.map(s => s.subnetIds)).toEqual(subnets.map(s => [s.subnetId]));
+    expect(subnetFilters).toEqual([filter]);
   });
 });

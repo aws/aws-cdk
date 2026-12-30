@@ -785,8 +785,9 @@ export abstract class VpcV2Base extends Resource implements IVpcV2 {
       placement = { ...placement, subnetType: subnetType };
     }
 
-    // Establish which subnet filters are going to be used
-    let subnetFilters = placement.subnetFilters ?? [];
+    // Establish which subnet filters are going to be used.
+    // Copy the array, because filters are added to it below and it belongs to the caller.
+    const subnetFilters = [...(placement.subnetFilters ?? [])];
 
     // Backwards compatibility with existing `availabilityZones` and `onePerAz` functionality
     if (placement.availabilityZones !== undefined) { // Filter by AZs, if specified
