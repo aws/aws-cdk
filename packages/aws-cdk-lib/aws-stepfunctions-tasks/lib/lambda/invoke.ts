@@ -48,7 +48,14 @@ interface LambdaInvokeBaseProps {
   readonly qualifier?: string;
 
   /**
-   * Invoke the Lambda in a way that only returns the payload response without additional metadata.
+   * Return only the function output, without response metadata.
+   *
+   * Enabling this option selects the legacy Lambda integration. CDK uses the
+   * function ARN directly as the task's `Resource`.
+   *
+   * To keep the optimized `lambda:invoke` integration and return only the function
+   * output, leave this option unset. For JSONPath, use `outputPath: '$.Payload'`.
+   * For JSONata, use `outputs: '{% $states.result.Payload %}'`.
    *
    * The `payloadResponseOnly` property cannot be used if `integrationPattern`, `invocationType`,
    * `clientContext`, or `qualifier` are specified.

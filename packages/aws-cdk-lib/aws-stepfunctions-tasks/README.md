@@ -1745,8 +1745,8 @@ new tasks.LambdaInvoke(this, 'Invoke with payload field in the state input', {
 });
 ```
 
-The following snippet invokes a Lambda and sets the task output to only include
-the Lambda function response.
+To return only the function output while keeping the optimized `lambda:invoke`
+integration, set `outputPath` to `$.Payload` in a JSONPath task.
 
 ```ts
 declare const fn: lambda.Function;
@@ -1756,10 +1756,29 @@ new tasks.LambdaInvoke(this, 'Invoke and set function response as task output', 
 });
 ```
 
-If you want to combine the input and the Lambda function response you can use
-the `payloadResponseOnly` property and specify the `resultPath`. This will put the
-Lambda function ARN directly in the "Resource" string, but it conflicts with the
-integrationPattern, invocationType, clientContext, and qualifier properties.
+For a JSONata task, use `outputs: '{% $states.result.Payload %}'` to return
+only the function output.
+
+To keep the input alongside the function output with the optimized integration,
+use `resultSelector` and `resultPath` in a JSONPath task. The selector wraps the
+function output in an `output` field, so the next state can read it at `$.fn.output`.
+
+```ts
+declare const fn: lambda.Function;
+new tasks.LambdaInvoke(this, 'Keep input and select function output', {
+  lambdaFunction: fn,
+  resultSelector: { 'output.$': '$.Payload' },
+  resultPath: '$.fn',
+});
+```
+
+Setting `payloadResponseOnly: true` selects the
+[legacy Lambda integration](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html).
+CDK uses the function ARN directly as the task's `Resource`. You cannot combine
+`payloadResponseOnly` with `integrationPattern`, `invocationType`, `clientContext`,
+or `qualifier`.
+
+The following example keeps the input and stores the function output directly at `$.fn`.
 
 ```ts
 declare const fn: lambda.Function;
