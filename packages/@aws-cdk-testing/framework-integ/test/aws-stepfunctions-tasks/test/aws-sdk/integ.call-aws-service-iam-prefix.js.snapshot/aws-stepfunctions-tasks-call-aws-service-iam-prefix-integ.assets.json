@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "3bf94207ec18e2f7d41c514c2e8bbab3c9bbc93944f9428da7223160179c4c49": {
+      "displayName": "aws-stepfunctions-tasks-call-aws-service-iam-prefix-integ Template",
+      "source": {
+        "path": "aws-stepfunctions-tasks-call-aws-service-iam-prefix-integ.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-2a596f7c": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "3bf94207ec18e2f7d41c514c2e8bbab3c9bbc93944f9428da7223160179c4c49.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
