@@ -23,6 +23,10 @@ export function evaluateCFN(object: any, context: {[key: string]: string} = {}):
       return evaluate(args).split(separator);
     },
 
+    'Fn::Base64'(data: any) {
+      return Buffer.from(evaluate(data)).toString('base64');
+    },
+
     'Fn::Select'(index: number, args: any) {
       return evaluate(args).map(evaluate)[index];
     },
