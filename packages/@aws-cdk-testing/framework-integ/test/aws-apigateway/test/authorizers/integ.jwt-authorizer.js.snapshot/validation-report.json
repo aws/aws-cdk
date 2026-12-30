@@ -1,0 +1,56 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F0001",
+          "description": "Resources: Resources section must exist and be non-empty",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "jwt-authorizer/DefaultTest/DeployAssert",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "0.0.0"
+            }
+          ]
+        }
+      ],
+      "suppressedViolations": [
+        {
+          "ruleName": "F3002",
+          "description": "JwtConfiguration: Additional properties are not allowed ('JwtConfiguration' was unexpected)",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Schema"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "JwtAuthorizerInteg/Authorizer/Resource",
+              "constructFqn": "aws-cdk-lib.aws_apigateway.CfnAuthorizer",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "JwtAuthorizerInteg.template.json",
+                "logicalId": "AuthorizerBD825682",
+                "propertyPaths": [
+                  "Properties.JwtConfiguration"
+                ]
+              }
+            }
+          ],
+          "acknowledgedId": "CloudFormation-Validate::F3002",
+          "reason": "JwtConfiguration is a newly launched property not yet in the bundled schema",
+          "acknowledgedAt": "JwtAuthorizerInteg",
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at <anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/authorizers/integ.jwt-authorizer.js:57:37)\n    ...node internals..."
+        }
+      ]
+    }
+  ]
+}

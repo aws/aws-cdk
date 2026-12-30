@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "78035ec7107a5fbabaea02fa85ee2c79b8fbf90d1a5363d168f317b551bc1580": {
+      "displayName": "JwtAuthorizerInteg Template",
+      "source": {
+        "path": "JwtAuthorizerInteg.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-0399bb09": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "78035ec7107a5fbabaea02fa85ee2c79b8fbf90d1a5363d168f317b551bc1580.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
