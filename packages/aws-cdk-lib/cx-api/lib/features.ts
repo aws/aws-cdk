@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const ERROR_ON_TEMPLATE_SIZE_EXCEEDED = '@aws-cdk/core:errorOnTemplateSizeExceeded';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [ERROR_ON_TEMPLATE_SIZE_EXCEEDED]: {
+    type: FlagType.BugFix,
+    summary: 'Fail synthesis when a template is larger than the CloudFormation template size limit',
+    detailsMd: `
+      CloudFormation rejects a template larger than 1,000,000 bytes with the error
+      \`Template may not exceed 1000000 bytes in size\`. The limit applies to each template, nested stack
+      templates included, and the CDK measures the template in bytes as it writes it to the cloud assembly.
+
+      When this feature flag is enabled, synthesis fails when a template is larger than 1,000,000 bytes.
+
+      When this feature flag is disabled, such a template only produces the \`@aws-cdk/core:Stack.templateSize\`
+      warning, and the error surfaces when CloudFormation deploys the stack.
+
+      In both cases, a template larger than 800,000 bytes that is within the limit produces the warning.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Split the resources of the stack into multiple stacks, or set `suppressTemplateIndentation`, to bring the template within the limit. Disable the feature flag to report an oversized template as a warning instead.',
   },
 };
 
