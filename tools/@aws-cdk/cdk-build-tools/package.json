@@ -55,7 +55,7 @@
     "jest": "^29.7.0",
     "jest-junit": "^13.2.0",
     "jsii": "~7.1.2",
-    "jsii-rosetta": "~7.1.2",
+    "jsii-rosetta": "~7.1.4",
     "jsii-pacmak": "1.145.0",
     "jsii-reflect": "1.501.0",
     "markdownlint-cli": "^0.50.1",
