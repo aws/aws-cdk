@@ -5,7 +5,7 @@ import * as codepipeline from '../../../aws-codepipeline';
 import * as iam from '../../../aws-iam';
 import * as s3 from '../../../aws-s3';
 import * as sns from '../../../aws-sns';
-import { App, CfnParameter, PhysicalName, SecretValue, Stack } from '../../../core';
+import { App, CfnParameter, Fn, PhysicalName, SecretValue, Stack } from '../../../core';
 import * as cpactions from '../../lib';
 
 /* eslint-disable @stylistic/quote-props */
@@ -961,6 +961,68 @@ describe('CodeBuild Action', () => {
               })],
             },
           ],
+        });
+      });
+    });
+
+    describe('environment variables', () => {
+      test('values containing intrinsics are not double JSON-encoded', () => {
+        const stack = new Stack();
+        const sourceOutput = new codepipeline.Artifact();
+        const parameter = new CfnParameter(stack, 'MyParameter');
+
+        new codepipeline.Pipeline(stack, 'Pipeline', {
+          stages: [
+            {
+              stageName: 'Source',
+              actions: [new cpactions.CodeCommitSourceAction({
+                actionName: 'source',
+                repository: new codecommit.Repository(stack, 'CodeCommitRepo', {
+                  repositoryName: 'my-repo',
+                }),
+                output: sourceOutput,
+              })],
+            },
+            {
+              stageName: 'Build',
+              actions: [new cpactions.CodeBuildAction({
+                actionName: 'build',
+                project: new codebuild.PipelineProject(stack, 'CodeBuild'),
+                input: sourceOutput,
+                environmentVariables: {
+                  JSON_VAR: {
+                    value: Fn.base64(Fn.sub(JSON.stringify({ key: '${value}' }), { value: parameter.valueAsString })),
+                  },
+                  PLAIN_VAR: { value: 'plain "quoted" value' },
+                },
+              })],
+            },
+          ],
+        });
+
+        Template.fromStack(stack).hasResourceProperties('AWS::CodePipeline::Pipeline', {
+          Stages: Match.arrayWith([
+            Match.objectLike({
+              Name: 'Build',
+              Actions: [
+                Match.objectLike({
+                  Configuration: Match.objectLike({
+                    EnvironmentVariables: {
+                      'Fn::Join': ['', [
+                        '[{"name":"JSON_VAR","type":"PLAINTEXT","value":"',
+                        {
+                          'Fn::Base64': {
+                            'Fn::Sub': ['{"key":"${value}"}', { value: { Ref: 'MyParameter' } }],
+                          },
+                        },
+                        '"},{"name":"PLAIN_VAR","type":"PLAINTEXT","value":"plain \\"quoted\\" value"}]',
+                      ]],
+                    },
+                  }),
+                }),
+              ],
+            }),
+          ]),
         });
       });
     });

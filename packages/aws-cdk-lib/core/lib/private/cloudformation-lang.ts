@@ -428,6 +428,12 @@ function* definedEntries<A extends object>(xs: A): IterableIterator<[string, any
  * we can get away not caring about the distinction and just quoting everything.
  */
 function deepQuoteStringLiterals(x: any): any {
+  if (isBase64Intrinsic(x)) {
+    // The output of Fn::Base64 is opaque (it only contains base64 characters, which never need
+    // quoting), so the string literals inside it must be left untouched. Quoting them would
+    // change the value that gets encoded.
+    return x;
+  }
   if (Array.isArray(x)) {
     return x.map(deepQuoteStringLiterals);
   }
@@ -442,6 +448,15 @@ function deepQuoteStringLiterals(x: any): any {
     return quoteString(x);
   }
   return x;
+}
+
+/**
+ * Whether the given value is a `{ Fn::Base64: ... }` intrinsic
+ */
+function isBase64Intrinsic(x: any): boolean {
+  if (typeof x !== 'object' || x == null || Array.isArray(x)) { return false; }
+  const keys = Object.keys(x);
+  return keys.length === 1 && keys[0] === 'Fn::Base64';
 }
 
 /**

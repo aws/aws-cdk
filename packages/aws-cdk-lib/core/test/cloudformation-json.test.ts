@@ -66,6 +66,40 @@ describe('tokens that return literals', () => {
     expect(evaluateCFN(resolved)).toEqual(JSON.stringify(inputString));
   });
 
+  test('string literals inside Fn::Base64 are not quoted', () => {
+    // GIVEN
+    const value = Fn.base64(Fn.sub(JSON.stringify({ key: '${value}' }), { value: Fn.ref('P') }));
+
+    // WHEN
+    const resolved = stack.resolve(stack.toJsonString({ value }));
+
+    // THEN
+    expect(resolved).toEqual({
+      'Fn::Join': ['', [
+        '{"value":"',
+        { 'Fn::Base64': { 'Fn::Sub': ['{"key":"${value}"}', { value: { Ref: 'P' } }] } },
+        '"}',
+      ]],
+    });
+  });
+
+  test('string literals inside other intrinsics are still quoted', () => {
+    // GIVEN
+    const value = Fn.join('', ['say "', Fn.ref('P'), '"']);
+
+    // WHEN
+    const resolved = stack.resolve(stack.toJsonString({ value }));
+
+    // THEN
+    expect(resolved).toEqual({
+      'Fn::Join': ['', [
+        '{"value":"say \\"',
+        { Ref: 'P' },
+        '\\""}',
+      ]],
+    });
+  });
+
   test('integer Tokens behave correctly in stringification and JSONification', () => {
     // GIVEN
     const num = new Intrinsic(1);
