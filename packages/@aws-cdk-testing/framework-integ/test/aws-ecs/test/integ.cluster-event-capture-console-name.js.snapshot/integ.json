@@ -1,0 +1,18 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "ClusterEventCaptureConsoleNameTest/DefaultTest": {
+      "stacks": [
+        "ClusterEventCaptureSynthNameStack",
+        "ClusterEventCaptureDeployNameStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "ClusterEventCaptureConsoleNameTest/DefaultTest/DeployAssert",
+      "assertionStackName": "ClusterEventCaptureConsoleNameTestDefaultTestDeployAssertB5656FCE"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

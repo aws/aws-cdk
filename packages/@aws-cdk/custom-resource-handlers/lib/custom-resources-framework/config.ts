@@ -181,6 +181,12 @@ export const config: HandlerFrameworkConfig = {
         minifyAndBundle: false,
       },
     ],
+    'event-capture-rule-name-provider': [
+      {
+        type: ComponentType.CUSTOM_RESOURCE_PROVIDER,
+        sourceCode: path.resolve(__dirname, '..', 'aws-ecs', 'event-capture-rule-name-handler', 'index.ts'),
+      },
+    ],
   },
   'aws-eks': {
     'cluster-resource-provider': [

@@ -1,0 +1,205 @@
+{
+  "/ClusterEventCaptureDeployNameStack": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/gay/is/ok/packages/aws-cdk-lib/core/lib/validation/validations.js:106:18)",
+        "    at Stack._silenceLiteralAzWarning (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:1305:47)",
+        "    at get availabilityZones (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:725:18)",
+        "    at new Vpc (/gay/is/ok/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:732:48)",
+        "    at createVpc (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:69:12)",
+        "    at <anonymous> (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture-console-name.js:103:10)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ClusterEventCaptureDeployNameStack.template.json"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::EcsEventCaptureRuleNameCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Vpc8378EB38"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIGWD7BA715C"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcVPCGWBF912B6E"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEB0386A7"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "*"
+      }
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster/EventCaptureRuleName": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster/EventCaptureLogGroup": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEventCaptureLogGroupF9D60DC0"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster/EventCaptureRule": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEventCaptureRule416D57A2"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::EcsEventCaptureRuleNameCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomEcsEventCaptureRuleNameCustomResourceProviderRoleD6548642"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Custom::EcsEventCaptureRuleNameCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomEcsEventCaptureRuleNameCustomResourceProviderHandler4CD098A0"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Exports/Output{\"Ref\":\"ClusterEventCaptureRule416D57A2\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefClusterEventCaptureRule416D57A2897CA7F8"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1Subnet5C2D37C4"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTable6C95E38E"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTableAssociation97140677"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1DefaultRoute3DA9E72A"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Vpc/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE"
+    }
+  ],
+  "/ClusterEventCaptureDeployNameStack/Cluster/EventCaptureRuleName/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEventCaptureRuleName76C16881"
+    }
+  ]
+}

@@ -5227,3 +5227,510 @@ test('throws when InstanceWarmupPeriod is greater than 10000', () => {
     cluster.addAsgCapacityProvider(capacityProviderAl2);
   }).toThrow(/InstanceWarmupPeriod must be between 0 and 10000 inclusive, got: 99999./);
 });
+
+describe('event capture', () => {
+  const ENV = { account: '123456789012', region: 'eu-west-1' };
+  const LOG_GROUP_NAME = '/aws/events/ecs/containerinsights/production/performance';
+  const CONSOLE_RULE_NAME = 'EventsToLogs-produc-5RwrqALH6j17tcYiMaxhU1RTHexUxVZDQYDXJVkNNkXv';
+  const UNVERIFIED_PARTITION_WARNING = Match.stringLikeRegexp('eventCaptureUnverifiedPartition');
+
+  /**
+   * The logical ID of an event capture resource below the L2 cluster.
+   */
+  function logicalIdOf(cluster: ecs.Cluster, id: string): string {
+    const child = cluster.node.findChild(id);
+    const element = (child.node.defaultChild ?? child) as cdk.CfnElement;
+    return cdk.Stack.of(cluster).getLogicalId(element);
+  }
+
+  /**
+   * An ARN in the template of a stack with unknown account and region.
+   */
+  function pseudoArn(service: string, resource: string): any {
+    return {
+      'Fn::Join': ['', [
+        'arn:', { Ref: 'AWS::Partition' }, `:${service}:`, { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' }, `:${resource}`,
+      ]],
+    };
+  }
+
+  /**
+   * An ARN in the template of a stack in eu-west-1, depending on `@aws-cdk/core:enablePartitionLiterals`.
+   */
+  function envArn(partitionLiterals: boolean, rest: string): any {
+    return partitionLiterals
+      ? `arn:aws:${rest}`
+      : { 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:${rest}`]] };
+  }
+
+  test('creates a log group and a rule without a name by default', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: {},
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    const clusterId = logicalIdOf(cluster, 'Resource');
+    const ruleId = logicalIdOf(cluster, 'EventCaptureRule');
+
+    template.hasResource('AWS::Logs::LogGroup', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+      Properties: {
+        LogGroupName: LOG_GROUP_NAME,
+        RetentionInDays: 7,
+        ResourcePolicyDocument: {
+          Version: '2012-10-17',
+          Statement: [{
+            Effect: 'Allow',
+            Principal: { Service: 'events.amazonaws.com' },
+            Action: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+            Resource: pseudoArn('logs', `log-group:${LOG_GROUP_NAME}:*`),
+            Condition: {
+              StringEquals: { 'aws:SourceAccount': { Ref: 'AWS::AccountId' } },
+              ArnEquals: { 'aws:SourceArn': { 'Fn::GetAtt': [ruleId, 'Arn'] } },
+            },
+          }],
+        },
+      },
+    });
+
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: Match.absent(),
+      State: 'ENABLED',
+      EventPattern: {
+        source: ['aws.ecs'],
+        region: [{ Ref: 'AWS::Region' }],
+        $or: [
+          { detail: { clusterArn: [{ 'Fn::GetAtt': [clusterId, 'Arn'] }] } },
+          { resources: [{ prefix: pseudoArn('ecs', 'service/production/') }] },
+        ],
+      },
+      // The target ARN of a log group has no ':*' suffix
+      Targets: [{
+        Id: 'EventCaptureLogGroup',
+        Arn: pseudoArn('logs', `log-group:${LOG_GROUP_NAME}`),
+      }],
+    });
+
+    expect(template.findResources('AWS::Events::Rule')[ruleId].DependsOn).toBeUndefined();
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+    template.resourceCountIs('AWS::Logs::ResourcePolicy', 0);
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
+  test('uses the cluster Ref in the log group name and the service ARN prefix if the cluster has no name', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: {} });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    const clusterId = logicalIdOf(cluster, 'Resource');
+
+    template.hasResourceProperties('AWS::Logs::LogGroup', {
+      LogGroupName: {
+        'Fn::Join': ['', ['/aws/events/ecs/containerinsights/', { Ref: clusterId }, '/performance']],
+      },
+    });
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: Match.absent(),
+      EventPattern: {
+        $or: [
+          { detail: { clusterArn: [{ 'Fn::GetAtt': [clusterId, 'Arn'] }] } },
+          {
+            resources: [{
+              prefix: {
+                'Fn::Join': ['', [
+                  'arn:', { Ref: 'AWS::Partition' }, ':ecs:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                  ':service/', { Ref: clusterId }, '/',
+                ]],
+              },
+            }],
+          },
+        ],
+      },
+    });
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+  });
+
+  test('does not name the rule without opt-in, even if the cluster ARN is known at synthesis time', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', { env: ENV });
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: false },
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::Events::Rule', { Name: Match.absent() });
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
+  test('computes the console rule name at synthesis time if the cluster ARN is known', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', { env: ENV });
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    const ruleId = logicalIdOf(cluster, 'EventCaptureRule');
+    const logGroupId = logicalIdOf(cluster, 'EventCaptureLogGroup');
+
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: CONSOLE_RULE_NAME,
+      EventPattern: { region: ['eu-west-1'] },
+    });
+    // The log group and its resource policy exist before the rule sends events
+    expect(template.findResources('AWS::Events::Rule')[ruleId].DependsOn).toEqual([logGroupId]);
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
+  test('computes the console rule name during deployment if the cluster ARN is not known at synthesis time', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    const clusterId = logicalIdOf(cluster, 'Resource');
+    const ruleId = logicalIdOf(cluster, 'EventCaptureRule');
+    const logGroupId = logicalIdOf(cluster, 'EventCaptureLogGroup');
+    const ruleNameId = logicalIdOf(cluster, 'EventCaptureRuleName');
+    const ruleName = { 'Fn::GetAtt': [ruleNameId, 'RuleName'] };
+
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 1);
+    template.hasResourceProperties('Custom::EcsEventCaptureRuleName', {
+      ServiceToken: {
+        'Fn::GetAtt': [Match.stringLikeRegexp('^CustomEcsEventCaptureRuleNameCustomResourceProviderHandler'), 'Arn'],
+      },
+      ClusterArn: { 'Fn::GetAtt': [clusterId, 'Arn'] },
+    });
+    template.hasResourceProperties('AWS::Events::Rule', { Name: ruleName });
+    template.hasResourceProperties('AWS::Logs::LogGroup', {
+      ResourcePolicyDocument: {
+        Statement: [{
+          Condition: {
+            ArnEquals: {
+              'aws:SourceArn': {
+                'Fn::Join': ['', [
+                  'arn:', { Ref: 'AWS::Partition' }, ':events:', { Ref: 'AWS::Region' }, ':', { Ref: 'AWS::AccountId' },
+                  ':rule/', ruleName,
+                ]],
+              },
+            },
+          },
+        }],
+      },
+    });
+    expect(template.findResources('AWS::Events::Rule')[ruleId].DependsOn).toEqual([logGroupId]);
+  });
+
+  test.each<{ reason: string; env: cdk.Environment; clusterName: string }>([
+    { reason: 'the region is unknown to CDK', env: { account: '123456789012', region: 'test-region' }, clusterName: 'production' },
+    { reason: 'the cluster name is generated', env: ENV, clusterName: cdk.PhysicalName.GENERATE_IF_NEEDED },
+  ])('computes the console rule name during deployment if $reason', ({ env, clusterName }) => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', { env });
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName,
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    const ruleNameId = logicalIdOf(cluster, 'EventCaptureRuleName');
+
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 1);
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: { 'Fn::GetAtt': [ruleNameId, 'RuleName'] },
+    });
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
+  test('uses the cluster Ref if the cluster name is generated', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', { env: ENV });
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: cdk.PhysicalName.GENERATE_IF_NEEDED,
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const clusterId = logicalIdOf(cluster, 'Resource');
+    Template.fromStack(stack).hasResourceProperties('AWS::Logs::LogGroup', {
+      LogGroupName: {
+        'Fn::Join': ['', ['/aws/events/ecs/containerinsights/', { Ref: clusterId }, '/performance']],
+      },
+    });
+  });
+
+  test('warns once per cluster about an unverified partition and still names the rule', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', {
+      env: { account: '123456789012', region: 'cn-north-1' },
+    });
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const warnings = Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0].entry.data).toMatch(/aws-cn/);
+
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: Match.stringLikeRegexp('^EventsToLogs-produc-[1-9A-HJ-NP-Za-km-z]{42,44}$'),
+    });
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+  });
+
+  test('warns once about an unverified partition if the rule name is computed during deployment', () => {
+    // GIVEN
+    const stack = new cdk.Stack(new cdk.App(), 'Stack', {
+      env: { account: '123456789012', region: 'cn-north-1' },
+    });
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const warnings = Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0].entry.data).toMatch(/aws-cn/);
+    Template.fromStack(stack).resourceCountIs('Custom::EcsEventCaptureRuleName', 1);
+  });
+
+  test('does not warn about the partition if the region is not known at synthesis time', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    expect(Annotations.fromStack(stack).findWarning('*', UNVERIFIED_PARTITION_WARNING)).toHaveLength(0);
+  });
+
+  test.each([true, false])('computes the same rule name and consistent ARNs with enablePartitionLiterals %p', (partitionLiterals) => {
+    // GIVEN
+    const app = new cdk.App({ context: { [cxapi.ENABLE_PARTITION_LITERALS]: partitionLiterals } });
+    const stack = new cdk.Stack(app, 'Stack', { env: ENV });
+
+    // WHEN
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { ensureConsoleEventHistory: true },
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::Events::Rule', {
+      Name: CONSOLE_RULE_NAME,
+      EventPattern: {
+        $or: [
+          { detail: { clusterArn: [{ 'Fn::GetAtt': [logicalIdOf(cluster, 'Resource'), 'Arn'] }] } },
+          { resources: [{ prefix: envArn(partitionLiterals, 'ecs:eu-west-1:123456789012:service/production/') }] },
+        ],
+      },
+      Targets: [{
+        Arn: envArn(partitionLiterals, `logs:eu-west-1:123456789012:log-group:${LOG_GROUP_NAME}`),
+      }],
+    });
+    template.hasResourceProperties('AWS::Logs::LogGroup', {
+      ResourcePolicyDocument: {
+        Statement: [{
+          Resource: envArn(partitionLiterals, `logs:eu-west-1:123456789012:log-group:${LOG_GROUP_NAME}:*`),
+          Condition: {
+            StringEquals: { 'aws:SourceAccount': '123456789012' },
+            ArnEquals: { 'aws:SourceArn': envArn(partitionLiterals, `events:eu-west-1:123456789012:rule/${CONSOLE_RULE_NAME}`) },
+          },
+        }],
+      },
+    });
+  });
+
+  test('applies retention, removal policy and encryption key', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const key = new kms.Key(stack, 'Key');
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: {
+        retention: logs.RetentionDays.ONE_MONTH,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+        encryptionKey: key,
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResource('AWS::Logs::LogGroup', {
+      DeletionPolicy: 'Delete',
+      UpdateReplacePolicy: 'Delete',
+      Properties: {
+        LogGroupName: LOG_GROUP_NAME,
+        RetentionInDays: 30,
+        KmsKeyId: { 'Fn::GetAtt': [stack.getLogicalId(key.node.defaultChild as cdk.CfnElement), 'Arn'] },
+      },
+    });
+  });
+
+  test('omits RetentionInDays for infinite retention', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', {
+      clusterName: 'production',
+      eventCapture: { retention: logs.RetentionDays.INFINITE },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::Logs::LogGroup', {
+      LogGroupName: LOG_GROUP_NAME,
+      RetentionInDays: Match.absent(),
+    });
+  });
+
+  test('enableEventCapture() creates the same resources as the eventCapture prop', () => {
+    // GIVEN
+    const options: ecs.ClusterEventCaptureOptions = {
+      retention: logs.RetentionDays.ONE_MONTH,
+      ensureConsoleEventHistory: true,
+    };
+    const propStack = new cdk.Stack(new cdk.App(), 'Stack', { env: ENV });
+    const methodStack = new cdk.Stack(new cdk.App(), 'Stack', { env: ENV });
+
+    // WHEN
+    new ecs.Cluster(propStack, 'EcsCluster', { clusterName: 'production', eventCapture: options });
+    new ecs.Cluster(methodStack, 'EcsCluster', { clusterName: 'production' }).enableEventCapture(options);
+
+    // THEN
+    const propTemplate = Template.fromStack(propStack);
+    const methodTemplate = Template.fromStack(methodStack);
+    expect(methodTemplate.findResources('AWS::Logs::LogGroup')).toEqual(propTemplate.findResources('AWS::Logs::LogGroup'));
+    expect(methodTemplate.findResources('AWS::Events::Rule')).toEqual(propTemplate.findResources('AWS::Events::Rule'));
+  });
+
+  test('enableEventCapture() without options uses the defaults', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { clusterName: 'production' });
+
+    // WHEN
+    cluster.enableEventCapture();
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.hasResource('AWS::Logs::LogGroup', {
+      DeletionPolicy: 'Retain',
+      Properties: { LogGroupName: LOG_GROUP_NAME, RetentionInDays: 7 },
+    });
+    template.hasResourceProperties('AWS::Events::Rule', { Name: Match.absent() });
+  });
+
+  // Simulates two L3 patterns that share the default cluster of a VPC and both
+  // enable event capture on it. aws-ecs tests do not import aws-ecs-patterns.
+  test('enabling event capture twice with the same options on a shared cluster creates the resources once', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: {} });
+
+    // WHEN
+    cluster.with(new ecs.mixins.ClusterEventCapture());
+    cluster.with(new ecs.mixins.ClusterEventCapture({ retention: logs.RetentionDays.ONE_WEEK }));
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Logs::LogGroup', 1);
+    template.resourceCountIs('AWS::Events::Rule', 1);
+  });
+
+  test('fails to enable event capture twice with different options', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: {} });
+
+    // THEN
+    expect(() => cluster.enableEventCapture({ retention: logs.RetentionDays.ONE_MONTH }))
+      .toThrow('event capture is already enabled for this cluster with different options: retention is 7, got 30');
+  });
+
+  test.each<[ecs.ClusterEventCaptureOptions, RegExp]>([
+    [{ removalPolicy: cdk.RemovalPolicy.DESTROY }, /different options: removalPolicy is/],
+    [{ ensureConsoleEventHistory: true }, /different options: ensureConsoleEventHistory is false, got true/],
+  ])('fails to enable event capture twice with different options %p', (options, message) => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: {} });
+
+    // THEN
+    expect(() => cluster.enableEventCapture(options)).toThrow(message);
+  });
+
+  test('fails to enable event capture twice with a different encryption key', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const key = new kms.Key(stack, 'Key');
+    const otherKey = new kms.Key(stack, 'OtherKey');
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { eventCapture: { encryptionKey: key } });
+
+    // WHEN
+    cluster.enableEventCapture({ encryptionKey: key });
+
+    // THEN
+    expect(() => cluster.enableEventCapture({ encryptionKey: otherKey }))
+      .toThrow(/different options: encryptionKey is "Default\/Key", got "Default\/OtherKey"/);
+    Template.fromStack(stack).resourceCountIs('AWS::Logs::LogGroup', 1);
+  });
+
+  test('does not create event capture resources without the prop', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+
+    // WHEN
+    new ecs.Cluster(stack, 'EcsCluster', { clusterName: 'production' });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::Events::Rule', 0);
+    template.resourceCountIs('AWS::Logs::LogGroup', 0);
+    template.resourceCountIs('Custom::EcsEventCaptureRuleName', 0);
+  });
+});

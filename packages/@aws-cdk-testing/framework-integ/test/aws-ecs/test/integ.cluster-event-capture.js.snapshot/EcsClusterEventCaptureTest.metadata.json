@@ -1,0 +1,306 @@
+{
+  "/EcsClusterEventCaptureTest": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/gay/is/ok/packages/aws-cdk-lib/core/lib/validation/validations.js:106:18)",
+        "    at Stack._silenceLiteralAzWarning (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:1305:47)",
+        "    at get availabilityZones (/gay/is/ok/packages/aws-cdk-lib/core/lib/stack.js:725:18)",
+        "    at new Vpc (/gay/is/ok/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:732:48)",
+        "    at <anonymous> (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture.js:54:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "EcsClusterEventCaptureTest.template.json"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
+    {
+      "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+      "data": true
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Cluster": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/TaskDef": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Service": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "Enable the 'circuitBreaker' property to trigger a quicker deployment failure if tasks are failing to start up (without this setting deployments may take up to 3 hours to fail). [ack: @aws-cdk/aws-ecs:shouldUseCircuitBreaker]",
+      "trace": [
+        "Annotations.addMessage (/gay/is/ok/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/gay/is/ok/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "new BaseService (/gay/is/ok/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:462:45)",
+        "new BaseService (/gay/is/ok/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/gay/is/ok/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:164:13)",
+        "new FargateService (/gay/is/ok/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "Object.<anonymous> (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture.js:73:1)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Module._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:warning",
+      "data": "minHealthyPercent has not been configured so the default value of 50% is used. The number of running tasks will decrease below the desired count during deployments etc. See https://github.com/aws/aws-cdk/issues/31705 [ack: @aws-cdk/aws-ecs:minHealthyPercent]",
+      "trace": [
+        "Annotations.addMessage (/gay/is/ok/packages/aws-cdk-lib/core/lib/annotations.js:259:29)",
+        "Annotations.addWarningV2 (/gay/is/ok/packages/aws-cdk-lib/core/lib/annotations.js:125:18)",
+        "new BaseService (/gay/is/ok/packages/aws-cdk-lib/aws-ecs/lib/base/base-service.js:487:45)",
+        "new BaseService (/gay/is/ok/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new FargateService (/gay/is/ok/packages/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:164:13)",
+        "new FargateService (/gay/is/ok/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "Object.<anonymous> (/gay/is/ok/packages/@aws-cdk-testing/framework-integ/test/aws-ecs/test/integ.cluster-event-capture.js:73:1)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Module._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Vpc8378EB38"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIGWD7BA715C"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcVPCGWBF912B6E"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/RestrictDefaultSecurityGroupCustomResource": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Cluster/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEB0386A7"
+    },
+    {
+      "type": "aws:cdk:analytics:mixin",
+      "data": {
+        "mixin": "*"
+      }
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Cluster/EventCaptureRule": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEventCaptureRule416D57A2"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Cluster/EventCaptureLogGroup": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEventCaptureLogGroupF9D60DC0"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/TaskDef/TaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/TaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TaskDef54694570"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Service/Service": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ServiceD69D759B"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Service/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Exports/Output{\"Ref\":\"ClusterEventCaptureRule416D57A2\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefClusterEventCaptureRule416D57A2897CA7F8"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Exports/Output{\"Ref\":\"ClusterEventCaptureLogGroupF9D60DC0\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefClusterEventCaptureLogGroupF9D60DC0AD5C3192"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1Subnet5C2D37C4"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTable6C95E38E"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTableAssociation97140677"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1DefaultRoute3DA9E72A"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet2/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet2Subnet691E08A3"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet2/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet2RouteTable94F7E489"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet2/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet2RouteTableAssociationDD5762D8"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/PublicSubnet2/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet2DefaultRoute97F91067"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Vpc/RestrictDefaultSecurityGroupCustomResource/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/TaskDef/TaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "TaskDefTaskRole1EDB4A67"
+    }
+  ],
+  "/EcsClusterEventCaptureTest/Service/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ServiceSecurityGroupC96ED6A7"
+    }
+  ]
+}

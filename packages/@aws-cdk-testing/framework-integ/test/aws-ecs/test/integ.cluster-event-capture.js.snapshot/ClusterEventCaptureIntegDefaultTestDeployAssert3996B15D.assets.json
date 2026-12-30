@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360": {
+      "source": {
+        "path": "asset.76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-474cb345": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "76e366902186f3b895b412a2e31f6623042d07cc3cc382552048669cfe162360.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "43f8f663bcc04c632f29d2ec1603742a76f93fef9947d2232391b192f75f5df8": {
+      "displayName": "ClusterEventCaptureIntegDefaultTestDeployAssert3996B15D Template",
+      "source": {
+        "path": "ClusterEventCaptureIntegDefaultTestDeployAssert3996B15D.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-0b094fd6": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "43f8f663bcc04c632f29d2ec1603742a76f93fef9947d2232391b192f75f5df8.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

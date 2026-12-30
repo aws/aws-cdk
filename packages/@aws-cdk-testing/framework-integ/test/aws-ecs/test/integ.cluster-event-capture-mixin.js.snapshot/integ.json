@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "EcsClusterEventCaptureMixinIntegTest/DefaultTest": {
+      "stacks": [
+        "EcsClusterEventCaptureMixinTest"
+      ],
+      "assertionStack": "EcsClusterEventCaptureMixinIntegTest/DefaultTest/DeployAssert",
+      "assertionStackName": "EcsClusterEventCaptureMixinIntegTestDefaultTestDeployAssertFA4E0A2F"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}
