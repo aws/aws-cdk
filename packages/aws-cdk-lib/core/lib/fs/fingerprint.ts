@@ -6,7 +6,7 @@ import { IgnoreStrategy } from './ignore';
 import type { FingerprintOptions } from './options';
 import { IgnoreMode, SymlinkFollowMode } from './options';
 import type { WalkSymlinkEntry } from './utils';
-import { walkDirectory } from './utils';
+import { resolveSymlinks, walkDirectory } from './utils';
 import { UnscopedValidationError } from '../errors';
 import { lit } from '../private/literal-string';
 
@@ -46,7 +46,7 @@ export function fingerprint(fileOrDirectory: string, options: FingerprintOptions
   // might be symlinked). It's important that we know the absolute path, so we
   // can judge if further symlinks inside the target directory are within the
   // target or not (if we don't resolve, we would test w.r.t. the wrong path).
-  const root = fs.realpathSync.native(fileOrDirectory);
+  const root = resolveSymlinks(fileOrDirectory);
 
   const isDir = fs.statSync(root).isDirectory();
   const rootDirectory = isDir ? root : path.dirname(root);

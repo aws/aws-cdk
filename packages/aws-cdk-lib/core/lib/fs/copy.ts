@@ -4,7 +4,7 @@ import { IgnoreStrategy } from './ignore';
 import type { CopyOptions } from './options';
 import { SymlinkFollowMode } from './options';
 import type { WalkSymlinkEntry } from './utils';
-import { isInternalPath, walkDirectory } from './utils';
+import { isInternalPath, resolveSymlinks, walkDirectory } from './utils';
 import { UnscopedValidationError } from '../errors';
 import { lit } from '../private/literal-string';
 
@@ -19,7 +19,7 @@ export function copyDirectory(srcDir: string, destDir: string, options: CopyOpti
   }
 
   // Link targets compared against the real location of the tree we are copying
-  const canonicalSrcDir = fs.realpathSync.native(srcDir);
+  const canonicalSrcDir = resolveSymlinks(srcDir);
 
   walkDirectory(srcDir, { follow, ignoreStrategy, root }, {
     onDirectory: (entry) => {

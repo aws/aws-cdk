@@ -9,12 +9,6 @@ export function isInternalPath(rootPath: string, targetPath: string): boolean {
   return rootPath === targetPath || targetPath.startsWith(rootPath + path.sep);
 }
 
-export function resolveLinkTarget(realPath: string, linkTarget: string): string {
-  return path.isAbsolute(linkTarget)
-    ? path.resolve(linkTarget)
-    : path.resolve(path.dirname(realPath), linkTarget);
-}
-
 /*
 * An entry encountered while walking a directory tree
  */
@@ -272,13 +266,25 @@ function canonicalLinkTarget(realPath: string, linkTarget: string): string {
   // Not path.join or path.resolve because it cancels out 'd/..' even if 'd' is a symlink,
   // instead we should follow 'd', like the OS does
   const target = path.isAbsolute(linkTarget) ? linkTarget : `${path.dirname(realPath)}${path.sep}${linkTarget}`;
-  try {
-    return path.join(fs.realpathSync.native(path.dirname(target)), path.basename(target));
-  } catch {
-    // The OS cannot resolve the target either, for example because a directory on the way to it
-    // does not exist, so the link points at nothing and is classified by its normalized text
-    const resolved = resolveLinkTarget(realPath, linkTarget);
-    return path.join(realPathOrSelf(path.dirname(resolved)), path.basename(resolved));
+
+  // If a directory on the way to the target does not exist, the OS cannot resolve the target
+  // either, so the link points at nothing. Resolve the deepest directory that does exist and
+  // normalize the rest as text, so the result starts with the same resolved prefix as the walk
+  // root and `isInternalPath` compares like with like. Otherwise a root reached through a
+  // symlink would make the link look external.
+  let existing = path.dirname(target);
+  let rest = path.basename(target);
+  while (true) {
+    try {
+      return path.join(resolveSymlinks(existing), rest);
+    } catch {
+      const parent = path.dirname(existing);
+      if (parent === existing) {
+        return path.join(existing, rest);
+      }
+      rest = `${path.basename(existing)}${path.sep}${rest}`;
+      existing = parent;
+    }
   }
 }
 
@@ -287,9 +293,29 @@ function canonicalLinkTarget(realPath: string, linkTarget: string): string {
  */
 function realPathOrSelf(target: string): string {
   try {
-    return fs.realpathSync.native(target);
+    return resolveSymlinks(target);
   } catch {
     return target;
+  }
+}
+
+/**
+ * Resolves the symlinks in a path the way the OS does
+ *
+ * `fs.realpathSync` normalizes the path as text before resolving it, which cancels out 'd/..'
+ * even if 'd' is a symlink. `fs.realpathSync.native` does not, but it doesn't work on some
+ * systems, such as RAM and virtual disks on Windows, where it fails with EISDIR. On those we fall
+ * back to `fs.realpathSync`, as Vite does:
+ * https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/packages/vite/src/node/utils.ts#L812-L820
+ */
+export function resolveSymlinks(target: string): string {
+  try {
+    return fs.realpathSync.native(target);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EISDIR') {
+      throw e;
+    }
+    return fs.realpathSync(target);
   }
 }
 
