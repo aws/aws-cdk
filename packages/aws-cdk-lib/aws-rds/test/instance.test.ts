@@ -2684,6 +2684,36 @@ test.each([
   });
 });
 
+test("if Instance RemovalPolicy is RETAIN_ON_UPDATE_OR_DELETE, the instance and DBSubnetGroup use RetainExceptOnCreate and enable deletion protection", () => {
+  // GIVEN
+  stack = new cdk.Stack();
+  vpc = new ec2.Vpc(stack, 'VPC');
+
+  // WHEN
+  new rds.DatabaseInstance(stack, 'Instance', {
+    engine: rds.DatabaseInstanceEngine.mysql({
+      version: rds.MysqlEngineVersion.VER_8_0_19,
+    }),
+    vpc,
+    vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+    removalPolicy: cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+  });
+
+  // THEN
+  Template.fromStack(stack).hasResource('AWS::RDS::DBInstance', {
+    DeletionPolicy: 'RetainExceptOnCreate',
+    UpdateReplacePolicy: 'Retain',
+    Properties: {
+      DeletionProtection: true,
+    },
+  });
+
+  Template.fromStack(stack).hasResource('AWS::RDS::DBSubnetGroup', {
+    DeletionPolicy: 'RetainExceptOnCreate',
+    UpdateReplacePolicy: 'Retain',
+  });
+});
+
 describe('cross-account instance', () => {
   test.each([
     ['MyInstance', 'MyInstance', 'myinstance'],
