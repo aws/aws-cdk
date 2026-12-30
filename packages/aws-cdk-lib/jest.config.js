@@ -9,7 +9,11 @@ const config = {
   testMatch: [
     `<rootDir>/**/test/**/?(*.)+(test).ts`,
   ],
-  coveragePathIgnorePatterns: ['\\.generated\\.[jt]s$', '<rootDir>/.*/test/', '.warnings.jsii.js$', '/node_modules/', '/analytics-data-source/'],
+  coveragePathIgnorePatterns: [
+    '\\.generated\\.[jt]s$', '<rootDir>/.*/test/', '.warnings.jsii.js$', '/node_modules/', '/analytics-data-source/',
+    // Excluded here instead of with a 'c8 ignore' comment: the file is part of a Lambda asset, editing it changes asset hashes in many snapshots
+    '/custom-resources/lib/provider-framework/runtime/outbound\\.[jt]s$',
+  ],
 
   // Massive parallellism leads to common timeouts
   testTimeout: 60_000,

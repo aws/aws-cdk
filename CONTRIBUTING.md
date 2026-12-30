@@ -792,7 +792,7 @@ Even though it should be rare, sometimes specific lines will be hard to cover by
 To disable coverage of specific lines, you can use:
 
 ```ts
-/* istanbul ignore next */
+/* c8 ignore next */
 console.log('This cannot be covered')
 ```
 
