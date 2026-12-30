@@ -1,0 +1,141 @@
+{
+ "Resources": {
+  "HubC5CB2B3F": {
+   "Type": "AWS::SecurityHub::Hub",
+   "Properties": {
+    "AutoEnableControls": false,
+    "ControlFindingGenerator": "SECURITY_CONTROL",
+    "EnableDefaultStandards": false
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HubImportedFindings8A997E36": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "EventPattern": {
+     "source": [
+      "aws.securityhub"
+     ],
+     "account": [
+      {
+       "Ref": "AWS::AccountId"
+      }
+     ],
+     "region": [
+      {
+       "Ref": "AWS::Region"
+      }
+     ],
+     "detail-type": [
+      "Security Hub Findings - Imported"
+     ]
+    },
+    "State": "ENABLED"
+   }
+  },
+  "HubCustomActionD793C57C": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "EventPattern": {
+     "source": [
+      "aws.securityhub"
+     ],
+     "account": [
+      {
+       "Ref": "AWS::AccountId"
+      }
+     ],
+     "region": [
+      {
+       "Ref": "AWS::Region"
+      }
+     ],
+     "detail-type": [
+      "Security Hub Findings - Custom Action"
+     ]
+    },
+    "State": "ENABLED"
+   }
+  },
+  "HubInsightResults6BB27680": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "EventPattern": {
+     "source": [
+      "aws.securityhub"
+     ],
+     "account": [
+      {
+       "Ref": "AWS::AccountId"
+      }
+     ],
+     "region": [
+      {
+       "Ref": "AWS::Region"
+      }
+     ],
+     "detail-type": [
+      "Security Hub Insight Results"
+     ]
+    },
+    "State": "ENABLED"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttHubC5CB2B3FARN58382145": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HubC5CB2B3F",
+     "ARN"
+    ]
+   },
+   "Export": {
+    "Name": "SecurityHubStandalone:ExportsOutputFnGetAttHubC5CB2B3FARN58382145"
+   }
+  },
+  "ExportsOutputRefHubImportedFindings8A997E363065483C": {
+   "Value": {
+    "Ref": "HubImportedFindings8A997E36"
+   },
+   "Export": {
+    "Name": "SecurityHubStandalone:ExportsOutputRefHubImportedFindings8A997E363065483C"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "b72d45dc907353fafd351aa3fbbd9d285200d8bd30a2d36bd00fbab234b17d7e": {
+      "displayName": "SecurityHubStandalone Template",
+      "source": {
+        "path": "SecurityHubStandalone.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-c8fb77cc": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "b72d45dc907353fafd351aa3fbbd9d285200d8bd30a2d36bd00fbab234b17d7e.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
