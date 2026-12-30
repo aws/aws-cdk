@@ -3,6 +3,7 @@ import type { IPostProcessor, IResolvable, IResolveContext } from '../../../core
 import {
   DefaultTokenResolver,
   Names,
+  Stack,
   StringConcat,
   Token,
   Tokenization,
@@ -62,6 +63,16 @@ export class AttachedPolicies {
   private policies = new Array<IPolicy>();
 
   /**
+   * @param scope the principal that owns this set. If given, a synth-time
+   * validation is added to it that reports attached policies whose names are
+   * only equal after token resolution, for example generated names of
+   * policies in different stacks.
+   */
+  constructor(scope?: IConstruct) {
+    scope?.node.addValidation({ validate: () => this.validatePolicyNames() });
+  }
+
+  /**
    * Adds a policy to the list of attached policies.
    *
    * If this policy is already, attached, returns false.
@@ -77,6 +88,36 @@ export class AttachedPolicies {
     }
 
     this.policies.push(policy);
+  }
+
+  /**
+   * `attach()` can only compare names that are literal strings. Generated
+   * policy names are tokens that are unique within their own stack, so two
+   * policies in different stacks can resolve to the same name on a principal
+   * they share, which CloudFormation rejects at deploy time.
+   */
+  private validatePolicyNames(): string[] {
+    // Reading `policyName` marks a Policy as referenced. With two or more
+    // policies, `attach()` has already read every name, so this adds no new
+    // references; with fewer there is nothing to compare.
+    if (this.policies.length < 2) {
+      return [];
+    }
+    const errors = new Array<string>();
+    const byName = new Map<string, IPolicy>();
+    for (const policy of this.policies) {
+      const name = Stack.of(policy).resolve(policy.policyName);
+      if (typeof name !== 'string' || Token.isUnresolved(name)) {
+        continue;
+      }
+      const other = byName.get(name);
+      if (other) {
+        errors.push(`policies ${other.node.path} and ${policy.node.path} both resolve to the policy name ${JSON.stringify(name)} on the same principal; policy names must be unique per principal, set a distinct policyName on one of them`);
+      } else {
+        byName.set(name, policy);
+      }
+    }
+    return errors;
   }
 }
 

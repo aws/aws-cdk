@@ -84,7 +84,7 @@ abstract class GroupBase extends Resource implements IGroup {
   public readonly principalAccount: string | undefined = this.env.account;
   public readonly assumeRoleAction: string = 'sts:AssumeRole';
 
-  private readonly attachedPolicies = new AttachedPolicies();
+  private readonly attachedPolicies = new AttachedPolicies(this);
   private defaultPolicy?: Policy;
 
   public get policyFragment(): PrincipalPolicyFragment {
