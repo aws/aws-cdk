@@ -1,4 +1,4 @@
-import { Template } from '../../../assertions';
+import { Match, Template } from '../../../assertions';
 import * as ec2 from '../../../aws-ec2';
 import * as iam from '../../../aws-iam';
 import * as logs from '../../../aws-logs';
@@ -1662,5 +1662,58 @@ describe('logging configuration', () => {
         logApiResponseData: false,
       }),
     });
+  });
+});
+
+describe('updateTrigger', () => {
+  const onUpdateCall = { service: 'SSM', action: 'GetParameter', parameters: { Name: 'my-param' }, physicalResourceId: PhysicalResourceId.of('id') };
+  const policy = AwsCustomResourcePolicy.fromSdkCalls({ resources: AwsCustomResourcePolicy.ANY_RESOURCE });
+  const propsOf = (stack: cdk.Stack) => Object.values(Template.fromStack(stack).findResources('Custom::AWS'))[0].Properties;
+
+  test('omits UpdateTrigger when not specified and preserves tokens or empty string when specified', () => {
+    const omitted = new cdk.Stack();
+    new AwsCustomResource(omitted, 'AwsSdk', { onUpdate: onUpdateCall, policy });
+    Template.fromStack(omitted).hasResourceProperties('Custom::AWS', { UpdateTrigger: Match.absent() });
+
+    const tokenized = new cdk.Stack();
+    const param = new cdk.CfnParameter(tokenized, 'TriggerParam', { type: 'String', default: 'initial' });
+    new AwsCustomResource(tokenized, 'AwsSdk', { onUpdate: onUpdateCall, updateTrigger: param.valueAsString, policy });
+    Template.fromStack(tokenized).hasResourceProperties('Custom::AWS', { UpdateTrigger: { Ref: 'TriggerParam' } });
+
+    const empty = new cdk.Stack();
+    new AwsCustomResource(empty, 'AwsSdk', { onUpdate: onUpdateCall, updateTrigger: '', policy });
+    Template.fromStack(empty).hasResourceProperties('Custom::AWS', { UpdateTrigger: '' });
+  });
+
+  test('serializes UpdateTrigger as top-level property without altering SDK call payloads', () => {
+    const stack = new cdk.Stack();
+    const onCreate = { service: 'SSM', action: 'PutParameter', parameters: { Name: 'my-param', Value: 'initial' }, physicalResourceId: PhysicalResourceId.of('id') };
+    const onDelete = { service: 'SSM', action: 'DeleteParameter', parameters: { Name: 'my-param' } };
+    new AwsCustomResource(stack, 'AwsSdk', { onCreate, onUpdate: onUpdateCall, onDelete, updateTrigger: 'v1', policy });
+
+    const props = propsOf(stack);
+    expect(props.UpdateTrigger).toBe('v1');
+    expect(JSON.parse(props.Create)).toEqual({ service: 'SSM', action: 'PutParameter', parameters: { Name: 'my-param', Value: 'initial' }, physicalResourceId: { id: 'id' } });
+    expect(JSON.parse(props.Update)).toEqual({ service: 'SSM', action: 'GetParameter', parameters: { Name: 'my-param' }, physicalResourceId: { id: 'id' } });
+    expect(JSON.parse(props.Delete)).toEqual({ service: 'SSM', action: 'DeleteParameter', parameters: { Name: 'my-param' } });
+  });
+
+  test('changes only UpdateTrigger between trigger versions and throws when specified without onUpdate', () => {
+    const synthTrigger = (trigger: string) => {
+      const stack = new cdk.Stack();
+      new AwsCustomResource(stack, 'AwsSdk', { onUpdate: onUpdateCall, updateTrigger: trigger, policy });
+      return propsOf(stack);
+    };
+    const [first, second] = [synthTrigger('hash-1'), synthTrigger('hash-2')];
+    expect([first.UpdateTrigger, second.UpdateTrigger]).toEqual(['hash-1', 'hash-2']);
+    expect(second.Create).toEqual(first.Create);
+    expect(second.Update).toEqual(first.Update);
+
+    const invalid = new cdk.Stack();
+    expect(() => new AwsCustomResource(invalid, 'AwsSdk', {
+      onCreate: { service: 'SSM', action: 'PutParameter', parameters: { Name: 'my-param', Value: 'val' }, physicalResourceId: PhysicalResourceId.of('id') },
+      updateTrigger: 'v1',
+      policy,
+    })).toThrow(/`updateTrigger` requires `onUpdate` to be specified\./);
   });
 });
