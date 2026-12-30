@@ -17,7 +17,7 @@
      "Payload": "\"{\\\"message\\\":\\\"read from the asset bucket of the region\\\"}\""
     },
     "flattenResponse": "false",
-    "salt": "1798626797707"
+    "salt": "1798648774837"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -97,7 +97,7 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": "cdk-hnb659fds-assets-12345678-us-west-2",
      "S3Key": "2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389.zip"
@@ -147,7 +147,7 @@
      }
     },
     "flattenResponse": "false",
-    "salt": "1798626797709"
+    "salt": "1798648774841"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

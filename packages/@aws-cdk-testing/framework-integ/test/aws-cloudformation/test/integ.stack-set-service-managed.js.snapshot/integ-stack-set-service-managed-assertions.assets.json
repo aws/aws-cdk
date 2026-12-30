@@ -1,10 +1,11 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389": {
       "source": {
         "path": "asset.2441a4cc726fde52ffec6d02291f5761cd65ee4037e21102ceffea1857d36389.bundle",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "111111111111-us-east-1-5c86a315": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "54902838d47ed173aed04832cf4b93927275ba740e974cbc1a5153d50b9f71a3": {
+    "7945796e0c84c3d16d042f706f6989a6c8711ab75e0a21af6454fb52f54bab4c": {
       "displayName": "integ-stack-set-service-managed-assertions Template",
       "source": {
         "path": "integ-stack-set-service-managed-assertions.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "111111111111-us-east-1-68dc9171": {
+        "111111111111-us-east-1-6f852fab": {
           "bucketName": "cdk-hnb659fds-assets-111111111111-us-east-1",
-          "objectKey": "54902838d47ed173aed04832cf4b93927275ba740e974cbc1a5153d50b9f71a3.json",
+          "objectKey": "7945796e0c84c3d16d042f706f6989a6c8711ab75e0a21af6454fb52f54bab4c.json",
           "region": "us-east-1",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::111111111111:role/cdk-hnb659fds-file-publishing-role-111111111111-us-east-1"
         }
