@@ -458,6 +458,26 @@ export class BedrockFoundationModel implements IBedrockInvokable {
   );
 
   /**
+   * Anthropic's Claude Opus 5.6 model.
+   * Built for complex coding and professional work, and can work on a task for hours at a time.
+   * Features a 1M token context window, 128K max output tokens, and supports reasoning.
+   *
+   * Only available through the `global` and `us` cross-region inference profiles.
+   *
+   * Using this model requires opting in to the `aws_review` data retention mode, unless the
+   * account is approved for zero data retention; see the Amazon Bedrock model card for details.
+   *
+   * Features:
+   * - Supports vision (Image input modality)
+   * - Cross-region support
+   * - Supports Bedrock Agents
+   */
+  public static readonly ANTHROPIC_CLAUDE_OPUS_5_6 = new BedrockFoundationModel(
+    'anthropic.claude-opus-5-6',
+    { supportsAgents: true, supportsCrossRegion: true },
+  );
+
+  /**
    * Anthropic's Claude Sonnet 5.5 model.
    * Improved coding and knowledge work over Claude Sonnet 5, at a lower cost per task.
    * Features a 1M token context window, 128K max output tokens, and supports reasoning.
@@ -471,6 +491,23 @@ export class BedrockFoundationModel implements IBedrockInvokable {
    */
   public static readonly ANTHROPIC_CLAUDE_SONNET_5_5 = new BedrockFoundationModel(
     'anthropic.claude-sonnet-5-5',
+    { supportsAgents: true, supportsCrossRegion: true, optimizedForAgents: true },
+  );
+
+  /**
+   * Anthropic's Claude Sonnet 5.6 model.
+   * Improved coding, agentic and professional work over Claude Sonnet 5.5.
+   * Features a 1M token context window, 128K max output tokens, and supports reasoning.
+   *
+   * Only available through the `global`, `us` and `in` cross-region inference profiles.
+   *
+   * Features:
+   * - Supports vision (Image input modality)
+   * - Cross-region support
+   * - Supports Bedrock Agents
+   */
+  public static readonly ANTHROPIC_CLAUDE_SONNET_5_6 = new BedrockFoundationModel(
+    'anthropic.claude-sonnet-5-6',
     { supportsAgents: true, supportsCrossRegion: true, optimizedForAgents: true },
   );
 
