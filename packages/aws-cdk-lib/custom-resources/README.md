@@ -530,6 +530,12 @@ As this custom resource uses a singleton Lambda function, it's important to note
 that the function's role will eventually accumulate the permissions/grants from all
 resources.
 
+During a stack update, a newly added `AwsCustomResource` can run before new
+permissions on the shared role have propagated. An SDK call can therefore fail
+with `AccessDenied` even after the policy update completes. If this happens,
+provide an existing shared role that already has the required permissions by
+setting the `role` property.
+
 Chained API calls can be achieved by creating dependencies:
 
 ```ts
