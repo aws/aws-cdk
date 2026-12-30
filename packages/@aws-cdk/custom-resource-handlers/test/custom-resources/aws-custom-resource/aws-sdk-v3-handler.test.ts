@@ -580,7 +580,7 @@ test('SDK credentials are not persisted across subsequent invocations', async ()
     LogicalResourceId: 'logicalResourceId',
     RequestId: 'requestId',
     RequestType: 'Create',
-    ResponseURL: 'responseUrl',
+    ResponseURL: 'https://localhost',
     ResourceProperties: {
       Create: JSON.stringify({
         service: '@aws-sdk/client-s3',
@@ -604,7 +604,7 @@ test('SDK credentials are not persisted across subsequent invocations', async ()
     LogicalResourceId: 'logicalResourceId',
     RequestId: 'requestId',
     RequestType: 'Create',
-    ResponseURL: 'responseUrl',
+    ResponseURL: 'https://localhost',
     ResourceProperties: {
       Create: JSON.stringify({
         service: '@aws-sdk/client-s3',
@@ -629,7 +629,7 @@ test('SDK credentials are not persisted across subsequent invocations', async ()
     LogicalResourceId: 'logicalResourceId',
     RequestId: 'requestId',
     RequestType: 'Create',
-    ResponseURL: 'responseUrl',
+    ResponseURL: 'https://localhost',
     ResourceProperties: {
       Create: JSON.stringify({
         service: '@aws-sdk/client-s3',
@@ -664,7 +664,7 @@ test('Role Session Name is sanitized before assuming', async () => {
     LogicalResourceId: 'logicalResourceId',
     RequestId: 'requestId',
     RequestType: 'Create',
-    ResponseURL: 'responseUrl',
+    ResponseURL: 'https://localhost',
     ResourceProperties: {
       Create: JSON.stringify({
         service: '@aws-sdk/client-s3',
