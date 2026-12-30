@@ -1,0 +1,212 @@
+{
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
+      "trace": [
+        "Annotations.addMessage (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/home/claude/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/home/claude/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-elasticloadbalancingv2/test/integ.alb.jwt-cognito.js:251:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1781:14)",
+        "Object..js (node:internal/modules/cjs/loader:1913:10)",
+        "Module.load (node:internal/modules/cjs/loader:1505:32)",
+        "Function._load (node:internal/modules/cjs/loader:1309:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "IntegTestAlbJwtCognitoDefaultTestDeployAssertA0A93AD7.template.json"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvokeeddaa6189278bc7cf719e69304f88ded/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvokeeddaa6189278bc7cf719e69304f88ded/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokeeddaa6189278bc7cf719e69304f88dedInvoke0D22C5CB"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvokeeddaa6189278bc7cf719e69304f88ded/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvokeeddaa6189278bc7cf719e69304f88ded"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465InvokeC30C9C49"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked1a578fe0f9b83ee711b642001754ebfInvoke1265E712"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoked1a578fe0f9b83ee711b642001754ebf"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Invoke": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dcInvokeC27B6899"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsLambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvokeeddaa6189278bc7cf719e69304f88ded/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvokeeddaa6189278bc7cf719e69304f88ded"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke76b4c0c1bcc27e68b7c0ee26a29b6465"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoked1a578fe0f9b83ee711b642001754ebf/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoked1a578fe0f9b83ee711b642001754ebf"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LambdaInvoke7273d2b63ed1b4e59a0a0e8bae1992dc"
+    }
+  ],
+  "/IntegTestAlbJwtCognito/DefaultTest/DeployAssert/AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallCognitoIdentityServiceProvideradminGetUsercd0af199640a9a7c74928b3c52106837"
+    }
+  ]
+}
