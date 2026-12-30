@@ -282,6 +282,21 @@ export class AccessLogField {
   }
 
   /**
+   * The VPC ID of the VPC making the request to the API Gateway endpoint.
+   */
+  public static contextIdentityVpcId() {
+    return '$context.identity.vpcId';
+  }
+
+  /**
+   * The VPC endpoint ID of the VPC endpoint making the request to the API Gateway endpoint.
+   * Present only when you have a private API.
+   */
+  public static contextIdentityVpceId() {
+    return '$context.identity.vpceId';
+  }
+
+  /**
    * The PEM-encoded client certificate that the client presented during mutual TLS authentication.
    * Present when a client accesses an API by using a custom domain name that has mutual TLS enabled.
    * Present only in access logs if mutual TLS authentication fails.
