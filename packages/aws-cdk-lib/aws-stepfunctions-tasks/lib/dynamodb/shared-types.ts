@@ -1,4 +1,5 @@
 import { transformAttributeValueMap, validateJsonata, validateJsonPath } from './private/utils';
+import { JsonPath } from '../../../aws-stepfunctions';
 import { UnscopedValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
 
@@ -165,11 +166,47 @@ export class DynamoAttributeValue {
   /**
    * Sets an attribute of type String Set. For example:  "SS": ["Giraffe", "Hippo" ,"Zebra"]
    *
-   * This method only accepts static arrays defined at CDK synthesis time.
-   * Dynamic value resolution via JSONata or JsonPath is not supported for Set types.
+   * In a state that uses JSONPath, the value can also be a list at a JSON path, for example
+   * `DynamoAttributeValue.fromStringSet(JsonPath.listAt('$.tags'))`. `stringSetFromJsonPath('$.tags')` renders
+   * the same field, and it also takes an intrinsic function such as `JsonPath.array()`.
+   * In a state that uses JSONata, each element can also be a JSONata expression.
+   * For a String Set from one JSONata expression, use `stringSetFromJsonata()`.
    */
   public static fromStringSet(value: string[]) {
     return new DynamoAttributeValue({ SS: value });
+  }
+
+  /**
+   * Sets an attribute of type String Set from a JSONata expression. For example:  "SS": "{% $states.input.tags %}"
+   *
+   * Use this method in a state that uses JSONata. The expression must return an array of strings.
+   * DynamoDB rejects an empty set and a set with duplicate values.
+   *
+   * @param value JSONata expression that returns an array of strings
+   */
+  public static stringSetFromJsonata(value: string) {
+    validateJsonata(value);
+    return new DynamoAttributeValue({ SS: value });
+  }
+
+  /**
+   * Sets an attribute of type String Set from a JSON path or an intrinsic function. For example:  "SS.$": "$.tags"
+   *
+   * Use this method in a state that uses JSONPath. The value at the path, or the result of the
+   * intrinsic function, must be an array of strings. DynamoDB rejects an empty set and a set with
+   * duplicate values. `JsonPath.arrayUnique()` gives `States.ArrayUnique`, which returns the array without
+   * duplicate values at run time. Example values:
+   *
+   * - `DynamoAttributeValue.stringSetFromJsonPath('$.tags')`
+   * - `DynamoAttributeValue.stringSetFromJsonPath(JsonPath.stringAt('$.tags'))`
+   * - `DynamoAttributeValue.stringSetFromJsonPath(JsonPath.array(JsonPath.executionId))`
+   * - `DynamoAttributeValue.stringSetFromJsonPath(JsonPath.stringSplit(JsonPath.stringAt('$.csv'), ','))`
+   * - `DynamoAttributeValue.stringSetFromJsonPath(JsonPath.arrayUnique(JsonPath.listAt('$.tags')))`
+   *
+   * @param value JSON path, or intrinsic function, that returns an array of strings
+   */
+  public static stringSetFromJsonPath(value: string) {
+    return new DynamoAttributeValue({ SS: JsonPath.isEncodedJsonPath(value) ? value : JsonPath.stringAt(value) });
   }
 
   /**
