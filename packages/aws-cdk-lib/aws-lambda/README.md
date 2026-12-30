@@ -611,6 +611,12 @@ const stack = new Stack();
 Aspects.of(stack).add(new lambda.FunctionVersionUpgrade(LAMBDA_RECOGNIZE_LAYER_VERSION));
 ```
 
+### `currentVersion`: Deterministic VPC and layer hashing
+
+New CDK projects enable `@aws-cdk/aws-lambda:stableFunctionHash` by default so
+`fn.currentVersion` hashes sort `VpcConfig` arrays and Lambda layers
+deterministically instead of depending on lookup order or `Runtime.ALL`.
+
 [feature flag]: https://docs.aws.amazon.com/cdk/latest/guide/featureflags.html
 [property overrides]: https://docs.aws.amazon.com/cdk/latest/guide/cfn_layer.html#cfn_layer_raw
 [UpdateFunctionConfiguration]: https://docs.aws.amazon.com/lambda/latest/dg/API_UpdateFunctionConfiguration.html

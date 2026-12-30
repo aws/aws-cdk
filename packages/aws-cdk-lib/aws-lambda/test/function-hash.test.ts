@@ -1,8 +1,9 @@
 import * as path from 'path';
 import { loadAwsServiceSpec } from '@aws-cdk/aws-service-spec';
 import { Template } from '../../assertions';
+import * as ec2 from '../../aws-ec2';
 import * as ssm from '../../aws-ssm';
-import { App, CfnOutput, CfnResource, Stack } from '../../core';
+import { App, CfnOutput, CfnResource, Fn, Stack } from '../../core';
 import * as cxapi from '../../cx-api';
 import * as lambda from '../lib';
 import { calculateFunctionHash, trimFromStart, VERSION_LOCKED } from '../lib/function-hash';
@@ -524,4 +525,96 @@ test.each([false, true])('can invalidate version hash using invalidateVersionBas
   } else {
     expect(template1.toJSON()).toEqual(template2.toJSON());
   }
+});
+
+describe('stable function hash', () => {
+  const vpcFn = (app: App, stackName: string, subnetIds: string[], sgIds: string[]) => {
+    const stack = new Stack(app, stackName);
+    const vpc = ec2.Vpc.fromVpcAttributes(stack, 'Vpc', {
+      vpcId: 'vpc-12345', availabilityZones: subnetIds.map((_, i) => `az-${i}`), privateSubnetIds: subnetIds,
+    });
+    return new lambda.Function(stack, 'MyFunction', {
+      runtime: THE_RUNTIME,
+      code: lambda.Code.fromInline('foo'),
+      handler: 'index.handler',
+      vpc,
+      securityGroups: sgIds.map((id, i) => ec2.SecurityGroup.fromSecurityGroupId(stack, `SG${i}`, id)),
+    });
+  };
+  const layerApp = (stable: boolean) => new App({
+    context: { [cxapi.LAMBDA_RECOGNIZE_LAYER_VERSION]: true, [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: stable },
+  });
+  const fnIn = (stack: Stack, id: string, layers: lambda.ILayerVersion[], runtime = THE_RUNTIME) =>
+    new lambda.Function(stack, id, { runtime, code: lambda.Code.fromInline('foo'), handler: 'index.handler', layers });
+
+  test('normalizes VpcConfig arrays behind flag, preserves legacy behavior off, and skips tokenized SubnetIds', () => {
+    for (const extra of [{}, { [cxapi.LAMBDA_RECOGNIZE_VERSION_PROPS]: false }]) {
+      const app = new App({ context: { [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: true, ...extra } });
+      const h1 = calculateFunctionHash(vpcFn(app, 'S1', ['subnet-a', 'subnet-b', 'subnet-c'], ['sg-1', 'sg-2']));
+      expect(h1).toEqual(calculateFunctionHash(vpcFn(app, 'S2', ['subnet-c', 'subnet-a', 'subnet-b'], ['sg-2', 'sg-1'])));
+      expect(h1).not.toEqual(calculateFunctionHash(vpcFn(app, 'S3', ['subnet-a', 'subnet-d', 'subnet-c'], ['sg-1', 'sg-2'])));
+      expect(h1).not.toEqual(calculateFunctionHash(vpcFn(app, 'S4', ['subnet-a', 'subnet-b', 'subnet-c'], ['sg-9', 'sg-2'])));
+    }
+    const offApp = new App();
+    expect(calculateFunctionHash(vpcFn(offApp, 'S1', ['subnet-a', 'subnet-b'], ['sg-1'])))
+      .not.toEqual(calculateFunctionHash(vpcFn(offApp, 'S2', ['subnet-b', 'subnet-a'], ['sg-1'])));
+
+    const tokStack = new Stack(new App({ context: { [cxapi.LAMBDA_STABLE_FUNCTION_HASH]: true } }), 'TokStack');
+    const tokVpc = ec2.Vpc.fromVpcAttributes(tokStack, 'Vpc', {
+      vpcId: 'vpc-12345', availabilityZones: ['us-east-1a', 'us-east-1b'], privateSubnetIds: Fn.split(',', 'subnet-a,subnet-b'),
+    });
+    expect(() => calculateFunctionHash(new lambda.Function(tokStack, 'Fn', {
+      runtime: THE_RUNTIME, code: lambda.Code.fromInline('foo'), handler: 'index.handler', vpc: tokVpc,
+    }))).not.toThrow();
+  });
+
+  test('layer hashes stay invariant to Runtime.ALL growth, array order, and nested construct-ID collisions', () => {
+    const stable = layerApp(true);
+    const s1 = new Stack(stable, 'Stack1');
+    const param = ssm.StringParameter.fromStringParameterName(s1, 'Param', 'ParamName');
+    const mkImp = (scope: Stack, id: string, arn: string) => fnIn(scope, id, [lambda.LayerVersion.fromLayerVersionArn(scope, `${id}Layer`, arn)]);
+    const concrete = mkImp(s1, 'ConcreteFn', 'arn:partition:lambda:us-east-1:123456789012:layer:shared:1');
+    const tokenized = mkImp(s1, 'TokenFn', `arn:partition:lambda:us-east-1:123456789012:layer:shared:${param.stringValue}`);
+    const legacy = mkImp(new Stack(layerApp(false), 'Legacy'), 'Fn', 'arn:partition:lambda:us-east-1:123456789012:layer:shared:1');
+    const before = [concrete, tokenized, legacy].map(fn => calculateFunctionHash(fn));
+    const extraRuntime = new lambda.Runtime('dynamic-test-runtime-1', lambda.RuntimeFamily.NODEJS);
+    try {
+      expect(calculateFunctionHash(concrete)).toEqual(before[0]);
+      expect(calculateFunctionHash(tokenized)).toEqual(before[1]);
+      expect(calculateFunctionHash(legacy)).not.toEqual(before[2]);
+    } finally {
+      const idx = lambda.Runtime.ALL.indexOf(extraRuntime);
+      if (idx !== -1) lambda.Runtime.ALL.splice(idx, 1);
+    }
+
+    const mkAttrs = (name: string, compatibleRuntimes: lambda.Runtime[]) => {
+      const s = new Stack(stable, name);
+      return fnIn(s, 'Fn', [lambda.LayerVersion.fromLayerVersionAttributes(s, 'Layer', {
+        layerVersionArn: 'arn:partition:lambda:us-east-1:123456789012:layer:attrs:1', compatibleRuntimes,
+      })], lambda.Runtime.PYTHON_3_12);
+    };
+    const fnA = mkAttrs('Attrs1', [lambda.Runtime.PYTHON_3_12, lambda.Runtime.PYTHON_3_11]);
+    expect(calculateFunctionHash(fnA)).toEqual(calculateFunctionHash(mkAttrs('Attrs2', [lambda.Runtime.PYTHON_3_11, lambda.Runtime.PYTHON_3_12])));
+    expect(calculateFunctionHash(fnA)).not.toEqual(calculateFunctionHash(mkAttrs('Attrs3', [lambda.Runtime.PYTHON_3_12])));
+
+    const mkNested = (name: string, exportA: string) => {
+      const s = new Stack(stable, name);
+      const a = new CfnResource(s, 'ScopeA', { type: 'AWS::CloudFormation::WaitConditionHandle' });
+      const b = new CfnResource(s, 'ScopeB', { type: 'AWS::CloudFormation::WaitConditionHandle' });
+      return fnIn(s, 'Fn', [
+        lambda.LayerVersion.fromLayerVersionArn(a, 'Layer', `arn:partition:lambda:us-east-1:123456789012:layer:a:${Fn.importValue(exportA)}`),
+        lambda.LayerVersion.fromLayerVersionArn(b, 'Layer', `arn:partition:lambda:us-east-1:123456789012:layer:b:${Fn.importValue('ExportB')}`),
+      ]);
+    };
+    expect(calculateFunctionHash(mkNested('Nested1', 'ExportA1'))).not.toEqual(calculateFunctionHash(mkNested('Nested2', 'ExportA2')));
+
+    const mkAppLayer = (name: string, compatibleRuntimes: lambda.Runtime[], compatibleArchitectures: lambda.Architecture[]) => {
+      const s = new Stack(stable, name);
+      return fnIn(s, 'Fn', [new lambda.LayerVersion(s, 'Layer', {
+        code: lambda.Code.fromAsset(path.join(__dirname, 'layer-code')), compatibleRuntimes, compatibleArchitectures,
+      })], lambda.Runtime.PYTHON_3_12);
+    };
+    expect(calculateFunctionHash(mkAppLayer('AppL1', [lambda.Runtime.PYTHON_3_12, lambda.Runtime.PYTHON_3_11], [lambda.Architecture.ARM_64, lambda.Architecture.X86_64])))
+      .toEqual(calculateFunctionHash(mkAppLayer('AppL2', [lambda.Runtime.PYTHON_3_11, lambda.Runtime.PYTHON_3_12], [lambda.Architecture.X86_64, lambda.Architecture.ARM_64])));
+  });
 });

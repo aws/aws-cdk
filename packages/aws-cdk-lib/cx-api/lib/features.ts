@@ -63,6 +63,7 @@ export const APIGATEWAY_USAGEPLANKEY_ORDERINSENSITIVE_ID = '@aws-cdk/aws-apigate
 export const EFS_DEFAULT_ENCRYPTION_AT_REST = '@aws-cdk/aws-efs:defaultEncryptionAtRest';
 export const LAMBDA_RECOGNIZE_VERSION_PROPS = '@aws-cdk/aws-lambda:recognizeVersionProps';
 export const LAMBDA_RECOGNIZE_LAYER_VERSION = '@aws-cdk/aws-lambda:recognizeLayerVersion';
+export const LAMBDA_STABLE_FUNCTION_HASH = '@aws-cdk/aws-lambda:stableFunctionHash';
 export const CLOUDFRONT_DEFAULT_SECURITY_POLICY_TLS_V1_2_2021 = '@aws-cdk/aws-cloudfront:defaultSecurityPolicyTLSv1.2_2021';
 export const CHECK_SECRET_USAGE = '@aws-cdk/core:checkSecretUsage';
 export const TARGET_PARTITIONS = '@aws-cdk/core:target-partitions';
@@ -2113,6 +2114,27 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [LAMBDA_STABLE_FUNCTION_HASH]: {
+    type: FlagType.BugFix,
+    summary: 'Make Lambda currentVersion function hash deterministic across VPC subnet ordering and Lambda layers',
+    detailsMd: `
+      The hash behind \`fn.currentVersion\` was sensitive to orderings and mutable globals
+      that carry no execution semantics: \`VpcConfig.SubnetIds\` and \`VpcConfig.SecurityGroupIds\`
+      were hashed in context-lookup order, layers were sorted by construct path via default
+      array sorting, layer config object key order leaked into the hash, and imported layers
+      using \`Runtime.ALL\` serialized a shared mutable global array.
+
+      When this flag is enabled, \`VpcConfig\` arrays are sorted deterministically, layers and
+      their array properties are normalized with locale-independent ordering, and imported
+      layer \`compatibleRuntimes\` are normalized as sorted runtime names (treating \`Runtime.ALL\`
+      as unrestricted). Enabling this flag changes \`currentVersion\` logical IDs once on the next
+      deployment for functions using a VPC or Lambda layers.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
   },
 };
 
