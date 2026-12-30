@@ -38,6 +38,21 @@ import { lit } from '../../../core/lib/helpers-internal';
  */
 const DEFAULT_ENDPOINT_NAME = 'DEFAULT';
 
+/**
+ * `Operation` dimension value for per-resource runtime metrics.
+ * AgentCore keys these metrics by `Operation`, `Name`, and `Resource`.
+ * @internal
+ */
+const INVOKE_OPERATION = 'InvokeAgentRuntime';
+
+/**
+ * Dimension key for account-wide aggregated metrics.
+ * Aggregated metrics use one `AggregateOperation` dimension.
+ * They do not carry `Operation`, `Name`, or `Resource`.
+ * @internal
+ */
+const AGGREGATE_OPERATION_KEY = 'AggregateOperation';
+
 /******************************************************************************
  *                                Interface
  *****************************************************************************/
@@ -175,8 +190,8 @@ export interface IBedrockAgentRuntime extends IResource, iam.IGrantable, ec2.ICo
   /**
    * Grant the runtime specific actions on AWS resources
    *
-   * @param actions The actions to grant
-   * @param resources The resource ARNs to grant access to
+   * @param actions - The actions to grant
+   * @param resources - The resource ARNs to grant access to
    * @returns The Grant object for chaining
    */
   grant(actions: string[], resources: string[]): iam.Grant;
@@ -184,7 +199,7 @@ export interface IBedrockAgentRuntime extends IResource, iam.IGrantable, ec2.ICo
   /**
    * Adds a policy statement to the runtime's execution role
    *
-   * @param statement The IAM policy statement to add
+   * @param statement - The IAM policy statement to add
    * @returns The runtime instance for chaining
    */
   addToRolePolicy(statement: iam.PolicyStatement): IBedrockAgentRuntime;
@@ -192,7 +207,7 @@ export interface IBedrockAgentRuntime extends IResource, iam.IGrantable, ec2.ICo
   /**
    * Permits an IAM principal to invoke this runtime
    * Grants the bedrock-agentcore:InvokeAgentRuntime permission
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantInvokeRuntime(grantee: iam.IGrantable): iam.Grant;
 
@@ -200,14 +215,14 @@ export interface IBedrockAgentRuntime extends IResource, iam.IGrantable, ec2.ICo
    * Permits an IAM principal to invoke this runtime on behalf of a user
    * Grants the bedrock-agentcore:InvokeAgentRuntimeForUser permission
    * Required when using the X-Amzn-Bedrock-AgentCore-Runtime-User-Id header
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantInvokeRuntimeForUser(grantee: iam.IGrantable): iam.Grant;
 
   /**
    * Permits an IAM principal to invoke this runtime both directly and on behalf of users
    * Grants both bedrock-agentcore:InvokeAgentRuntime and bedrock-agentcore:InvokeAgentRuntimeForUser permissions
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantInvoke(grantee: iam.IGrantable): iam.Grant;
 }
@@ -287,8 +302,8 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    *
    * [disable-awslint:no-grants]
    *
-   * @param actions The actions to grant
-   * @param resources The resource ARNs to grant access to
+   * @param actions - The actions to grant
+   * @param resources - The resource ARNs to grant access to
    * @returns The Grant object for chaining
    */
   public grant(actions: string[], resources: string[]): iam.Grant {
@@ -302,7 +317,7 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
   /**
    * Adds a policy statement to the runtime's execution role
    *
-   * @param statement The IAM policy statement to add
+   * @param statement - The IAM policy statement to add
    * @returns The runtime instance for chaining
    */
   public addToRolePolicy(statement: iam.PolicyStatement): IBedrockAgentRuntime {
@@ -316,7 +331,7 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantInvokeRuntime(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -333,7 +348,7 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantInvokeRuntimeForUser(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -349,7 +364,7 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantInvoke(grantee: iam.IGrantable): iam.Grant {
     return iam.Grant.addToPrincipal({
@@ -367,13 +382,20 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    *
    * By default, the metric will be calculated as a sum over a period of 5 minutes.
    * You can customize this by using the `statistic` and `period` properties.
+   *
+   * The metric is scoped to this agent runtime and its default endpoint.
    */
   public metric(metricName: string, props?: MetricOptions): Metric {
     const metricProps: MetricProps = {
       namespace: 'AWS/Bedrock-AgentCore',
       metricName,
       ...props,
-      dimensionsMap: { Resource: this.runtimeRef.agentRuntimeArn, ...props?.dimensionsMap },
+      dimensionsMap: {
+        Operation: INVOKE_OPERATION,
+        Name: `${this.agentRuntimeName}::${DEFAULT_ENDPOINT_NAME}`,
+        Resource: this.runtimeRef.agentRuntimeArn,
+        ...props?.dimensionsMap,
+      },
     };
     return this.configureMetric(metricProps);
   }
@@ -386,10 +408,11 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
   }
 
   /**
-   * Return a metric containing the total number of invocations across all resources.
+   * Return a metric containing the total number of invocations across all
+   * agent runtimes in this account.
    */
   public metricInvocationsAggregated(props?: MetricOptions): Metric {
-    return this.metric('Invocations', { dimensionsMap: { Resource: 'All' }, statistic: Stats.SUM, ...props });
+    return this.metricAggregated('Invocations', { statistic: Stats.SUM, ...props });
   }
 
   /**
@@ -427,7 +450,7 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
    * Return a metric containing the total number of errors (system + user) for this agent runtime.
    */
   public metricTotalErrors(props?: MetricOptions): Metric {
-    return this.metric('TotalErrors', { statistic: Stats.SUM, ...props });
+    return this.metric('Errors', { statistic: Stats.SUM, ...props });
   }
 
   /**
@@ -438,10 +461,28 @@ export abstract class RuntimeBase extends Resource implements IBedrockAgentRunti
   }
 
   /**
-   * Return a metric containing the total number of sessions across all resources.
+   * Return a metric containing the total number of sessions across all
+   * agent runtimes in this account.
    */
   public metricSessionsAggregated(props?: MetricOptions): Metric {
-    return this.metric('Sessions', { dimensionsMap: { Resource: 'All' }, statistic: Stats.SUM, ...props });
+    return this.metricAggregated('Sessions', { statistic: Stats.SUM, ...props });
+  }
+
+  /**
+   * Return an account-wide aggregated metric for this agent runtime.
+   *
+   * The account-wide aggregate is a separate metric series from the
+   * per-runtime metrics, so this builds the metric directly.
+   * @internal
+   */
+  private metricAggregated(metricName: string, props?: MetricOptions): Metric {
+    const metricProps: MetricProps = {
+      namespace: 'AWS/Bedrock-AgentCore',
+      metricName,
+      ...props,
+      dimensionsMap: { [AGGREGATE_OPERATION_KEY]: INVOKE_OPERATION, ...props?.dimensionsMap },
+    };
+    return this.configureMetric(metricProps);
   }
 
   /**

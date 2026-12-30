@@ -1,15 +1,16 @@
 {
-  "version": "35.0.0",
+  "version": "54.0.0",
   "files": {
-    "17277a722928df6f2a0ba8c8d5225ee786b3be9598d636e6411609b626e5a099": {
+    "ea55f8056af0328eec2f7fa9ebae83471833fa5ea3c8d4377211ae0fb5f15eb6": {
+      "displayName": "aws-cdk-step-functions-task-create-transform-job-integ Template",
       "source": {
         "path": "aws-cdk-step-functions-task-create-transform-job-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region": {
+        "current_account-current_region-d6a7d6c4": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "17277a722928df6f2a0ba8c8d5225ee786b3be9598d636e6411609b626e5a099.json",
+          "objectKey": "ea55f8056af0328eec2f7fa9ebae83471833fa5ea3c8d4377211ae0fb5f15eb6.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

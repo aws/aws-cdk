@@ -12,7 +12,7 @@ export interface ITrigger extends IConstruct {
    * Adds trigger dependencies. Execute this trigger only after these construct
    * scopes have been provisioned.
    *
-   * @param scopes A list of construct scopes which this trigger will depend on.
+   * @param scopes - A list of construct scopes which this trigger will depend on.
    */
   executeAfter(...scopes: Construct[]): void;
 
@@ -20,7 +20,7 @@ export interface ITrigger extends IConstruct {
    * Adds this trigger as a dependency on other constructs. This means that this
    * trigger will get executed *before* the given construct(s).
    *
-   * @param scopes A list of construct scopes which will take a dependency on
+   * @param scopes - A list of construct scopes which will take a dependency on
    * this trigger.
    */
   executeBefore(...scopes: Construct[]): void;

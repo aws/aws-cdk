@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest": {
+      "stacks": [
+        "AlarmMuteRuleIntegrationTest"
+      ],
+      "assertionStack": "cdk-cloudwatch-alarms-mute-rules-integ-test/DefaultTest/DeployAssert",
+      "assertionStackName": "cdkcloudwatchalarmsmuterulesintegtestDefaultTestDeployAssertBBE9CAEB"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}

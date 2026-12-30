@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
+      "source": {
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-d1620a79": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "c3a37de8bb605eb97d302212d28026c00d40ef08965e00df5112ef4e9aca93da": {
+      "displayName": "cdkcloudwatchalarmsmuterulesintegtestDefaultTestDeployAssertBBE9CAEB Template",
+      "source": {
+        "path": "cdkcloudwatchalarmsmuterulesintegtestDefaultTestDeployAssertBBE9CAEB.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d34b7638": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "c3a37de8bb605eb97d302212d28026c00d40ef08965e00df5112ef4e9aca93da.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

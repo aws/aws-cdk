@@ -21,7 +21,7 @@ export enum ReferenceStrength {
    * from the producing stack.
    *
    * The producing stack or resource can be deleted independently of consumers.
-   * This will cause infrastructure in consuming stacks to temporarily reference a nonexistant
+   * This will cause infrastructure in consuming stacks to temporarily reference a nonexistent
    * resource until the consumers are updated as well, causing any accesses in that time
    * frame to fail.
    *
@@ -46,7 +46,7 @@ export class CrossStackReferences {
   /**
    * Returns a `CrossStackReferences` configurator for the given construct.
    *
-   * @param scope The construct to configure.
+   * @param scope - The construct to configure.
    */
   public static of(scope: IConstruct): CrossStackReferences {
     return new CrossStackReferences(scope);
@@ -61,6 +61,9 @@ export class CrossStackReferences {
    * this resource will use the specified strength instead of the global default.
    *
    * Equivalent to `scope.applyCrossStackReferenceStrength(strength)`.
+   *
+   * If there is a disagreement in default strength between the producing and
+   * consuming sides, the producing side's setting takes precedence.
    *
    * @param strength - The reference strength to use.
    */
@@ -77,6 +80,9 @@ export class CrossStackReferences {
    * incoming cross-stack references are resolved for this scope and its descendants.
    *
    * Equivalent to `scope.node.setContext(DEFAULT_CROSS_STACK_REFERENCES, strength)`.
+   *
+   * If there is a disagreement in default strength between the producing and
+   * consuming sides, the producing side's setting takes precedence.
    *
    * @param strength - The reference strength to use.
    */

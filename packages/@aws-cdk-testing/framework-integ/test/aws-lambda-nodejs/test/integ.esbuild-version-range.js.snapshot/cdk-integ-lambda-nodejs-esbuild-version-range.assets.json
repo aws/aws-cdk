@@ -1,0 +1,34 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "810a83907685a1768bc032f7248c80aaef80469576df0921cb958be4932e09d9": {
+      "displayName": "Function/Code",
+      "source": {
+        "path": "asset.810a83907685a1768bc032f7248c80aaef80469576df0921cb958be4932e09d9",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-a2a97bac": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "810a83907685a1768bc032f7248c80aaef80469576df0921cb958be4932e09d9.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "ffb9ac1f3383c0e6f4d3a8157b3d4123397b7dd04378e0a381def8151bbf191d": {
+      "displayName": "cdk-integ-lambda-nodejs-esbuild-version-range Template",
+      "source": {
+        "path": "cdk-integ-lambda-nodejs-esbuild-version-range.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-7c810ec8": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ffb9ac1f3383c0e6f4d3a8157b3d4123397b7dd04378e0a381def8151bbf191d.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

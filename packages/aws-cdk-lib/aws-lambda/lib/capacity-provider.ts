@@ -10,6 +10,7 @@ import type * as kms from '../../aws-kms';
 import type * as logs from '../../aws-logs';
 import type { IResource } from '../../core';
 import { Annotations, Arn, ArnFormat, Resource, Stack, Token, ValidationError } from '../../core';
+import { UnscopedValidationError } from '../../core/lib/errors';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
@@ -147,7 +148,7 @@ export class PropagateTags {
   /**
    * Propagate the specified tags to all managed resources.
    *
-   * @param tags A map of tag keys to values to propagate. Maximum 40 tags.
+   * @param tags - A map of tag keys to values to propagate. Maximum 40 tags.
    */
   public static explicit(tags: { [key: string]: string }): PropagateTags {
     return new PropagateTags('Explicit', tags);
@@ -176,7 +177,7 @@ export class InstanceTypeFilter {
   /**
    * Creates an instance type filter that allows only the specified instance types.
    *
-   * @param instanceTypes A list of instance types that the capacity provider is allowed to use.
+   * @param instanceTypes - A list of instance types that the capacity provider is allowed to use.
    */
   public static allow(instanceTypes: ec2.InstanceType[]) {
     return new InstanceTypeFilter({ instanceTypes, isAllow: true });
@@ -185,7 +186,7 @@ export class InstanceTypeFilter {
   /**
    * Creates an instance type filter that excludes the specified instance types.
    *
-   * @param instanceTypes A list of instance types that the capacity provider should not use.
+   * @param instanceTypes - A list of instance types that the capacity provider should not use.
    */
   public static exclude(instanceTypes: ec2.InstanceType[]) {
     return new InstanceTypeFilter({ instanceTypes, isAllow: false });
@@ -204,7 +205,7 @@ export class InstanceTypeFilter {
   /**
    * Creates a new InstanceTypeFilter.
    *
-   * @param instanceTypes The instance type configuration
+   * @param instanceTypes - The instance type configuration
    */
   private constructor(options: { instanceTypes: ec2.InstanceType[]; isAllow: boolean }) {
     if (options.isAllow) {
@@ -229,7 +230,7 @@ export class ScalingOptions {
   /**
    * Creates manual scaling options with custom target tracking scaling policies. At least one policy is required.
    *
-   * @param scalingPolicies The target tracking scaling policies to use for manual scaling.
+   * @param scalingPolicies - The target tracking scaling policies to use for manual scaling.
    */
   public static manual(scalingPolicies: TargetTrackingScalingPolicy[]): ScalingOptions {
     return new ScalingOptions('Manual', scalingPolicies);
@@ -248,8 +249,8 @@ export class ScalingOptions {
   /**
    * Creates a new ScalingOptions.
    *
-   * @param scalingMode The scaling mode for the capacity provider
-   * @param scalingPolicies The target tracking scaling policies for manual scaling
+   * @param scalingMode - The scaling mode for the capacity provider
+   * @param scalingPolicies - The target tracking scaling policies for manual scaling
    */
   private constructor(
     scalingMode: string,
@@ -268,10 +269,31 @@ export class TargetTrackingScalingPolicy {
   /**
    * Creates a target tracking scaling policy for CPU utilization.
    *
-   * @param targetCpuUtilization The target value for CPU utilization. The capacity provider will scale resources to maintain this target value.
+   * @param targetCpuUtilization - The target CPU utilization as a percentage, e.g. `50` for 50%. The capacity provider will scale resources to maintain this target value.
    */
   public static cpuUtilization(targetCpuUtilization: number): TargetTrackingScalingPolicy {
+    TargetTrackingScalingPolicy.validateTargetPercentage(targetCpuUtilization, 'targetCpuUtilization');
     return new TargetTrackingScalingPolicy('LambdaCapacityProviderAverageCPUUtilization', targetCpuUtilization);
+  }
+
+  /**
+   * Creates a target tracking scaling policy for GPU utilization.
+   *
+   * @param targetGpuUtilization - The target GPU utilization as a percentage, e.g. `50` for 50%. The capacity provider will scale resources to maintain this target value.
+   */
+  public static gpuUtilization(targetGpuUtilization: number): TargetTrackingScalingPolicy {
+    TargetTrackingScalingPolicy.validateTargetPercentage(targetGpuUtilization, 'targetGpuUtilization');
+    return new TargetTrackingScalingPolicy('LambdaCapacityProviderAverageGPUUtilization', targetGpuUtilization);
+  }
+
+  /**
+   * Validates a target utilization percentage. The service handler rejects a `TargetValue`
+   * outside `0..100` at deploy, so we reject out-of-range values at synth. Skips tokens.
+   */
+  private static validateTargetPercentage(value: number, name: string): void {
+    if (!Token.isUnresolved(value) && (value < 0 || value > 100)) {
+      throw new UnscopedValidationError(lit`ScalingTargetPercentageOutOfRange`, `${name} must be between 0 and 100, got ${value}`);
+    }
   }
 
   /**
@@ -287,8 +309,8 @@ export class TargetTrackingScalingPolicy {
   /**
    * Creates a new TargetTrackingScalingPolicy.
    *
-   * @param metricType The predefined metric type
-   * @param value The target value for the metric
+   * @param metricType - The predefined metric type
+   * @param value - The target value for the metric
    */
   private constructor(
     public readonly metricType: string,
@@ -339,7 +361,7 @@ export interface CapacityProviderFunctionOptions {
   /**
    * Specifies the maximum number of concurrent invokes a single execution environment can handle.
    *
-   * @default Maximum is set to 10
+   * @default - not set; the Lambda service applies its default
    */
   readonly perExecutionEnvironmentMaxConcurrency?: number;
 
@@ -403,9 +425,9 @@ export class CapacityProvider extends CapacityProviderBase {
   /**
    * Import an existing capacity provider by name.
    *
-   * @param scope The parent construct
-   * @param id The construct ID
-   * @param capacityProviderName The name of the capacity provider to import
+   * @param scope - The parent construct
+   * @param id - The construct ID
+   * @param capacityProviderName - The name of the capacity provider to import
    */
   public static fromCapacityProviderName(
     scope: Construct,
@@ -424,9 +446,9 @@ export class CapacityProvider extends CapacityProviderBase {
   /**
    * Import an existing capacity provider by ARN.
    *
-   * @param scope The parent construct
-   * @param id The construct ID
-   * @param capacityProviderArn The ARN of the capacity provider to import
+   * @param scope - The parent construct
+   * @param id - The construct ID
+   * @param capacityProviderArn - The ARN of the capacity provider to import
    */
   public static fromCapacityProviderArn(
     scope: Construct,
@@ -439,9 +461,9 @@ export class CapacityProvider extends CapacityProviderBase {
   /**
    * Import an existing capacity provider using its attributes.
    *
-   * @param scope The parent construct
-   * @param id The construct ID
-   * @param attrs The capacity provider attributes
+   * @param scope - The parent construct
+   * @param id - The construct ID
+   * @param attrs - The capacity provider attributes
    */
   public static fromCapacityProviderAttributes(scope: Construct, id: string, attrs: CapacityProviderAttributes): ICapacityProvider {
     class Import extends CapacityProviderBase {
@@ -481,9 +503,9 @@ export class CapacityProvider extends CapacityProviderBase {
   /**
    * Creates a new Lambda capacity provider.
    *
-   * @param scope The parent construct
-   * @param id The construct ID
-   * @param props The capacity provider properties
+   * @param scope - The parent construct
+   * @param id - The construct ID
+   * @param props - The capacity provider properties
    */
   constructor(scope: Construct, id: string, props: CapacityProviderProps) {
     super(scope, id, { physicalName: props.capacityProviderName });
@@ -615,12 +637,12 @@ export class CapacityProvider extends CapacityProviderBase {
   /**
    * Configures a Lambda function to use this capacity provider.
    *
-   * @param func The Lambda function to configure
-   * @param options Optional configuration for the function's capacity provider settings
+   * @param func - The Lambda function to configure
+   * @param options - Optional configuration for the function's capacity provider settings
    */
   @MethodMetadata()
   public addFunction(func: IFunction, options?: CapacityProviderFunctionOptions): void {
-    Annotations.of(func).addInfoV2('aws-lambda:Function.CapacityProviderConfiguration', 'Capacity provider configuration cannot be removed from a function, only modified.');
+    Annotations.of(func).addInfoV2('aws-lambda:Function.CapacityProviderConfiguration', 'Capacity provider configuration cannot be removed from a function once added, only modified.');
 
     const cfnFunction = func.node.defaultChild as CfnFunction;
 

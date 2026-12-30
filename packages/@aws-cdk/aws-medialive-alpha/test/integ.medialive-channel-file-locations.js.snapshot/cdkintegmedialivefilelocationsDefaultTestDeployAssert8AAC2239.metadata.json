@@ -1,0 +1,20 @@
+{
+  "/cdk-integ-medialive-file-locations/DefaultTest/DeployAssert": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "cdkintegmedialivefilelocationsDefaultTestDeployAssert8AAC2239.template.json"
+    }
+  ],
+  "/cdk-integ-medialive-file-locations/DefaultTest/DeployAssert/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/cdk-integ-medialive-file-locations/DefaultTest/DeployAssert/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ]
+}

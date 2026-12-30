@@ -141,7 +141,8 @@
     }
    },
    "DependsOn": [
-    "DualStackProtocolVpcipv6cidr449C49CD"
+    "DualStackProtocolVpcipv6cidr449C49CD",
+    "DualStackProtocolVpcVPCGWADE48B7D"
    ]
   },
   "DualStackProtocolVpcPub1Subnet1EIP12EDF1FD": {
@@ -302,7 +303,8 @@
     }
    },
    "DependsOn": [
-    "DualStackProtocolVpcipv6cidr449C49CD"
+    "DualStackProtocolVpcipv6cidr449C49CD",
+    "DualStackProtocolVpcVPCGWADE48B7D"
    ]
   },
   "DualStackProtocolVpcPub1Subnet2EIP149FAFF5": {
@@ -463,7 +465,8 @@
     }
    },
    "DependsOn": [
-    "DualStackProtocolVpcipv6cidr449C49CD"
+    "DualStackProtocolVpcipv6cidr449C49CD",
+    "DualStackProtocolVpcVPCGWADE48B7D"
    ]
   },
   "DualStackProtocolVpcPub2Subnet2SubnetCA5962A0": {
@@ -583,7 +586,8 @@
     }
    },
    "DependsOn": [
-    "DualStackProtocolVpcipv6cidr449C49CD"
+    "DualStackProtocolVpcipv6cidr449C49CD",
+    "DualStackProtocolVpcVPCGWADE48B7D"
    ]
   },
   "DualStackProtocolVpcPriv1Subnet1Subnet6E77EDE7": {
@@ -973,7 +977,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "55549d0bfa9628b306c349544b7d95017221e259e17875f3d38f2a3d2da5043f.zip"
+     "S3Key": "c56ac0efa74faf3860a6ae520c7c77aafc5252480c00537377a48f430c4084b2.zip"
     },
     "Timeout": 900,
     "MemorySize": 128,
@@ -984,7 +988,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
    },
    "DependsOn": [

@@ -24,12 +24,23 @@ guide](https://docs.aws.amazon.com/kinesisanalytics/latest/java/).
 
 To create a new Flink application, use the `Application` construct:
 
-[simple flink application](test/integ.application.lit.ts)
+```ts
+const flinkApp = new flink.Application(this, 'Application', {
+  code: flink.ApplicationCode.fromAsset(path.join(__dirname, 'code-asset')),
+  runtime: flink.Runtime.FLINK_2_2,
+});
+```
 
 The `code` property can use `fromAsset` as shown above to reference a local jar
 file in s3 or `fromBucket` to reference a file in s3.
 
-[flink application using code from bucket](test/integ.application-code-from-bucket.lit.ts)
+```ts
+declare const bucket: s3.Bucket;
+new flink.Application(this, 'App', {
+  code: flink.ApplicationCode.fromBucket(bucket, 'my-app.jar'),
+  runtime: flink.Runtime.FLINK_2_2,
+});
+```
 
 The `propertyGroups` property provides a way of passing arbitrary runtime
 properties to your Flink application. You can use the
@@ -46,7 +57,7 @@ const flinkApp = new flink.Application(this, 'Application', {
     },
   },
   // ...
-  runtime: flink.Runtime.FLINK_1_20,
+  runtime: flink.Runtime.FLINK_2_2,
   code: flink.ApplicationCode.fromBucket(bucket, 'my-app.jar'),
 });
 ```
@@ -59,7 +70,7 @@ snapshotting, monitoring, and parallelism.
 declare const bucket: s3.Bucket;
 const flinkApp = new flink.Application(this, 'Application', {
   code: flink.ApplicationCode.fromBucket(bucket, 'my-app.jar'),
-  runtime: flink.Runtime.FLINK_1_20,
+  runtime: flink.Runtime.FLINK_2_2,
   checkpointingEnabled: true, // default is true
   checkpointInterval: Duration.seconds(30), // default is 1 minute
   minPauseBetweenCheckpoints: Duration.seconds(10), // default is 5 seconds
@@ -80,7 +91,7 @@ declare const bucket: s3.Bucket;
 declare const vpc: ec2.Vpc;
 const flinkApp = new flink.Application(this, 'Application', {
   code: flink.ApplicationCode.fromBucket(bucket, 'my-app.jar'),
-  runtime: flink.Runtime.FLINK_1_20,
+  runtime: flink.Runtime.FLINK_2_2,
   vpc,
 });
 ```

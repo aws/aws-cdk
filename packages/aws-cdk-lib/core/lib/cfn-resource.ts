@@ -7,7 +7,7 @@ import { CfnRefElement } from './cfn-element';
 import type { CfnCreationPolicy, CfnUpdatePolicy } from './cfn-resource-policy';
 import { CfnDeletionPolicy } from './cfn-resource-policy';
 import type { Construct, Node } from 'constructs';
-import { addDependency, obtainDependencies, removeDependency } from './deps';
+import { dispatchDependencyOperation } from './private/deps';
 import { CfnReference } from './private/cfn-reference';
 import type { Reference } from './reference';
 import type { RemovalPolicyOptions } from './removal-policy';
@@ -24,6 +24,8 @@ import { deepMerge } from './private/deep-merge';
 import type { ResourceEnvironment } from './environment';
 import { lit } from './private/literal-string';
 import { captureStackTrace } from './private/stack-trace';
+import { Stack } from './stack';
+import { isCfnResource, STACK_TYPE } from './private/core-construct-finders';
 
 export interface CfnResourceProps {
   /**
@@ -47,7 +49,7 @@ export class CfnResource extends CfnRefElement {
    * Check whether the given object is a CfnResource
    */
   public static isCfnResource(this: void, x: any): x is CfnResource {
-    return x !== null && typeof (x) === 'object' && x.cfnResourceType !== undefined;
+    return isCfnResource(x);
   }
 
   // MAINTAINERS NOTE: this class serves as the base class for the generated L1
@@ -94,7 +96,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Creates a resource construct.
-   * @param cfnResourceType The CloudFormation type of this resource (e.g. AWS::DynamoDB::Table)
+   * @param cfnResourceType - The CloudFormation type of this resource (e.g. AWS::DynamoDB::Table)
    */
   constructor(scope: Construct, id: string, props: CfnResourceProps) {
     super(scope, id);
@@ -219,7 +221,7 @@ export class CfnResource extends CfnRefElement {
    * Returns a token for an runtime attribute of this resource.
    * Ideally, use generated attribute accessors (e.g. `resource.arn`), but this can be used for future compatibility
    * in case there is no generated attribute.
-   * @param attributeName The name of the attribute.
+   * @param attributeName - The name of the attribute.
    */
   public getAtt(attributeName: string, typeHint?: ResolutionTypeHint): Reference {
     return CfnReference.for(this, attributeName, undefined, typeHint);
@@ -296,7 +298,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Syntactic sugar for `addOverride(path, undefined)`.
-   * @param path The path of the value to delete
+   * @param path - The path of the value to delete
    */
   public addDeletionOverride(path: string) {
     this.addOverride(path, undefined);
@@ -307,8 +309,8 @@ export class CfnResource extends CfnRefElement {
    *
    * Syntactic sugar for `addOverride("Properties.<...>", value)`.
    *
-   * @param propertyPath The path of the property
-   * @param value The value
+   * @param propertyPath - The path of the property
+   * @param value - The value
    */
   public addPropertyOverride(propertyPath: string, value: any) {
     const parts = splitOnPeriods(propertyPath);
@@ -318,7 +320,7 @@ export class CfnResource extends CfnRefElement {
 
   /**
    * Adds an override that deletes the value of a property from the resource definition.
-   * @param propertyPath The path to the property.
+   * @param propertyPath - The path to the property.
    */
   public addPropertyDeletionOverride(propertyPath: string) {
     this.addPropertyOverride(propertyPath, undefined);
@@ -331,6 +333,9 @@ export class CfnResource extends CfnRefElement {
   /**
    * Indicates that this resource depends on another resource and cannot be
    * provisioned unless the other resource has been successfully provisioned.
+   *
+   * This can be used for resources across stacks (or nested stack) boundaries
+   * and the dependency will automatically be transferred to the relevant scope.
    *
    * This method has been renamed to `addResourceDependency`, which makes it
    * more clear that this method operates at a different level from the
@@ -359,7 +364,12 @@ export class CfnResource extends CfnRefElement {
       return;
     }
 
-    addDependency(this, target, reason ?? `{${this.node.path}}.addDependency({${target.node.path}})`);
+    dispatchDependencyOperation({
+      kind: 'add',
+      source: this,
+      target,
+      reason: reason ?? `<${this.node.path}>.addResourceDependency(<${target.node.path}>)`,
+    });
   }
 
   /**
@@ -388,7 +398,11 @@ export class CfnResource extends CfnRefElement {
       return;
     }
 
-    removeDependency(this, target);
+    dispatchDependencyOperation({
+      kind: 'remove',
+      source: this,
+      target,
+    });
   }
 
   /**
@@ -404,19 +418,29 @@ export class CfnResource extends CfnRefElement {
   }
 
   /**
-   * Retrieves an array of resources this resource depends on.
+   * Retrieves an array of resources and stacks this resource depends on.
    *
-   * This assembles dependencies on resources across stacks (including nested stacks)
-   * automatically.
+   * For resources depended on directly, returns the `CfnResource` object. For
+   * dependencies on other stacks, returns the `Stack` object. The order of the
+   * array is not guaranteed.
    */
-  public obtainDependencies() {
-    return obtainDependencies(this);
+  public obtainDependencies(): Array<CfnResource | Stack> {
+    const ret: Array<CfnResource | Stack> = [];
+    ret.push(...this._directResourceDependencies());
+
+    let stack: Stack | undefined = Stack.of(this);
+    while (stack) {
+      ret.push(...stack._stackDependenciesCausedBy(this).filter((x) => STACK_TYPE.isMarked(x) || CfnResource.isCfnResource(x)));
+      stack = stack.nestedStackParent;
+    }
+
+    return ret;
   }
 
   /**
    * Replaces one dependency with another.
-   * @param target The dependency to replace
-   * @param newTarget The new dependency to add
+   * @param target - The dependency to replace
+   * @param newTarget - The new dependency to add
    */
   public replaceDependency(target: CfnResource, newTarget: CfnResource): void {
     if (this.obtainDependencies().includes(target)) {
@@ -463,12 +487,9 @@ export class CfnResource extends CfnRefElement {
   }
 
   /**
-   * Called by the `addResourceDependency` helper function in order to realize a direct
-   * dependency between two resources that are directly defined in the same
-   * stacks.
+   * Called by `dispatchDependencyOperation` to realize a dependency between two resources.
    *
-   * Use `resource.addResourceDependency` to define the dependency between two resources,
-   * which also takes stack boundaries into account.
+   * All validation for appropriate scope has already been done, cycle detection has not been done yet.
    *
    * @internal
    */
@@ -477,6 +498,11 @@ export class CfnResource extends CfnRefElement {
       this.dependsOn = new Set();
     }
     this.dependsOn.add(target);
+
+    if (process.env.CDK_DEBUG_DEPS) {
+      // eslint-disable-next-line no-console
+      console.error(`[CDK_DEBUG_DEPS] resource "${this.node.path}" depends on "${target.node.path}"`);
+    }
   }
 
   /**
@@ -485,18 +511,24 @@ export class CfnResource extends CfnRefElement {
    *
    * @internal
    */
-  public _obtainResourceDependencies() {
+  public _directResourceDependencies() {
     return Array.from(this.dependsOn?.values() ?? []);
   }
 
   /**
-   * Remove a dependency between this resource and other resources in the same
-   * stack.
+   * Called by `dispatchDependencyOperation` to remove a dependency between two resources.
+   *
+   * All validation for appropriateness has already been done.
    *
    * @internal
    */
   public _removeResourceDependency(target: CfnResource) {
     this.dependsOn?.delete(target);
+
+    if (process.env.CDK_DEBUG_DEPS) {
+      // eslint-disable-next-line no-console
+      console.error(`[CDK_DEBUG_DEPS] resource "${this.node.path}" no longer depends on "${target.node.path}"`);
+    }
   }
 
   /**
@@ -565,6 +597,7 @@ export class CfnResource extends CfnRefElement {
 
       return Array
         .from(dependsOn)
+        .filter((r) => r.shouldSynthesize())
         .sort((x, y) => x.node.path.localeCompare(y.node.path))
         .map(r => r.logicalId);
     }
@@ -704,7 +737,7 @@ export interface ICfnResourceOptions {
 }
 
 /**
- * Split on periods while processing escape characters \
+ * Split on periods while processing escape characters (`\`)
  */
 function splitOnPeriods(x: string): string[] {
   // Build this list in reverse because it's more convenient to get the "current"
@@ -735,14 +768,14 @@ function splitOnPeriods(x: string): string[] {
  *
  * This is a no-op when debug mode is not enabled.
  *
- * @param node the construct node to attach the metadata to.
- * @param propertyName the name of the property being assigned.
+ * @param node - the construct node to attach the metadata to.
+ * @param propertyName - the name of the property being assigned.
  */
 export function traceProperty(node: Node, propertyName: string) {
   if (debugModeEnabled()) {
     node.addMetadata(cxschema.ArtifactMetadataEntryType.PROPERTY_ASSIGNMENT, {
       propertyName,
       stackTrace: captureStackTrace(traceProperty),
-    });
+    } satisfies cxschema.PropertyMutationMetadataEntry);
   }
 }

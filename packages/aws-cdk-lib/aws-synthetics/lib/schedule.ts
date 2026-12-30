@@ -17,7 +17,7 @@ export class Schedule {
    * Construct a schedule from a literal schedule expression. The expression must be in a `rate(number units)` format.
    * For example, `Schedule.expression('rate(10 minutes)')`
    *
-   * @param expression The expression to use.
+   * @param expression - The expression to use.
    */
   public static expression(expression: string): Schedule {
     return new Schedule(expression);
@@ -27,7 +27,7 @@ export class Schedule {
    * Construct a schedule from an interval. Allowed values: 0 (for a single run) or between 1 and 60 minutes.
    * To specify a single run, you can use `Schedule.once()`.
    *
-   * @param interval The interval at which to run the canary
+   * @param interval - The interval at which to run the canary
    */
   public static rate(interval: Duration): Schedule {
     const minutes = interval.toMinutes();

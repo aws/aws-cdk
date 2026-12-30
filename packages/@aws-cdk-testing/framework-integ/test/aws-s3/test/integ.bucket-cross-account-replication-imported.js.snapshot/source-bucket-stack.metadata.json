@@ -1,0 +1,185 @@
+{
+  "/source-bucket-stack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "source-bucket-stack.template.json"
+    }
+  ],
+  "/source-bucket-stack/ImportedDestinationBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    }
+  ],
+  "/source-bucket-stack/SourceBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "versioned": true,
+        "removalPolicy": "destroy",
+        "bucketName": "*",
+        "encryption": "S3_MANAGED",
+        "replicationRules": [
+          {
+            "destination": "*",
+            "priority": "*",
+            "accessControlTransition": true,
+            "deleteMarkerReplication": true,
+            "id": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:info",
+      "data": "For Cross-account S3 replication, ensure to set up permissions on destination bucket using method addReplicationPolicy() ",
+      "trace": [
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addInfo (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:215:14)",
+        "/workspace/packages/aws-cdk-lib/aws-s3/lib/bucket.js:2116:55",
+        "Array.map (<anonymous>)",
+        "PropertyInjectable.renderReplicationConfiguration (/workspace/packages/aws-cdk-lib/aws-s3/lib/bucket.js:2090:47)",
+        "new Bucket (/workspace/packages/aws-cdk-lib/aws-s3/lib/bucket.js:1465:51)",
+        "new Bucket (/workspace/packages/aws-cdk-lib/core/lib/no-box-stack-traces.js:43:17)",
+        "new Bucket (/workspace/packages/aws-cdk-lib/core/lib/prop-injectable.js:32:13)",
+        "new SourceBucketStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-s3/test/integ.bucket-cross-account-replication-imported.js:104:23)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-s3/test/integ.bucket-cross-account-replication-imported.js:152:27)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
+      ]
+    }
+  ],
+  "/source-bucket-stack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/source-bucket-stack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/source-bucket-stack/SourceBucket/ReplicationRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "roleName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/source-bucket-stack/SourceBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceBucketDDD2130A"
+    }
+  ],
+  "/source-bucket-stack/SourceBucket/ReplicationRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceBucketReplicationRole9043C65F"
+    }
+  ],
+  "/source-bucket-stack/SourceBucket/ReplicationRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/source-bucket-stack/SourceBucket/ReplicationRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SourceBucketReplicationRoleDefaultPolicyF98AD664"
+    }
+  ]
+}

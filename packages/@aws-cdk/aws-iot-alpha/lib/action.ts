@@ -8,7 +8,7 @@ export interface IAction {
   /**
    * Returns the topic rule action specification.
    *
-   * @param topicRule The TopicRule that would trigger this action.
+   * @param topicRule - The TopicRule that would trigger this action.
    * @internal
    */
   _bind(topicRule: ITopicRule): ActionConfig;

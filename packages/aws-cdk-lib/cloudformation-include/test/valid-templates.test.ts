@@ -245,6 +245,14 @@ describe('CDK Include', () => {
     );
   });
 
+  test('can ingest a template using Fn::If as the Tags property, and output it unchanged', () => {
+    includeTestTemplate(stack, 'if-tags-property.json');
+
+    Template.fromStack(stack).templateMatches(
+      loadTestFileToJsObject('if-tags-property.json'),
+    );
+  });
+
   test('can ingest a UserData script, and output it unchanged', () => {
     includeTestTemplate(stack, 'user-data.json');
 
@@ -268,6 +276,14 @@ describe('CDK Include', () => {
 
     Template.fromStack(stack).templateMatches(
       loadTestFileToJsObject('functions-and-conditions.json'),
+    );
+  });
+
+  test('can ingest a template with Fn::GetStackOutput, and output it unchanged', () => {
+    includeTestTemplate(stack, 'fn-get-stack-output.json');
+
+    Template.fromStack(stack).templateMatches(
+      loadTestFileToJsObject('fn-get-stack-output.json'),
     );
   });
 
@@ -528,6 +544,10 @@ describe('CDK Include', () => {
   });
 
   test('correctly parses templates with parameters', () => {
+    core.Validations.of(stack).acknowledge({
+      id: 'CloudFormation-Validate::W1030',
+      reason: 'This test validates parameter ingestion, not the fixture bucket name',
+    });
     const cfnTemplate = includeTestTemplate(stack, 'bucket-with-parameters.json');
     const param = cfnTemplate.getParameter('BucketName');
     new s3.CfnBucket(stack, 'NewBucket', {
@@ -1145,6 +1165,28 @@ describe('CDK Include', () => {
             },
           },
         },
+      },
+    });
+  });
+
+  test('replaces parameters in Fn::GetStackOutput expressions', () => {
+    includeTestTemplate(stack, 'fn-get-stack-output.json', {
+      parameters: {
+        'ProducerStackName': 'MyProducerStack',
+      },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::S3::Bucket', {
+      "BucketName": {
+        "Fn::Join": ["-", [
+          {
+            "Fn::GetStackOutput": {
+              "StackName": "MyProducerStack",
+              "OutputName": "BucketPrefix",
+            },
+          },
+          "bucket",
+        ]],
       },
     });
   });

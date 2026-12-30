@@ -5,10 +5,11 @@ import { quoteIdentifier, quoteQualifiedIdentifier } from './escape';
 import { executeStatement } from './redshift-data';
 import type { ClusterProps } from './types';
 import { makePhysicalId } from './util';
+import { canonicalTableActions, validateTablePrivileges, validateUsername } from './validate';
 
 export async function handler(props: UserTablePrivilegesHandlerProps & ClusterProps, event: AWSLambda.CloudFormationCustomResourceEvent) {
   const username = props.username;
-  const tablePrivileges = props.tablePrivileges;
+  const tablePrivileges = canonicalTableActions(props.tablePrivileges);
   const clusterProps = props;
 
   if (event.RequestType === 'Create') {
@@ -18,11 +19,12 @@ export async function handler(props: UserTablePrivilegesHandlerProps & ClusterPr
     await revokePrivileges(username, tablePrivileges, clusterProps, event.StackId);
     return;
   } else if (event.RequestType === 'Update') {
+    const oldResourceProperties = event.OldResourceProperties as unknown as UserTablePrivilegesHandlerProps & ClusterProps;
     const { replace } = await updatePrivileges(
       username,
       tablePrivileges,
       clusterProps,
-      event.OldResourceProperties as unknown as UserTablePrivilegesHandlerProps & ClusterProps,
+      { ...oldResourceProperties, tablePrivileges: canonicalTableActions(oldResourceProperties.tablePrivileges) },
       event.StackId,
     );
     const physicalId = replace ? makePhysicalId(username, clusterProps, event.RequestId) : event.PhysicalResourceId;
@@ -39,6 +41,8 @@ async function revokePrivileges(
   clusterProps: ClusterProps,
   stackId: string,
 ) {
+  validateTablePrivileges(tablePrivileges);
+
   // Limited by human input
   // eslint-disable-next-line @cdklabs/promiseall-no-unbounded-parallelism
   await Promise.all(tablePrivileges.map(({ tableName, actions }) => {
@@ -55,6 +59,10 @@ async function grantPrivileges(
   clusterProps: ClusterProps,
   stackId: string,
 ) {
+  // Only grants check the user name, so existing PUBLIC grants stay revocable during teardown.
+  validateUsername(username);
+  validateTablePrivileges(tablePrivileges);
+
   // Limited by human input
   // eslint-disable-next-line @cdklabs/promiseall-no-unbounded-parallelism
   await Promise.all(tablePrivileges.map(({ tableName, actions }) => {
@@ -90,19 +98,26 @@ async function updatePrivileges(
       tableId === otherTableId && actions.some(action => !otherActions.includes(action))
     ))
   ));
-  if (tablesToRevoke.length > 0) {
-    await revokePrivileges(username, tablesToRevoke, clusterProps, stackId);
-  }
-
   const tablesToGrant = tablePrivileges.filter(({ tableId, tableName, actions }) => {
     const tableAdded = !oldTablePrivileges.find(({ tableId: otherTableId, tableName: otherTableName }) => (
       tableId === otherTableId && tableName === otherTableName
     ));
-    const actionsAdded = oldTablePrivileges.find(({ tableId: otherTableId, actions: otherActions }) => (
-      tableId === otherTableId && otherActions.some(action => !actions.includes(action))
+    const actionsChanged = oldTablePrivileges.some(({ tableId: otherTableId, actions: otherActions }) => (
+      tableId === otherTableId && (
+        otherActions.some(action => !actions.includes(action)) ||
+        actions.some(action => !otherActions.includes(action))
+      )
     ));
-    return tableAdded || actionsAdded;
+    return tableAdded || actionsChanged;
   });
+  // Validate before the revoke below so a rejected PUBLIC narrowing runs no statements.
+  if (tablesToGrant.length > 0) {
+    validateUsername(username);
+    validateTablePrivileges(tablesToGrant);
+  }
+  if (tablesToRevoke.length > 0) {
+    await revokePrivileges(username, tablesToRevoke, clusterProps, stackId);
+  }
   if (tablesToGrant.length > 0) {
     await grantPrivileges(username, tablesToGrant, clusterProps, stackId);
   }

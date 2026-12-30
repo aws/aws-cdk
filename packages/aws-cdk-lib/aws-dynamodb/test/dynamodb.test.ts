@@ -51,6 +51,8 @@ jest.mock('../../custom-resources', () => {
   };
 });
 
+const tableStreamArn = 'arn:aws:dynamodb:us-east-1:111111111111:table/TableName/stream/StreamLabel';
+
 /* eslint-disable @stylistic/quote-props */
 
 // CDK parameters
@@ -496,7 +498,7 @@ testDeprecated('when specifying every property', () => {
     readCapacity: 42,
     writeCapacity: 1337,
     pointInTimeRecovery: true,
-    serverSideEncryption: true,
+    encryption: TableEncryption.AWS_MANAGED,
     billingMode: BillingMode.PROVISIONED,
     stream: StreamViewType.KEYS_ONLY,
     timeToLiveAttribute: 'timeToLive',
@@ -788,29 +790,6 @@ test('fails if encryption key is used with default encryption', () => {
     encryption: TableEncryption.DEFAULT,
     encryptionKey,
   })).toThrow(`encryptionKey cannot be specified unless encryption is set to TableEncryption.CUSTOMER_MANAGED (it was set to ${TableEncryption.DEFAULT})`);
-});
-
-testDeprecated('fails if encryption key is used with serverSideEncryption', () => {
-  const stack = new Stack();
-  const encryptionKey = new kms.Key(stack, 'Key', {
-    enableKeyRotation: true,
-  });
-  expect(() => new Table(stack, 'Table A', {
-    tableName: TABLE_NAME,
-    partitionKey: TABLE_PARTITION_KEY,
-    serverSideEncryption: true,
-    encryptionKey,
-  })).toThrow(/encryptionKey cannot be specified when serverSideEncryption is specified. Use encryption instead/);
-});
-
-testDeprecated('fails if both encryption and serverSideEncryption is specified', () => {
-  const stack = new Stack();
-  expect(() => new Table(stack, 'Table A', {
-    tableName: TABLE_NAME,
-    partitionKey: TABLE_PARTITION_KEY,
-    encryption: TableEncryption.DEFAULT,
-    serverSideEncryption: true,
-  })).toThrow(/Only one of encryption and serverSideEncryption can be specified, but both were provided/);
 });
 
 test('fails if both replication regions used with customer managed CMK', () => {
@@ -2240,7 +2219,7 @@ describe('metrics', () => {
       partitionKey: { name: 'id', type: AttributeType.STRING },
     });
 
-    expect(table.metricSystemErrors({ dimensions: { Operation: 'GetItem' } }).dimensions).toEqual({
+    expect(table.metricSystemErrors({ dimensionsMap: { Operation: 'GetItem' } }).dimensions).toEqual({
       TableName: table.tableName,
       Operation: 'GetItem',
     });
@@ -2252,10 +2231,9 @@ describe('metrics', () => {
       partitionKey: { name: 'id', type: AttributeType.STRING },
     });
 
-    expect(() => table.metricSystemErrors({ dimensions: { TableName: table.tableName } }))
+    expect(() => table.metricSystemErrors({ dimensionsMap: { TableName: table.tableName } }))
       .toThrow(/'Operation' dimension must be passed for the 'SystemErrors' metric./);
   });
-
   test('Can use metricSystemErrorsForOperations on a Dynamodb Table', () => {
     // GIVEN
     const stack = new Stack();
@@ -2313,17 +2291,6 @@ describe('metrics', () => {
       statistic: 'Sum',
     });
   });
-
-  test('Using metricUserErrors with dimensions will fail', () => {
-    // GIVEN
-    const stack = new Stack();
-    const table = new Table(stack, 'Table', {
-      partitionKey: { name: 'id', type: AttributeType.STRING },
-    });
-
-    expect(() => table.metricUserErrors({ dimensions: { TableName: table.tableName } })).toThrow(/'dimensions' is not supported for the 'UserErrors' metric/);
-  });
-
   test('Can use metricUserErrors on a Dynamodb Table', () => {
     // GIVEN
     const stack = new Stack();
@@ -2535,30 +2502,6 @@ describe('grants', () => {
 
     // THEN
     expect(grant.success).toBe(true);
-  });
-
-  testDeprecated('"Table.grantListStreams" allows principal to list all streams', () => {
-    // GIVEN
-    const stack = new Stack();
-    const user = new iam.User(stack, 'user');
-
-    // WHEN
-    Table.grantListStreams(user);
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
-      'PolicyDocument': {
-        'Statement': [
-          {
-            'Action': 'dynamodb:ListStreams',
-            'Effect': 'Allow',
-            'Resource': '*',
-          },
-        ],
-        'Version': '2012-10-17',
-      },
-      'Users': [{ 'Ref': 'user2C2B57AE' }],
-    });
   });
 
   test('"grantTableListStreams" should fail if streaming is not enabled on table"', () => {
@@ -2846,7 +2789,7 @@ describe('import', () => {
   test('static fromTableArn(arn) allows importing an external/existing table from arn', () => {
     const stack = new Stack();
 
-    const tableArn = 'arn:aws:dynamodb:us-east-1:11111111:table/MyTable';
+    const tableArn = 'arn:aws:dynamodb:us-east-1:111111111111:table/MyTable';
     const table = Table.fromTableArn(stack, 'ImportedTable', tableArn);
 
     const role = new iam.Role(stack, 'NewRole', {
@@ -2996,7 +2939,6 @@ describe('import', () => {
       const stack = new Stack();
 
       const tableName = 'MyTable';
-      const tableStreamArn = 'arn:foo:bar:baz:TrustMeThisIsATableStream';
       const table = Table.fromTableAttributes(stack, 'ImportedTable', { tableName, tableStreamArn });
 
       const role = new iam.Role(stack, 'NewRole', {
@@ -3024,7 +2966,6 @@ describe('import', () => {
       const stack = new Stack();
 
       const tableName = 'MyTable';
-      const tableStreamArn = 'arn:foo:bar:baz:TrustMeThisIsATableStream';
       const table = Table.fromTableAttributes(stack, 'ImportedTable', { tableName, tableStreamArn });
 
       const role = new iam.Role(stack, 'NewRole', {
@@ -3057,7 +2998,6 @@ describe('import', () => {
       const stack = new Stack();
 
       const tableName = 'MyTable';
-      const tableStreamArn = 'arn:foo:bar:baz:TrustMeThisIsATableStream';
       const encryptionKey = new kms.Key(stack, 'Key', {
         enableKeyRotation: true,
       });
@@ -3098,7 +3038,7 @@ describe('import', () => {
                 'dynamodb:GetShardIterator',
               ],
               'Effect': 'Allow',
-              'Resource': 'arn:foo:bar:baz:TrustMeThisIsATableStream',
+              'Resource': tableStreamArn,
             },
           ],
           Version: '2012-10-17',
@@ -4527,7 +4467,7 @@ function testGrant(expectedActions: string[], invocation: (user: iam.IPrincipal,
 
   for (const statement of capture.asArray()) {
     if (statement.Effect === 'Allow' &&
-        JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
+      JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
       if (Array.isArray(statement.Action)) {
         allActions.push(...statement.Action);
       } else {
@@ -5393,6 +5333,7 @@ test('grant read permission to CfnTable with encryption adds KMS permissions', (
       sseType: 'KMS',
       kmsMasterKeyId: encryptionKey.keyArn,
     },
+    billingMode: 'PAY_PER_REQUEST',
   });
   const user = new iam.User(stack, 'User');
 
@@ -5420,6 +5361,7 @@ test('grant write permission to CfnTable with encryption adds KMS permissions', 
       sseType: 'KMS',
       kmsMasterKeyId: encryptionKey.keyArn,
     },
+    billingMode: 'PAY_PER_REQUEST',
   });
   const user = new iam.User(stack, 'User');
 
@@ -5447,6 +5389,7 @@ test('grant readWrite permission to CfnTable with encryption adds KMS permission
       sseType: 'KMS',
       kmsMasterKeyId: encryptionKey.keyArn,
     },
+    billingMode: 'PAY_PER_REQUEST',
   });
   const user = new iam.User(stack, 'User');
 

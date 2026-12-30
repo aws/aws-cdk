@@ -487,15 +487,6 @@ export interface BaseServiceOptions {
   readonly propagateTags?: PropagatedTagSource;
 
   /**
-   * Specifies whether to propagate the tags from the task definition or the service to the tasks in the service.
-   * Tags can only be propagated to the tasks within the service during service creation.
-   *
-   * @deprecated Use `propagateTags` instead.
-   * @default PropagatedTagSource.NONE
-   */
-  readonly propagateTaskTagsFrom?: PropagatedTagSource;
-
-  /**
    * Specifies whether to enable Amazon ECS managed tags for the tasks within the service. For more information, see
    * [Tagging Your Amazon ECS Resources](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-using-tags.html)
    *
@@ -937,10 +928,6 @@ export abstract class BaseService extends Resource
     super(scope, id, {
       physicalName: props.serviceName,
     });
-    if (props.propagateTags && props.propagateTaskTagsFrom) {
-      throw new ValidationError(lit`OnlySpecifyEitherPropagateTags`, 'You can only specify either propagateTags or propagateTaskTagsFrom. Alternatively, you can leave both blank', this);
-    }
-
     this.taskDefinition = taskDefinition;
     this._volumes = Box.fromArray();
     this._lifecycleHooks = Box.fromArray();
@@ -950,7 +937,7 @@ export abstract class BaseService extends Resource
       props.capacityProviderStrategies !== undefined ?
       undefined : props.launchType;
 
-    const propagateTagsFromSource = props.propagateTaskTagsFrom ?? props.propagateTags ?? PropagatedTagSource.NONE;
+    const propagateTagsFromSource = props.propagateTags ?? PropagatedTagSource.NONE;
     const deploymentController = this.getDeploymentController(props);
 
     // Determine if this service is using the ECS deployment controller
@@ -964,10 +951,15 @@ export abstract class BaseService extends Resource
       this.validateCanaryConfiguration(props.canaryConfiguration);
     }
 
+    // An empty array tells CloudFormation to remove the existing load balancer registrations, while an
+    // absent property leaves the live service alone, so removing the last target group from a service
+    // can only be expressed by rendering `[]`.
+    const isRemoveEmptyLoadBalancers = FeatureFlags.of(this).isEnabled(cxapi.ECS_REMOVE_EMPTY_LOAD_BALANCERS);
+
     this.resource = new CfnService(this, 'Service', {
       desiredCount: props.desiredCount,
       serviceName: this.physicalName,
-      loadBalancers: this._loadBalancers.derive(lbs => lbs.length > 0 ? lbs : undefined),
+      loadBalancers: this._loadBalancers.derive(lbs => lbs.length > 0 || isRemoveEmptyLoadBalancers ? lbs : undefined),
       deploymentConfiguration: {
         maximumPercent: props.maxHealthyPercent || 200,
         minimumHealthyPercent: props.minHealthyPercent === undefined ? 50 : props.minHealthyPercent,
@@ -1015,7 +1007,7 @@ export abstract class BaseService extends Resource
 
     if (!props.circuitBreaker && this.isEcsDeploymentController) {
       // If we *could* use a circuit breaker, then let's recommend users to do so. It makes detecting errors sooo much faster.
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:shouldUseCircuitBreaker', 'Enable the \'circuitBreaker\' property to trigger a quicker deployment failure if tasks are failing to come start (without this setting deployments may take up to 3 hours to fail).');
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs:shouldUseCircuitBreaker', 'Enable the \'circuitBreaker\' property to trigger a quicker deployment failure if tasks are failing to start up (without this setting deployments may take up to 3 hours to fail).');
     }
 
     if (props.deploymentAlarms && !this.isEcsDeploymentController) {
@@ -1162,7 +1154,7 @@ export abstract class BaseService extends Resource
 
   /**
    * Add a deployment lifecycle hook target
-   * @param target The lifecycle hook target to add
+   * @param target - The lifecycle hook target to add
    */
   public addLifecycleHook(target: IDeploymentLifecycleHookTarget) {
     if (!this.isEcsDeploymentController) {
@@ -1485,7 +1477,7 @@ export abstract class BaseService extends Resource
   /**
    * Determines if a port is valid
    *
-   * @param port: The port number
+   * @param port - The port number
    * @returns boolean whether the port is valid
    */
   private isValidPort(port?: number): boolean {
@@ -1619,7 +1611,7 @@ export abstract class BaseService extends Resource
    *
    * Don't call this. Call `loadBalancer.addTarget()` instead.
    *
-   * @param loadBalancer [disable-awslint:ref-via-interface]
+   * @param loadBalancer - [disable-awslint:ref-via-interface]
    */
   public attachToClassicLB(loadBalancer: elb.LoadBalancer): void {
     return this.defaultLoadBalancerTarget.attachToClassicLB(loadBalancer);
@@ -1846,29 +1838,6 @@ export abstract class BaseService extends Resource
    */
   public metricCpuUtilization(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
     return this.metric('CPUUtilization', props);
-  }
-
-  /**
-   * This method is called to create a networkConfiguration.
-   * @deprecated use configureAwsVpcNetworkingWithSecurityGroups instead.
-   */
-
-  protected configureAwsVpcNetworking(vpc: ec2.IVpc, assignPublicIp?: boolean, vpcSubnets?: ec2.SubnetSelection, securityGroup?: ec2.ISecurityGroup) {
-    if (vpcSubnets === undefined) {
-      vpcSubnets = assignPublicIp ? { subnetType: ec2.SubnetType.PUBLIC } : {};
-    }
-    if (securityGroup === undefined) {
-      securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', { vpc });
-    }
-    this.connections.addSecurityGroup(securityGroup);
-
-    this.networkConfiguration = {
-      awsvpcConfiguration: {
-        assignPublicIp: assignPublicIp ? 'ENABLED' : 'DISABLED',
-        subnets: vpc.selectSubnets(vpcSubnets).subnetIds,
-        securityGroups: [securityGroup!.securityGroupId],
-      },
-    };
   }
 
   /**

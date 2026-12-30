@@ -372,7 +372,7 @@ export interface SourceApi {
 export abstract class Definition {
   /**
    * Schema from schema object.
-   * @param schema SchemaFile.fromAsset(filePath: string) allows schema definition through schema.graphql file
+   * @param schema - SchemaFile.fromAsset(filePath: string) allows schema definition through schema.graphql file
    * @returns Definition with schema from file
    */
   public static fromSchema(schema: ISchema): Definition {
@@ -383,7 +383,7 @@ export abstract class Definition {
 
   /**
    * Schema from file, allows schema definition through schema.graphql file
-   * @param filePath the file path of the schema file
+   * @param filePath - the file path of the schema file
    * @returns Definition with schema from file
    */
   public static fromFile(filePath: string): Definition {
@@ -392,7 +392,7 @@ export abstract class Definition {
 
   /**
    * Schema from existing AppSync APIs - used for creating a AppSync Merged API
-   * @param sourceApiOptions Configuration for AppSync Merged API
+   * @param sourceApiOptions - Configuration for AppSync Merged API
    * @returns Definition with for AppSync Merged API
    */
   public static fromSourceApis(sourceApiOptions: SourceApiOptions): Definition {
@@ -595,9 +595,9 @@ export class GraphqlApi extends GraphqlApiBase {
   /**
    * Import a GraphQL API through this function
    *
-   * @param scope scope
-   * @param id id
-   * @param attrs GraphQL API Attributes of an API
+   * @param scope - scope
+   * @param id - id
+   * @param attrs - GraphQL API Attributes of an API
    */
   public static fromGraphqlApiAttributes(scope: Construct, id: string, attrs: GraphqlApiAttributes): IGraphqlApi {
     const arn = attrs.graphqlApiArn ?? Stack.of(scope).formatArn({
@@ -769,7 +769,7 @@ export class GraphqlApi extends GraphqlApiBase {
     if (props.domainName) {
       this.domainNameResource = new CfnDomainName(this, 'DomainName', {
         domainName: props.domainName.domainName,
-        certificateArn: props.domainName.certificate.certificateRef.certificateId,
+        certificateArn: props.domainName.certificate.certificateRef.certificateArn,
         description: `domain for ${this.name} at ${this.graphqlUrl}`,
       });
       const domainNameAssociation = new CfnDomainNameApiAssociation(this, 'DomainAssociation', {
@@ -895,7 +895,7 @@ export class GraphqlApi extends GraphqlApiBase {
   /**
    * Add schema dependency to a given construct
    *
-   * @param construct the dependee
+   * @param construct - the dependee
    */
   @MethodMetadata()
   public addSchemaDependency(construct: CfnResource): boolean {

@@ -50,19 +50,6 @@
     "MyFunctionServiceRole3C357FF2"
    ]
   },
-  "MyFunctionAppConfigPermission673BEA35": {
-   "Type": "AWS::Lambda::Permission",
-   "Properties": {
-    "Action": "lambda:InvokeFunction",
-    "FunctionName": {
-     "Fn::GetAtt": [
-      "MyFunction3BAA72D1",
-      "Arn"
-     ]
-    },
-    "Principal": "appconfig.amazonaws.com"
-   }
-  },
   "MyApplication5C63EC1D": {
    "Type": "AWS::AppConfig::Application",
    "Properties": {
@@ -105,6 +92,68 @@
         "Ref": "MyApplication5C63EC1D"
        }
       ]
+     ]
+    }
+   }
+  },
+  "MyApplicationAssociationResource1BC54DD51765F": {
+   "Type": "AWS::AppConfig::ExtensionAssociation",
+   "Properties": {
+    "ExtensionIdentifier": {
+     "Fn::GetAtt": [
+      "MyLambdaExtensionWithoutRole811F7C3B",
+      "Id"
+     ]
+    },
+    "ExtensionVersionNumber": {
+     "Fn::GetAtt": [
+      "MyLambdaExtensionWithoutRole811F7C3B",
+      "VersionNumber"
+     ]
+    },
+    "ResourceIdentifier": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":appconfig:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":application/",
+       {
+        "Ref": "MyApplication5C63EC1D"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "MyApplicationAssociationResource1BC54PermissionawsappconfigextensionMyFunctionD01DEF9E146AAA9B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "MyFunction3BAA72D1",
+      "Arn"
+     ]
+    },
+    "Principal": "appconfig.amazonaws.com",
+    "SourceAccount": {
+     "Ref": "AWS::AccountId"
+    },
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "MyApplicationAssociationResource1BC54DD51765F",
+      "Arn"
      ]
     }
    }
@@ -340,8 +389,41 @@
     "Name": "awsappconfigextension-MyLambdaExtension-68C15290"
    }
   },
+  "MyLambdaExtensionWithoutRole811F7C3B": {
+   "Type": "AWS::AppConfig::Extension",
+   "Properties": {
+    "Actions": {
+     "PRE_CREATE_HOSTED_CONFIGURATION_VERSION": [
+      {
+       "Name": "awsappconfigextension-MyLambdaExtensionWithoutRole-234E5E89-0",
+       "Uri": {
+        "Fn::GetAtt": [
+         "MyFunction3BAA72D1",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "PRE_START_DEPLOYMENT": [
+      {
+       "Name": "awsappconfigextension-MyLambdaExtensionWithoutRole-234E5E89-0",
+       "Uri": {
+        "Fn::GetAtt": [
+         "MyFunction3BAA72D1",
+         "Arn"
+        ]
+       }
+      }
+     ]
+    },
+    "Name": "awsappconfigextension-MyLambdaExtensionWithoutRole-234E5E89"
+   }
+  },
   "MyQueueE6CA6235": {
    "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "SqsManagedSseEnabled": true
+   },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   },
@@ -550,6 +632,7 @@
     "ContentType": "application/json"
    },
    "DependsOn": [
+    "MyApplicationAssociationResource1BC54PermissionawsappconfigextensionMyFunctionD01DEF9E146AAA9B",
     "MyEventBusExtensionADFE2273",
     "MyLambdaExtensionAFA1476A",
     "MyLambdaExtensionRoleBC958D3F13B04",
@@ -581,6 +664,7 @@
     }
    },
    "DependsOn": [
+    "MyApplicationAssociationResource1BC54PermissionawsappconfigextensionMyFunctionD01DEF9E146AAA9B",
     "MyEventBusExtensionADFE2273",
     "MyLambdaExtensionAFA1476A",
     "MyLambdaExtensionRoleBC958D3F13B04",

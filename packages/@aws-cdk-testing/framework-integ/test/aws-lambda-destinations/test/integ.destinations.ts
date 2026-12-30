@@ -72,7 +72,7 @@ class TestStack extends Stack {
       retryAttempts: 2,
     });
 
-    const version = this.fn.addVersion('MySpecialVersion');
+    const version = new lambda.Version(this.fn, 'VersionMySpecialVersion', { lambda: this.fn });
 
     new lambda.Alias(this, 'MySpecialAlias', {
       aliasName: 'MySpecialAlias',
@@ -111,3 +111,5 @@ message.assertAtPath('Messages.0.Body.requestContext.condition', ExpectedResult.
 message.assertAtPath('Messages.0.Body.requestPayload.status', ExpectedResult.stringLikeRegexp('OK'));
 message.assertAtPath('Messages.0.Body.responseContext.statusCode', ExpectedResult.stringLikeRegexp('200'));
 message.assertAtPath('Messages.0.Body.responsePayload', ExpectedResult.stringLikeRegexp('success'));
+
+app.synth();

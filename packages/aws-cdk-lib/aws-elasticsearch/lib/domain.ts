@@ -126,13 +126,13 @@ export class ElasticsearchVersion {
 
   /**
    * Custom Elasticsearch version
-   * @param version custom version number
+   * @param version - custom version number
    */
   public static of(version: string) { return new ElasticsearchVersion(version); }
 
   /**
    *
-   * @param version Elasticsearch version number
+   * @param version - Elasticsearch version number
    */
   private constructor(public readonly version: string) { }
 }
@@ -741,7 +741,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantRead(identity: iam.IGrantable): iam.Grant;
@@ -750,7 +750,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantWrite(identity: iam.IGrantable): iam.Grant;
@@ -759,7 +759,7 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for this domain and its contents to an IAM
    * principal (Role/Group/User).
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantReadWrite(identity: iam.IGrantable): iam.Grant;
@@ -768,8 +768,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexRead(index: string, identity: iam.IGrantable): iam.Grant;
@@ -778,8 +778,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexWrite(index: string, identity: iam.IGrantable): iam.Grant;
@@ -788,8 +788,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for an index in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexReadWrite(index: string, identity: iam.IGrantable): iam.Grant;
@@ -798,8 +798,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathRead(path: string, identity: iam.IGrantable): iam.Grant;
@@ -808,8 +808,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant write permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathWrite(path: string, identity: iam.IGrantable): iam.Grant;
@@ -818,8 +818,8 @@ export interface IDomain extends cdk.IResource, IDomainRef {
    * Grant read/write permissions for a specific path in this domain to an IAM
    * principal (Role/Group/User).
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathReadWrite(path: string, identity: iam.IGrantable): iam.Grant;
@@ -978,7 +978,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantRead(identity: iam.IGrantable): iam.Grant {
@@ -991,7 +991,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantWrite(identity: iam.IGrantable): iam.Grant {
@@ -1004,7 +1004,7 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param identity The principal
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantReadWrite(identity: iam.IGrantable): iam.Grant {
@@ -1017,8 +1017,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexRead(index: string, identity: iam.IGrantable): iam.Grant {
@@ -1036,8 +1036,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexWrite(index: string, identity: iam.IGrantable): iam.Grant {
@@ -1055,8 +1055,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param index The index to grant permissions for
-   * @param identity The principal
+   * @param index - The index to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantIndexReadWrite(index: string, identity: iam.IGrantable): iam.Grant {
@@ -1074,8 +1074,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathRead(path: string, identity: iam.IGrantable): iam.Grant {
@@ -1092,8 +1092,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathWrite(path: string, identity: iam.IGrantable): iam.Grant {
@@ -1110,8 +1110,8 @@ abstract class DomainBase extends cdk.Resource implements IDomain {
    *
    * [disable-awslint:no-grants]
    *
-   * @param path The path to grant permissions for
-   * @param identity The principal
+   * @param path - The path to grant permissions for
+   * @param identity - The principal
    * @deprecated use opensearchservice module instead
    */
   grantPathReadWrite(path: string, identity: iam.IGrantable): iam.Grant {
@@ -1382,9 +1382,9 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
   /**
    * Creates a Domain construct that represents an external domain via domain endpoint.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param domainEndpoint The domain's endpoint.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param domainEndpoint - The domain's endpoint.
    * @deprecated use opensearchservice module instead
    */
   public static fromDomainEndpoint(
@@ -1409,9 +1409,9 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
   /**
    * Creates a Domain construct that represents an external domain.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `DomainAttributes` object.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `DomainAttributes` object.
    * @deprecated use opensearchservice module instead
    */
   public static fromDomainAttributes(scope: Construct, id: string, attrs: DomainAttributes): IDomain {
@@ -1900,7 +1900,7 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
         ...props.customEndpoint && {
           customEndpointEnabled: true,
           customEndpoint: props.customEndpoint.domainName,
-          customEndpointCertificateArn: customEndpointCertificate!.certificateRef.certificateId,
+          customEndpointCertificateArn: customEndpointCertificate!.certificateRef.certificateArn,
         },
       },
       advancedSecurityOptions: advancedSecurityEnabled
@@ -2023,7 +2023,7 @@ export class Domain extends DomainBase implements IDomain, ec2.IConnectable {
  * ..which means that in order to extract the domain name from the endpoint, we can
  * split the endpoint using "-<suffix>" and select the component in index 0.
  *
- * @param domainEndpoint The Elasticsearch domain endpoint
+ * @param domainEndpoint - The Elasticsearch domain endpoint
  */
 function extractNameFromEndpoint(domainEndpoint: string) {
   const { hostname } = new URL(domainEndpoint);
@@ -2035,7 +2035,7 @@ function extractNameFromEndpoint(domainEndpoint: string) {
 /**
  * Converts an Elasticsearch version into a into a decimal number with major and minor version i.e x.y.
  *
- * @param version The Elasticsearch version object
+ * @param version - The Elasticsearch version object
  */
 function parseVersion(scope: Construct, version: ElasticsearchVersion): number {
   const versionStr = version.version;
@@ -2069,8 +2069,8 @@ function selectSubnets(vpc: ec2.IVpc, vpcSubnets: ec2.SubnetSelection[]): ec2.IS
 /**
  * Initializes an instance type.
  *
- * @param defaultInstanceType Default instance type which is used if no instance type is provided
- * @param instanceType Instance type
+ * @param defaultInstanceType - Default instance type which is used if no instance type is provided
+ * @param instanceType - Instance type
  * @returns Instance type in lowercase (if provided) or default instance type
  */
 function initializeInstanceType(defaultInstanceType: string, instanceType?: string): string {

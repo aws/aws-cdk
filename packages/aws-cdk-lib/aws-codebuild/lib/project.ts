@@ -10,6 +10,7 @@ import { ComputeType } from './compute-type';
 import { EnvironmentType } from './environment-type';
 import type { IFileSystemLocation } from './file-location';
 import type { IFleet } from './fleet';
+import type { HostKernel } from './host-kernel';
 import { ImagePullPrincipalType } from './image-pull-principal-type';
 import { isLambdaComputeType } from './is-lambda-compute-type';
 import { LinuxArmLambdaBuildImage } from './linux-arm-lambda-build-image';
@@ -117,6 +118,7 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    * changes. You can filter specific build status events using an event
    * pattern filter on the `build-status` detail field:
    *
+   * ```
    *    const rule = project.onStateChange('OnBuildStarted', { target });
    *    rule.addEventPattern({
    *      detail: {
@@ -128,6 +130,7 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    *        ]
    *      }
    *    });
+   * ```
    *
    * You can also use the methods `onBuildFailed` and `onBuildSucceeded` to define rules for
    * these specific state changes.
@@ -164,8 +167,8 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
 
   /**
    * @returns a CloudWatch metric associated with this build project.
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -221,9 +224,9 @@ export interface IProject extends IResource, iam.IGrantable, ec2.IConnectable, n
    * You can also use the methods `notifyOnBuildSucceeded` and
    * `notifyOnBuildFailed` to define rules for these specific event emitted.
    *
-   * @param id The logical identifier of the CodeStar Notifications rule that will be created
-   * @param target The target to register for the CodeStar Notifications destination.
-   * @param options Customization options for CodeStar Notifications rule
+   * @param id - The logical identifier of the CodeStar Notifications rule that will be created
+   * @param target - The target to register for the CodeStar Notifications destination.
+   * @param options - Customization options for CodeStar Notifications rule
    * @returns CodeStar Notifications rule associated with this build project.
    */
   notifyOn(
@@ -304,7 +307,7 @@ abstract class ProjectBase extends Resource implements IProject {
 
   /**
    * Add a permission only if there's a policy attached.
-   * @param statement The permissions statement to add
+   * @param statement - The permissions statement to add
    */
   public addToRolePolicy(statement: iam.PolicyStatement) {
     if (this.role) {
@@ -334,6 +337,7 @@ abstract class ProjectBase extends Resource implements IProject {
    * changes. You can filter specific build status events using an event
    * pattern filter on the `build-status` detail field:
    *
+   * ```
    *    const rule = project.onStateChange('OnBuildStarted', { target });
    *    rule.addEventPattern({
    *      detail: {
@@ -345,6 +349,7 @@ abstract class ProjectBase extends Resource implements IProject {
    *        ]
    *      }
    *    });
+   * ```
    *
    * You can also use the methods `onBuildFailed` and `onBuildSucceeded` to define rules for
    * these specific state changes.
@@ -426,8 +431,8 @@ abstract class ProjectBase extends Resource implements IProject {
 
   /**
    * @returns a CloudWatch metric associated with this build project.
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   public metric(metricName: string, props?: cloudwatch.MetricOptions) {
     return new cloudwatch.Metric({
@@ -845,14 +850,14 @@ export class Project extends ProjectBase {
    * or in a different CDK Stack
    * (and exported using the `export` method).
    *
-   * @note if you're importing a CodeBuild Project for use
-   *   in a CodePipeline, make sure the existing Project
-   *   has permissions to access the S3 Bucket of that Pipeline -
-   *   otherwise, builds in that Pipeline will always fail.
+   * If you're importing a CodeBuild Project for use
+   * in a CodePipeline, make sure the existing Project
+   * has permissions to access the S3 Bucket of that Pipeline -
+   * otherwise, builds in that Pipeline will always fail.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id the logical name of this Construct
-   * @param projectName the name of the project to import
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param projectName - the name of the project to import
    * @returns a reference to the existing Project
    */
   public static fromProjectName(scope: Construct, id: string, projectName: string): IProject {
@@ -884,8 +889,8 @@ export class Project extends ProjectBase {
    * which is the customer-facing type, to a list of `CfnProject.EnvironmentVariableProperty`,
    * which is the representation of environment variables in CloudFormation.
    *
-   * @param environmentVariables the map of string to environment variables
-   * @param validateNoPlainTextSecrets whether to throw an exception
+   * @param environmentVariables - the map of string to environment variables
+   * @param validateNoPlainTextSecrets - whether to throw an exception
    *   if any of the plain text environment variables contain secrets, defaults to 'false'
    * @returns an array of `CfnProject.EnvironmentVariableProperty` instances
    */
@@ -928,7 +933,7 @@ export class Project extends ProjectBase {
             service: 'ssm',
             resource: 'parameter',
             // If the parameter name starts with / the resource name is not separated with a double '/'
-            // arn:aws:ssm:region:1111111111:parameter/PARAM_NAME
+            // arn:aws:ssm:region:111111111111:parameter/PARAM_NAME
             resourceName: envVariableValue.startsWith('/')
               ? envVariableValue.slice(1)
               : envVariableValue,
@@ -1270,7 +1275,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a secondary source to the Project.
    *
-   * @param secondarySource the source to add as a secondary source
+   * @param secondarySource - the source to add as a secondary source
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-multi-in-out.html
    */
   @MethodMetadata()
@@ -1291,7 +1296,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a fileSystemLocation to the Project.
    *
-   * @param fileSystemLocation the fileSystemLocation to add
+   * @param fileSystemLocation - the fileSystemLocation to add
    */
   @MethodMetadata()
   public addFileSystemLocation(fileSystemLocation: IFileSystemLocation): void {
@@ -1302,7 +1307,7 @@ export class Project extends ProjectBase {
   /**
    * Adds a secondary artifact to the Project.
    *
-   * @param secondaryArtifact the artifact to add as a secondary artifact
+   * @param secondaryArtifact - the artifact to add as a secondary artifact
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-multi-in-out.html
    */
   @MethodMetadata()
@@ -1316,8 +1321,8 @@ export class Project extends ProjectBase {
   /**
    * A callback invoked when the given project is added to a CodePipeline.
    *
-   * @param _scope the construct the binding is taking place in
-   * @param options additional options for the binding
+   * @param _scope - the construct the binding is taking place in
+   * @param options - additional options for the binding
    */
   @MethodMetadata()
   public bindToCodePipeline(_scope: Construct, options: BindToCodePipelineOptions): void {
@@ -1435,6 +1440,7 @@ export class Project extends ProjectBase {
       certificate: env.certificate?.bucket.arnForObjects(env.certificate.objectKey),
       privilegedMode: env.privileged || false,
       fleet: this.configureFleet(env),
+      hostKernel: env.hostKernel,
       computeType: env.computeType || this.buildImage.defaultComputeType,
       environmentVariables: hasEnvironmentVars
         ? Project.serializeEnvVariables(vars, props.checkSecretsInPlainTextEnvVariables ?? true, this)
@@ -1654,8 +1660,9 @@ export interface BuildEnvironment {
   /**
    * The Docker server configuration CodeBuild use to build your Docker image.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - Doesn't use remote docker server
    */
   readonly dockerServer?: DockerServerOptions;
@@ -1672,6 +1679,20 @@ export interface BuildEnvironment {
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/fleets.html
    */
   readonly fleet?: IFleet;
+
+  /**
+   * The host operating system kernel used for the builds.
+   *
+   * The host kernel does not affect the build environment operating system,
+   * which is determined by the `buildImage`.
+   *
+   * Only supported by the `LINUX_CONTAINER`, `ARM_CONTAINER`, `LINUX_EC2` and `ARM_EC2`
+   * environment types. Not supported by Windows, Lambda or Mac build images.
+   *
+   * @default - the default host kernel chosen by CodeBuild for the build image
+   * @see https://docs.aws.amazon.com/codebuild/latest/APIReference/API_ProjectEnvironment.html#CodeBuild-Type-ProjectEnvironment-hostKernel
+   */
+  readonly hostKernel?: HostKernel;
 
   /**
    * Indicates how the project builds Docker images. Specify true to enable
@@ -1711,8 +1732,9 @@ export interface DockerServerOptions {
   /**
    * A list of maximum 5 security groups.
    *
-   * @note Security groups configured for Docker servers should allow ingress network traffic
+   * Security groups configured for Docker servers should allow ingress network traffic
    * from the VPC configured in the project. They should allow ingress on port 9876.
+   *
    * @default - no security group
    */
   readonly securityGroups?: ec2.ISecurityGroup[];
@@ -1766,7 +1788,7 @@ export interface IBuildImage {
   /**
    * Allows the image a chance to validate whether the passed configuration is correct.
    *
-   * @param buildEnvironment the current build environment
+   * @param buildEnvironment - the current build environment
    */
   validate(buildEnvironment: BuildEnvironment): string[];
 
@@ -1830,7 +1852,7 @@ import { LinuxArmBuildImage } from './linux-arm-build-image';
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - LinuxBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - LinuxBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  * - LinuxBuildImage.fromEcrRepository(repo[, tag])
  * - LinuxBuildImage.fromAsset(parent, id, props)
  *
@@ -1855,6 +1877,8 @@ export class LinuxBuildImage implements IBuildImage {
   public static readonly STANDARD_6_0 = LinuxBuildImage.codeBuildImage('aws/codebuild/standard:6.0');
   /** The `aws/codebuild/standard:7.0` build image. */
   public static readonly STANDARD_7_0 = LinuxBuildImage.codeBuildImage('aws/codebuild/standard:7.0');
+  /** The `aws/codebuild/standard:8.0` build image. */
+  public static readonly STANDARD_8_0 = LinuxBuildImage.codeBuildImage('aws/codebuild/standard:8.0');
 
   /** @deprecated Use {@link LinuxBuildImage.AMAZON_LINUX_2_5} instead. */
   public static readonly AMAZON_LINUX_2 = LinuxBuildImage.codeBuildImage('aws/codebuild/amazonlinux2-x86_64-standard:1.0');
@@ -1874,6 +1898,8 @@ export class LinuxBuildImage implements IBuildImage {
   public static readonly AMAZON_LINUX_2023_4 = LinuxBuildImage.codeBuildImage('aws/codebuild/amazonlinux-x86_64-standard:4.0');
   /** The Amazon Linux 2023 x86_64 standard image, version `5.0`. */
   public static readonly AMAZON_LINUX_2023_5 = LinuxBuildImage.codeBuildImage('aws/codebuild/amazonlinux-x86_64-standard:5.0');
+  /** The Amazon Linux 2023 x86_64 standard image, version `6.0`. */
+  public static readonly AMAZON_LINUX_2023_6 = LinuxBuildImage.codeBuildImage('aws/codebuild/amazonlinux-x86_64-standard:6.0');
 
   /** The Amazon Coretto 8 image x86_64, based on Amazon Linux 2. */
   public static readonly AMAZON_LINUX_2_CORETTO_8 = LinuxBuildImage.codeBuildImage('aws/codebuild/amazonlinux2-x86_64-standard:corretto8');
@@ -1886,19 +1912,19 @@ export class LinuxBuildImage implements IBuildImage {
 
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:1.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0}`
    *
    * @deprecated Use {@link LinuxArmBuildImage.AMAZON_LINUX_2_ARM_3} instead.
    **/
   public static readonly AMAZON_LINUX_2_ARM = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_1_0;
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:2.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0}`
    * */
   public static readonly AMAZON_LINUX_2_ARM_2 = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_2_0;
   /**
    * Image "aws/codebuild/amazonlinux2-aarch64-standard:3.0".
-   * @see {LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0}
+   * @see `{LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0}`
    * */
   public static readonly AMAZON_LINUX_2_ARM_3 = LinuxArmBuildImage.AMAZON_LINUX_2_STANDARD_3_0;
 
@@ -1921,8 +1947,8 @@ export class LinuxBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tagOrDigest Image tag or digest (default "latest", digests must start with `sha256:`)
+   * @param repository - The ECR repository
+   * @param tagOrDigest - Image tag or digest (default "latest", digests must start with `sha256:`)
    */
   public static fromEcrRepository(repository: ecr.IRepository, tagOrDigest: string = 'latest'): IBuildImage {
     return new LinuxBuildImage({
@@ -1951,7 +1977,7 @@ export class LinuxBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-available.html
    *
-   * @param id The image identifier
+   * @param id - The image identifier
    * @example 'aws/codebuild/standard:4.0'
    */
   public static fromCodeBuildImageId(id: string): IBuildImage {
@@ -2038,7 +2064,7 @@ interface WindowsBuildImageProps {
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - WindowsBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }, imageType])
+ * - WindowsBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`, imageType])
  * - WindowsBuildImage.fromEcrRepository(repo[, tag, imageType])
  * - WindowsBuildImage.fromAsset(parent, id, props, [, imageType])
  *
@@ -2124,8 +2150,8 @@ export class WindowsBuildImage implements IBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tagOrDigest Image tag or digest (default "latest", digests must start with `sha256:`)
+   * @param repository - The ECR repository
+   * @param tagOrDigest - Image tag or digest (default "latest", digests must start with `sha256:`)
    */
   public static fromEcrRepository(
     repository: ecr.IRepository,
@@ -2182,6 +2208,10 @@ export class WindowsBuildImage implements IBuildImage {
       errors.push('Windows images do not support Lambda compute types');
     }
 
+    if (buildEnvironment.hostKernel) {
+      errors.push('Windows images do not support host kernel selection');
+    }
+
     const unsupportedComputeTypes = [ComputeType.SMALL, ComputeType.X_LARGE, ComputeType.X2_LARGE];
     if (buildEnvironment.computeType !== undefined && unsupportedComputeTypes.includes(buildEnvironment.computeType)) {
       errors.push(`Windows images do not support the '${buildEnvironment.computeType}' compute type`);
@@ -2234,7 +2264,7 @@ interface MacBuildImageProps {
  *
  * You can also specify a custom image using one of the static methods:
  *
- * - MacBuildImage.fromDockerRegistry(image[, { secretsManagerCredentials }])
+ * - MacBuildImage.fromDockerRegistry(image[, `{ secretsManagerCredentials }`])
  * - MacBuildImage.fromEcrRepository(repo[, tag])
  * - MacBuildImage.fromAsset(parent, id, props)
  *
@@ -2323,6 +2353,10 @@ export class MacBuildImage implements IBuildImage {
 
     if (!buildEnvironment.fleet) {
       errors.push('Mac images must be used with a fleet');
+    }
+
+    if (buildEnvironment.hostKernel) {
+      errors.push('Mac images do not support host kernel selection');
     }
 
     return errors;

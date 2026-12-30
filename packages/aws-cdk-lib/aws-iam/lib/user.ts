@@ -8,15 +8,16 @@ import { Policy } from './policy';
 import type { PolicyStatement } from './policy-statement';
 import type { AddToPrincipalPolicyResult, IPrincipal, PrincipalPolicyFragment } from './principals';
 import { ArnPrincipal } from './principals';
-import { AttachedPolicies } from './private/util';
+import { AttachedPolicies, importedDefaultPolicyName } from './private/util';
 import type { SecretValue } from '../../core';
-import { Arn, ArnFormat, Resource, Stack, Token, ValidationError } from '../../core';
+import { Arn, ArnFormat, FeatureFlags, Resource, Stack, Token, ValidationError } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
 import { Box, memoizedGetter } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { noBoxStackTraces } from '../../core/lib/no-box-stack-traces';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
+import { IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME } from '../../cx-api';
 
 /**
  * Represents an IAM user
@@ -80,8 +81,9 @@ export interface UserProps {
    * the actions that are allowed by both its identity-based policies and its
    * permissions boundaries.
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-iam-role.html#cfn-iam-role-permissionsboundary
-   * @link https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+   * See {@link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-iam-role.html#cfn-iam-role-permissionsboundary}
+   *
+   * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
    *
    * @default - No permissions boundary.
    */
@@ -154,9 +156,9 @@ export class User extends Resource implements IIdentity, IUser {
   /**
    * Import an existing user given a username.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param userName the username of the existing user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param userName - the username of the existing user to import
    */
   public static fromUserName(scope: Construct, id: string, userName: string): IUser {
     const userArn = Stack.of(scope).formatArn({
@@ -175,9 +177,9 @@ export class User extends Resource implements IIdentity, IUser {
    * If the ARN comes from a Token, the User cannot have a path; if so, any attempt
    * to reference its username will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param userArn the ARN of an existing user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param userArn - the ARN of an existing user to import
    */
   public static fromUserArn(scope: Construct, id: string, userArn: string): IUser {
     return User.fromUserAttributes(scope, id, { userArn });
@@ -189,9 +191,9 @@ export class User extends Resource implements IIdentity, IUser {
    * If the ARN comes from a Token, the User cannot have a path; if so, any attempt
    * to reference its username will fail.
    *
-   * @param scope construct scope
-   * @param id construct id
-   * @param attrs the attributes of the user to import
+   * @param scope - construct scope
+   * @param id - construct id
+   * @param attrs - the attributes of the user to import
    */
   public static fromUserAttributes(scope: Construct, id: string, attrs: UserAttributes): IUser {
     class Import extends Resource implements IUser {
@@ -214,7 +216,10 @@ export class User extends Resource implements IIdentity, IUser {
 
       public addToPrincipalPolicy(statement: PolicyStatement): AddToPrincipalPolicyResult {
         if (!this.defaultPolicy) {
-          this.defaultPolicy = new Policy(this, 'Policy');
+          const isStackSafe = FeatureFlags.of(this).isEnabled(IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME);
+          this.defaultPolicy = new Policy(this, 'Policy', {
+            policyName: isStackSafe ? importedDefaultPolicyName(this, 'Policy') : undefined,
+          });
           this.defaultPolicy.attachToUser(this);
         }
         this.defaultPolicy.addStatements(statement);
@@ -339,7 +344,7 @@ export class User extends Resource implements IIdentity, IUser {
 
   /**
    * Attaches a managed policy to the user.
-   * @param policy The managed policy to attach.
+   * @param policy - The managed policy to attach.
    */
   @MethodMetadata()
   public addManagedPolicy(policy: IManagedPolicy) {
@@ -372,6 +377,14 @@ export class User extends Resource implements IIdentity, IUser {
     return { statementAdded: true, policyDependable: this.defaultPolicy };
   }
 
+  /**
+   * Add to the policy of this principal.
+   *
+   * @returns true if the statement was added, false if the principal in
+   * question does not have a policy document to add the statement to.
+   *
+   * @deprecated Use `addToPrincipalPolicy` instead.
+   */
   @MethodMetadata()
   public addToPolicy(statement: PolicyStatement): boolean {
     return this.addToPrincipalPolicy(statement).statementAdded;

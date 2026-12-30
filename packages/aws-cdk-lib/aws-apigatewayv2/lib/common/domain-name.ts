@@ -243,15 +243,15 @@ export class DomainName extends Resource implements IDomainName {
 
   /**
    * Adds an endpoint to a domain name.
-   * @param options domain name endpoint properties to be set
+   * @param options - domain name endpoint properties to be set
    */
   @MethodMetadata()
   public addEndpoint(options: EndpointOptions): void {
     const domainNameConfig: CfnDomainName.DomainNameConfigurationProperty = {
-      certificateArn: options.certificate.certificateRef.certificateId,
+      certificateArn: options.certificate.certificateRef.certificateArn,
       certificateName: options.certificateName,
       endpointType: options.endpointType ? options.endpointType?.toString() : 'REGIONAL',
-      ownershipVerificationCertificateArn: options.ownershipCertificate?.certificateRef.certificateId,
+      ownershipVerificationCertificateArn: options.ownershipCertificate?.certificateRef.certificateArn,
       securityPolicy: options.securityPolicy?.toString(),
       ipAddressType: options.ipAddressType,
     };

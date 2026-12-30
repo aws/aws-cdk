@@ -389,7 +389,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -477,7 +476,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -693,7 +691,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -1248,7 +1245,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -1520,7 +1516,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -1722,261 +1717,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       }
     }
-  },
-  '@aws-cdk.aws-glue-alpha': {
-    'Connection': {
-      'type': '*',
-      'connectionName': '*',
-      'description': '*',
-      'properties': '*',
-      'matchCriteria': '*',
-      'securityGroups': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
-      },
-      'subnet': {
-        'availabilityZone': '*',
-        'subnetId': '*',
-        'internetConnectivityEstablished': '*',
-        'ipv4CidrBlock': '*',
-        'routeTable': {
-          'routeTableId': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'addProperty': [
-        '*',
-        '*'
-      ]
-    },
-    'DataQualityRuleset': {
-      'rulesetName': '*',
-      'clientToken': '*',
-      'description': '*',
-      'rulesetDqdl': '*',
-      'tags': '*',
-      'targetTable': '*'
-    },
-    'Database': {
-      'databaseName': '*',
-      'locationUri': '*',
-      'description': '*'
-    },
-    'ExternalTable': {
-      'connection': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'externalDataLocation': '*',
-      'tableName': '*',
-      'description': '*',
-      'database': {
-        'catalogArn': '*',
-        'catalogId': '*',
-        'databaseArn': '*',
-        'databaseName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'columns': {
-        'name': '*',
-        'type': {
-          'isPrimitive': 'boolean',
-          'inputString': '*'
-        },
-        'comment': '*'
-      },
-      'partitionKeys': {
-        'name': '*',
-        'type': {
-          'isPrimitive': 'boolean',
-          'inputString': '*'
-        },
-        'comment': '*'
-      },
-      'partitionIndexes': {
-        'indexName': '*',
-        'keyNames': '*'
-      },
-      'dataFormat': '*',
-      'compressed': 'boolean',
-      'storedAsSubDirectories': 'boolean',
-      'enablePartitionFiltering': 'boolean',
-      'storageParameters': '*',
-      'parameters': '*',
-      'partitionProjection': '*',
-      'grantRead': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantReadWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ]
-    },
-    'S3Table': {
-      'bucket': {
-        'bucketArn': '*',
-        'bucketName': '*',
-        'bucketWebsiteUrl': '*',
-        'bucketWebsiteDomainName': '*',
-        'bucketDomainName': '*',
-        'bucketDualStackDomainName': '*',
-        'bucketRegionalDomainName': '*',
-        'isWebsite': 'boolean',
-        'encryptionKey': {
-          'keyArn': '*',
-          'keyId': '*',
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        },
-        'policy': '*',
-        'replicationRoleArn': '*'
-      },
-      's3Prefix': '*',
-      'encryption': 'TableEncryption',
-      'encryptionKey': {
-        'keyArn': '*',
-        'keyId': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tableName': '*',
-      'description': '*',
-      'database': {
-        'catalogArn': '*',
-        'catalogId': '*',
-        'databaseArn': '*',
-        'databaseName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'columns': {
-        'name': '*',
-        'type': {
-          'isPrimitive': 'boolean',
-          'inputString': '*'
-        },
-        'comment': '*'
-      },
-      'partitionKeys': {
-        'name': '*',
-        'type': {
-          'isPrimitive': 'boolean',
-          'inputString': '*'
-        },
-        'comment': '*'
-      },
-      'partitionIndexes': {
-        'indexName': '*',
-        'keyNames': '*'
-      },
-      'dataFormat': '*',
-      'compressed': 'boolean',
-      'storedAsSubDirectories': 'boolean',
-      'enablePartitionFiltering': 'boolean',
-      'storageParameters': '*',
-      'parameters': '*',
-      'partitionProjection': '*',
-      'grantRead': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ],
-      'grantReadWrite': [
-        {
-          'grantPrincipal': {
-            'assumeRoleAction': '*',
-            'policyFragment': '*',
-            'principalAccount': '*'
-          }
-        }
-      ]
-    },
-    'SecurityConfiguration': {
-      'securityConfigurationName': '*',
-      'cloudWatchEncryption': {
-        'mode': 'CloudWatchEncryptionMode',
-        'kmsKey': '*'
-      },
-      'jobBookmarksEncryption': {
-        'mode': 'JobBookmarksEncryptionMode',
-        'kmsKey': '*'
-      },
-      's3Encryption': {
-        'mode': 'S3EncryptionMode',
-        'kmsKey': '*'
-      }
-    },
-    'Table': {}
   },
   '@aws-cdk.aws-imagebuilder-alpha': {
     'Component': {
@@ -2504,7 +2244,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -2575,6 +2314,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -2878,7 +2618,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -2994,7 +2733,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -3012,19 +2750,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -3144,12 +2869,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -3248,7 +2976,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -3266,19 +2993,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -3398,12 +3112,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -3625,6 +3342,647 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
+  '@aws-cdk.aws-mediaconnect-alpha': {
+    'BridgeOutput': {
+      'bridgeOutputName': '*',
+      'bridge': {
+        'bridgeArn': '*',
+        'bridgeName': '*',
+        'bridgeType': '*',
+        'bridgeState': '*',
+        'isFailoverEnabled': 'boolean',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'output': '*'
+    },
+    'BridgeSource': {
+      'bridgeSourceName': '*',
+      'bridge': {
+        'bridgeArn': '*',
+        'bridgeName': '*',
+        'bridgeType': '*',
+        'bridgeState': '*',
+        'isFailoverEnabled': 'boolean',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'source': '*'
+    },
+    'Bridge': {
+      'bridgeName': '*',
+      'config': '*',
+      'gateway': {
+        'gatewayArn': '*',
+        'gatewayState': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'sourceFailoverConfig': '*'
+    },
+    'FlowEntitlement': {
+      'flowEntitlementName': '*',
+      'dataTransferSubscriberFeePercent': '*',
+      'description': '*',
+      'encryption': {
+        'role': {
+          'roleArn': '*',
+          'roleName': '*',
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*',
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'principalAccount': '*'
+          },
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'secret': {
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*'
+          },
+          'secretArn': '*',
+          'secretFullArn': '*',
+          'secretName': '*',
+          'secretValue': '*'
+        },
+        'algorithm': '*'
+      },
+      'flow': {
+        'flowArn': '*',
+        'sourceArn': '*',
+        'egressIp': '*',
+        'sourceIngestIp': '*',
+        'sourceIngestPort': '*',
+        'sourceIngestUrl': '*',
+        'flowAvailabilityZone': '*',
+        'isFailoverEnabled': 'boolean',
+        'grants': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'subscribers': '*',
+      'entitlementStatus': 'EntitlementStatus'
+    },
+    'FlowOutput': {
+      'flowOutputName': '*',
+      'description': '*',
+      'outputStatus': 'State',
+      'flow': {
+        'flowArn': '*',
+        'sourceArn': '*',
+        'egressIp': '*',
+        'sourceIngestIp': '*',
+        'sourceIngestPort': '*',
+        'sourceIngestUrl': '*',
+        'flowAvailabilityZone': '*',
+        'isFailoverEnabled': 'boolean',
+        'grants': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'output': '*'
+    },
+    'FlowSource': {
+      'source': '*',
+      'flow': {
+        'flowArn': '*',
+        'sourceArn': '*',
+        'egressIp': '*',
+        'sourceIngestIp': '*',
+        'sourceIngestPort': '*',
+        'sourceIngestUrl': '*',
+        'flowAvailabilityZone': '*',
+        'isFailoverEnabled': 'boolean',
+        'grants': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      }
+    },
+    'Flow': {
+      'flowName': '*',
+      'availabilityZone': '*',
+      'flowSize': '*',
+      'maintenanceConfiguration': {
+        'day': 'MaintenanceDay',
+        'time': '*'
+      },
+      'mediaStreams': '*',
+      'ndiConfig': {
+        'machineName': '*',
+        'ndiDiscoveryServers': {
+          'discoveryServerAddress': '*',
+          'discoveryServerPort': '*',
+          'vpcInterface': {
+            'name': '*',
+            'networkInterfaceIds': '*',
+            'networkInterfaceType': '*',
+            'role': {
+              'roleArn': '*',
+              'roleName': '*',
+              'assumeRoleAction': '*',
+              'policyFragment': '*',
+              'principalAccount': '*',
+              'grantPrincipal': {
+                'assumeRoleAction': '*',
+                'principalAccount': '*'
+              },
+              'stack': '*',
+              'node': '*',
+              'env': {
+                'account': '*',
+                'region': '*'
+              }
+            },
+            'securityGroups': {
+              'securityGroupId': '*',
+              'allowAllOutbound': 'boolean',
+              'canInlineRule': 'boolean',
+              'uniqueId': '*',
+              'connections': '*'
+            },
+            'subnet': {
+              'availabilityZone': '*',
+              'subnetId': '*',
+              'internetConnectivityEstablished': '*',
+              'ipv4CidrBlock': '*',
+              'routeTable': {
+                'routeTableId': '*'
+              }
+            }
+          }
+        },
+        'ndiState': 'State'
+      },
+      'encodingConfig': {
+        'encodingProfile': 'EncodingProfile',
+        'videoMaxBitrate': '*'
+      },
+      'source': '*',
+      'sourceFailoverConfig': '*',
+      'sourceMonitoringConfig': {
+        'contentQualityAnalysisState': 'State',
+        'thumbnailState': 'State',
+        'silentAudio': {
+          'state': 'State',
+          'threshold': '*'
+        }
+      },
+      'vpcInterfaces': {
+        'name': '*',
+        'networkInterfaceIds': '*',
+        'networkInterfaceType': '*',
+        'role': {
+          'roleArn': '*',
+          'roleName': '*',
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*',
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'principalAccount': '*'
+          },
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'securityGroups': {
+          'securityGroupId': '*',
+          'allowAllOutbound': 'boolean',
+          'canInlineRule': 'boolean',
+          'uniqueId': '*',
+          'connections': '*'
+        },
+        'subnet': {
+          'availabilityZone': '*',
+          'subnetId': '*',
+          'internetConnectivityEstablished': '*',
+          'ipv4CidrBlock': '*',
+          'routeTable': {
+            'routeTableId': '*'
+          }
+        }
+      },
+      'addVpcInterface': [
+        {
+          'name': '*',
+          'networkInterfaceIds': '*',
+          'networkInterfaceType': '*',
+          'role': {
+            'roleArn': '*',
+            'roleName': '*',
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*',
+            'grantPrincipal': {
+              'assumeRoleAction': '*',
+              'principalAccount': '*'
+            },
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'securityGroups': {
+            'securityGroupId': '*',
+            'allowAllOutbound': 'boolean',
+            'canInlineRule': 'boolean',
+            'uniqueId': '*',
+            'connections': '*'
+          },
+          'subnet': {
+            'availabilityZone': '*',
+            'subnetId': '*',
+            'internetConnectivityEstablished': '*',
+            'ipv4CidrBlock': '*',
+            'routeTable': {
+              'routeTableId': '*'
+            }
+          }
+        }
+      ]
+    },
+    'Gateway': {
+      'gatewayName': '*',
+      'egressCidrBlocks': '*',
+      'networks': '*',
+      'addNetwork': [
+        '*'
+      ]
+    },
+    'RouterInput': {
+      'routerInputName': '*',
+      'maximumBitrate': '*',
+      'routingScope': '*',
+      'tier': '*',
+      'configuration': '*',
+      'maintenanceConfiguration': {
+        'day': 'MaintenanceDay',
+        'time': '*'
+      },
+      'regionName': '*',
+      'tags': '*',
+      'transitEncryption': {
+        'role': {
+          'roleArn': '*',
+          'roleName': '*',
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*',
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'principalAccount': '*'
+          },
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'secret': {
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*'
+          },
+          'secretArn': '*',
+          'secretFullArn': '*',
+          'secretName': '*',
+          'secretValue': '*'
+        }
+      }
+    },
+    'RouterNetworkInterface': {
+      'routerNetworkInterfaceName': '*',
+      'configuration': '*',
+      'regionName': '*',
+      'tags': '*'
+    },
+    'RouterOutput': {
+      'routerOutputName': '*',
+      'maximumBitrate': '*',
+      'routingScope': '*',
+      'tier': '*',
+      'configuration': '*',
+      'maintenanceConfiguration': {
+        'day': 'MaintenanceDay',
+        'time': '*'
+      },
+      'regionName': '*',
+      'tags': '*'
+    }
+  },
+  '@aws-cdk.aws-medialive-alpha': {
+    'ChannelPlacementGroup': {
+      'channelPlacementGroupName': '*',
+      'cluster': '*',
+      'nodes': '*',
+      'tags': '*'
+    },
+    'Channel': {
+      'channelName': '*',
+      'channelClass': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'inputs': {
+        'input': {
+          'inputArn': '*',
+          'inputId': '*',
+          'inputClass': '*',
+          'inputType': '*',
+          'inputDestinations': '*',
+          'inputSources': '*',
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'inputAttachmentName': '*',
+        'sourceEndBehavior': '*',
+        'inputFilter': '*',
+        'filterStrength': '*',
+        'deblockFilter': 'boolean',
+        'denoiseFilter': 'boolean',
+        'smpte2038DataPreference': '*',
+        'audioSelectors': '*',
+        'captionSelectors': '*',
+        'scte35Pid': '*',
+        'videoSelector': {
+          'colorSpace': '*',
+          'colorSpaceUsage': '*',
+          'hdr10': {
+            'maxContentLightLevel': '*',
+            'maxFrameAverageLightLevel': '*'
+          },
+          'selectBy': '*'
+        },
+        'networkInputSettings': {
+          'serverValidation': '*',
+          'hlsInputSettings': {
+            'bandwidth': '*',
+            'bufferSegments': '*',
+            'retries': '*',
+            'retryInterval': '*',
+            'scte35Source': '*'
+          },
+          'multicastSourceIp': '*'
+        },
+        'logicalInterfaceNames': '*',
+        'automaticInputFailover': {
+          'failoverConditions': '*',
+          'inputPreference': '*'
+        }
+      },
+      'outputGroups': '*',
+      'logLevel': '*',
+      'inputSpecification': '*',
+      'globalConfiguration': {
+        'initialAudioGain': '*',
+        'inputEndAction': '*',
+        'outputTimingSource': '*',
+        'supportLowFramerateInputs': 'boolean',
+        'inputLossBehavior': {
+          'blackFrame': '*',
+          'imageType': '*',
+          'imageColor': '*',
+          'imageSlate': '*'
+        },
+        'outputLocking': '*'
+      },
+      'tags': '*',
+      'maintenance': {
+        'day': '*',
+        'time': '*'
+      },
+      'timecodeConfig': {
+        'source': '*',
+        'syncThreshold': '*'
+      },
+      'vpc': {
+        'subnets': '*',
+        'securityGroups': '*',
+        'publicAddressAllocationIds': '*'
+      },
+      'availBlanking': {
+        'state': '*',
+        'image': '*'
+      },
+      'availSettings': '*',
+      'scte35SegmentationScope': '*',
+      'featureActivations': {
+        'inputPrepareScheduleActions': '*'
+      },
+      'motionGraphicsConfiguration': {
+        'motionGraphicsInsertion': '*'
+      },
+      'nielsenConfiguration': {
+        'distributorId': '*',
+        'nielsenPcmToId3Tagging': '*'
+      },
+      'thumbnailConfiguration': {
+        'state': '*'
+      },
+      'blackoutSlate': {
+        'state': '*',
+        'image': '*',
+        'networkEndBlackout': '*',
+        'networkId': '*'
+      },
+      'colorCorrections': {
+        'inputColorSpace': '*',
+        'lut': '*'
+      },
+      'anywhereSettings': {
+        'cluster': '*',
+        'channelPlacementGroup': '*'
+      },
+      'channelEngineVersion': '*',
+      'linkedChannelSettings': '*',
+      'channelSecurityGroups': '*',
+      'inferenceFeedArn': '*',
+      'addInput': [
+        {
+          'input': {
+            'inputArn': '*',
+            'inputId': '*',
+            'inputClass': '*',
+            'inputType': '*',
+            'inputDestinations': '*',
+            'inputSources': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'inputAttachmentName': '*',
+          'sourceEndBehavior': '*',
+          'inputFilter': '*',
+          'filterStrength': '*',
+          'deblockFilter': 'boolean',
+          'denoiseFilter': 'boolean',
+          'smpte2038DataPreference': '*',
+          'audioSelectors': '*',
+          'captionSelectors': '*',
+          'scte35Pid': '*',
+          'videoSelector': {
+            'colorSpace': '*',
+            'colorSpaceUsage': '*',
+            'hdr10': {
+              'maxContentLightLevel': '*',
+              'maxFrameAverageLightLevel': '*'
+            },
+            'selectBy': '*'
+          },
+          'networkInputSettings': {
+            'serverValidation': '*',
+            'hlsInputSettings': {
+              'bandwidth': '*',
+              'bufferSegments': '*',
+              'retries': '*',
+              'retryInterval': '*',
+              'scte35Source': '*'
+            },
+            'multicastSourceIp': '*'
+          },
+          'logicalInterfaceNames': '*',
+          'automaticInputFailover': {
+            'failoverConditions': '*',
+            'inputPreference': '*'
+          }
+        }
+      ],
+      'addOutputGroup': [
+        '*'
+      ]
+    },
+    'Cluster': {
+      'clusterName': '*',
+      'clusterType': '*',
+      'instanceRole': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'networkSettings': {
+        'defaultRoute': '*',
+        'interfaceMappings': {
+          'logicalInterfaceName': '*',
+          'networkId': '*'
+        }
+      },
+      'tags': '*'
+    },
+    'InputSecurityGroup': {
+      'allowlistRules': '*',
+      'tags': '*'
+    },
+    'Input': {
+      'inputName': '*',
+      'input': '*',
+      'inputNetworkLocation': '*',
+      'tags': '*',
+      '_grantPermissions': [
+        {
+          'roleArn': '*',
+          'roleName': '*',
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*',
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'principalAccount': '*'
+          },
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        }
+      ]
+    },
+    'Network': {
+      'networkName': '*',
+      'ipPools': '*',
+      'routes': {
+        'cidr': '*',
+        'gateway': '*'
+      },
+      'tags': '*'
+    },
+    'SdiSource': {
+      'sdiSourceName': '*',
+      'type': '*',
+      'mode': '*',
+      'tags': '*'
+    }
+  },
   '@aws-cdk.aws-mediapackagev2-alpha': {
     'ChannelPolicy': {
       'channel': {
@@ -3827,7 +4185,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -3897,6 +4254,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*'
@@ -3946,7 +4304,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*'
         },
@@ -4044,7 +4401,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -4173,7 +4529,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -4293,7 +4648,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -4384,31 +4738,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'defaultDatabaseName': '*',
-      'loggingProperties': {
-        'loggingBucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'loggingKeyPrefix': '*'
-      },
+      'logging': '*',
       'removalPolicy': 'RemovalPolicy',
       'publiclyAccessible': 'boolean',
       'classicResizing': 'boolean',
@@ -4448,6 +4778,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*',
         '*'
       ],
+      '_isCaseSensitiveIdentifierEnabled': [],
       'enableRebootForParameterChanges': [],
       'addDefaultIamRole': [
         {
@@ -4538,7 +4869,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -4769,7 +5099,8 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'removalPolicy': 'RemovalPolicy',
-      'requestMetricsStatus': 'RequestMetricsStatus'
+      'requestMetricsStatus': 'RequestMetricsStatus',
+      'storageClass': 'StorageClass'
     },
     'TablePolicy': {
       'table': {
@@ -4850,7 +5181,8 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'status': 'Status'
       },
       'removalPolicy': 'RemovalPolicy',
-      'withoutMetadata': 'boolean'
+      'withoutMetadata': 'boolean',
+      'storageClass': 'StorageClass'
     }
   },
   '@aws-cdk.aws-sagemaker-alpha': {
@@ -5044,7 +5376,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -5145,6 +5476,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -5184,7 +5516,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -5228,7 +5559,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -5284,7 +5614,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'latestDeployment': '*',
           'deploymentStage': '*',
           'root': {
-            'restApi': '*',
             'resourceId': '*',
             'path': '*',
             'defaultIntegration': '*',
@@ -5390,7 +5719,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'latestDeployment': '*',
           'deploymentStage': '*',
           'root': {
-            'restApi': '*',
             'resourceId': '*',
             'path': '*',
             'defaultIntegration': '*',
@@ -5461,7 +5789,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -5517,7 +5844,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'latestDeployment': '*',
           'deploymentStage': '*',
           'root': {
-            'restApi': '*',
             'resourceId': '*',
             'path': '*',
             'defaultIntegration': '*',
@@ -5629,7 +5955,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -5694,7 +6019,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -5756,6 +6080,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -5796,7 +6121,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -5926,133 +6250,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'responseTransferMode': 'ResponseTransferMode'
       },
       'proxy': 'boolean',
-      'options': {
-        'binaryMediaTypes': '*',
-        'minimumCompressionSize': '*',
-        'minCompressionSize': '*',
-        'cloneFrom': {
-          'restApiId': '*',
-          'restApiName': '*',
-          'restApiRootResourceId': '*',
-          'latestDeployment': '*',
-          'deploymentStage': '*',
-          'root': {
-            'restApi': '*',
-            'resourceId': '*',
-            'path': '*',
-            'defaultIntegration': '*',
-            'defaultMethodOptions': {
-              'operationName': '*',
-              'authorizationType': 'AuthorizationType',
-              'authorizer': {
-                'authorizerId': '*',
-                'authorizationType': 'AuthorizationType'
-              },
-              'apiKeyRequired': 'boolean',
-              'methodResponses': {
-                'statusCode': '*',
-                'responseParameters': '*',
-                'responseModels': '*'
-              },
-              'requestParameters': '*',
-              'requestModels': '*',
-              'requestValidator': {
-                'requestValidatorId': '*',
-                'stack': '*',
-                'node': '*',
-                'env': {
-                  'account': '*',
-                  'region': '*'
-                }
-              },
-              'authorizationScopes': '*',
-              'requestValidatorOptions': {
-                'requestValidatorName': '*',
-                'validateRequestBody': 'boolean',
-                'validateRequestParameters': 'boolean'
-              }
-            },
-            'defaultCorsPreflightOptions': {
-              'statusCode': '*',
-              'allowOrigins': '*',
-              'allowHeaders': '*',
-              'allowMethods': '*',
-              'allowCredentials': 'boolean',
-              'maxAge': '*',
-              'disableCache': 'boolean',
-              'exposeHeaders': '*'
-            }
-          }
-        },
-        'apiKeySourceType': 'ApiKeySourceType',
-        'deploy': 'boolean',
-        'deployOptions': {
-          'stageName': '*',
-          'accessLogDestination': '*',
-          'accessLogFormat': '*',
-          'tracingEnabled': 'boolean',
-          'cacheClusterEnabled': 'boolean',
-          'cacheClusterSize': '*',
-          'clientCertificateId': '*',
-          'description': '*',
-          'documentationVersion': '*',
-          'variables': '*',
-          'methodOptions': '*',
-          'metricsEnabled': 'boolean',
-          'loggingLevel': 'MethodLoggingLevel',
-          'dataTraceEnabled': 'boolean',
-          'throttlingBurstLimit': '*',
-          'throttlingRateLimit': '*',
-          'cachingEnabled': 'boolean',
-          'cacheDataEncrypted': 'boolean'
-        },
-        'retainDeployments': 'boolean',
-        'restApiName': '*',
-        'parameters': '*',
-        'policy': '*',
-        'failOnWarnings': 'boolean',
-        'domainName': {
-          'domainName': '*',
-          'certificate': '*',
-          'endpointType': 'EndpointType',
-          'securityPolicy': 'SecurityPolicy',
-          'endpointAccessMode': 'EndpointAccessMode',
-          'mtls': {
-            'bucket': {
-              'bucketArn': '*',
-              'bucketName': '*',
-              'bucketWebsiteUrl': '*',
-              'bucketWebsiteDomainName': '*',
-              'bucketDomainName': '*',
-              'bucketDualStackDomainName': '*',
-              'bucketRegionalDomainName': '*',
-              'isWebsite': 'boolean',
-              'encryptionKey': {
-                'keyArn': '*',
-                'keyId': '*'
-              },
-              'policy': '*',
-              'replicationRoleArn': '*'
-            },
-            'key': '*',
-            'version': '*'
-          },
-          'basePath': '*'
-        },
-        'cloudWatchRole': 'boolean',
-        'cloudWatchRoleRemovalPolicy': 'RemovalPolicy',
-        'endpointExportName': '*',
-        'endpointTypes': 'EndpointType',
-        'endpointConfiguration': {
-          'types': 'EndpointType',
-          'vpcEndpoints': {
-            'vpcEndpointId': '*'
-          },
-          'ipAddressType': 'IpAddressType'
-        },
-        'disableExecuteApiEndpoint': 'boolean',
-        'description': '*'
-      },
       'binaryMediaTypes': '*',
       'minimumCompressionSize': '*',
       'minCompressionSize': '*',
@@ -6063,7 +6260,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -6154,6 +6350,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -6236,7 +6433,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     },
     'Method': {
       'resource': {
-        'restApi': '*',
         'api': {
           'restApiId': '*',
           'restApiName': '*',
@@ -6335,7 +6531,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6353,7 +6548,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6371,7 +6565,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6389,7 +6582,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6407,7 +6599,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6425,7 +6616,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6443,7 +6633,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6461,7 +6650,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -6492,7 +6680,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -6582,7 +6769,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -6635,7 +6821,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     },
     'Resource': {
       'parent': {
-        'restApi': '*',
         'api': {
           'restApiId': '*',
           'restApiName': '*',
@@ -6734,7 +6919,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     },
     'ProxyResource': {
       'parent': {
-        'restApi': '*',
         'api': {
           'restApiId': '*',
           'restApiName': '*',
@@ -6788,6 +6972,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'anyMethod': 'boolean',
+      'autoConfigurePathParameter': 'boolean',
       'defaultIntegration': '*',
       'defaultMethodOptions': {
         'operationName': '*',
@@ -6914,6 +7099,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -6966,7 +7152,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -7057,6 +7242,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7283,7 +7469,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'latestDeployment': '*',
         'deploymentStage': '*',
         'root': {
-          'restApi': '*',
           'resourceId': '*',
           'path': '*',
           'defaultIntegration': '*',
@@ -7374,6 +7559,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -7463,7 +7649,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'latestDeployment': '*',
           'deploymentStage': '*',
           'root': {
-            'restApi': '*',
             'resourceId': '*',
             'path': '*',
             'defaultIntegration': '*',
@@ -7529,16 +7714,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'burstLimit': '*'
       },
       'name': '*',
-      'apiKey': {
-        'keyId': '*',
-        'keyArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
       'addApiStage': [
         {
           'api': {
@@ -7548,7 +7723,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'latestDeployment': '*',
             'deploymentStage': '*',
             'root': {
-              'restApi': '*',
               'resourceId': '*',
               'path': '*',
               'defaultIntegration': '*',
@@ -8356,7 +8530,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -8374,22 +8547,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'notificationsTopic': {
-        'topicArn': '*',
-        'topicName': '*',
-        'masterKey': {
-          'keyArn': '*',
-          'keyId': '*',
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        },
-        'contentBasedDeduplication': 'boolean',
-        'fifo': 'boolean'
       },
       'notifications': {
         'topic': {
@@ -8411,19 +8568,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'scalingEvents': '*'
       },
       'allowAllOutbound': 'boolean',
-      'updateType': 'UpdateType',
-      'rollingUpdateConfiguration': {
-        'maxBatchSize': '*',
-        'minInstancesInService': '*',
-        'minSuccessfulInstancesPercent': '*',
-        'pauseTime': '*',
-        'waitOnResourceSignals': 'boolean',
-        'suspendProcesses': 'ScalingProcess'
-      },
-      'replacingUpdateMinSuccessfulInstancesPercent': '*',
       'ignoreUnmodifiedSizeProperties': 'boolean',
-      'resourceSignalCount': '*',
-      'resourceSignalTimeout': '*',
       'cooldown': '*',
       'associatePublicIpAddress': 'boolean',
       'spotPrice': '*',
@@ -8431,8 +8576,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'healthChecks': '*',
       'blockDevices': {
         'deviceName': '*',
-        'volume': '*',
-        'mappingEnabled': 'boolean'
+        'volume': '*'
       },
       'maxInstanceLifetime': '*',
       'instanceMonitoring': 'Monitoring',
@@ -8648,6 +8792,12 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     }
   },
   'aws-cdk-lib.aws-batch': {
+    'ConsumableResource': {
+      'consumableResourceName': '*',
+      'resourceType': 'ConsumableResourceType',
+      'totalQuantity': '*',
+      'tags': '*'
+    },
     'EcsJobDefinition': {
       'container': {
         'image': '*',
@@ -8819,7 +8969,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -9014,7 +9163,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -9099,7 +9247,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -9196,8 +9343,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     'Certificate': {
       'domainName': '*',
       'subjectAlternativeNames': '*',
-      'validationDomains': '*',
-      'validationMethod': 'ValidationMethod',
       'validation': '*',
       'allowExport': 'boolean',
       'transparencyLoggingEnabled': 'boolean',
@@ -9240,8 +9385,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'cleanupRoute53Records': 'boolean',
       'domainName': '*',
       'subjectAlternativeNames': '*',
-      'validationDomains': '*',
-      'validationMethod': 'ValidationMethod',
       'validation': '*',
       'allowExport': 'boolean',
       'transparencyLoggingEnabled': 'boolean',
@@ -9344,14 +9487,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
-  'aws-cdk-lib.aws-cloudformation': {
-    'CustomResource': {
-      'provider': '*',
-      'properties': '*',
-      'resourceType': '*',
-      'removalPolicy': 'RemovalPolicy'
-    }
-  },
   'aws-cdk-lib.aws-cloudfront': {
     'CachePolicy': {
       'cachePolicyName': '*',
@@ -9441,6 +9576,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -9472,7 +9608,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9489,7 +9624,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9506,7 +9640,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9523,7 +9656,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9540,7 +9672,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9557,7 +9688,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9574,7 +9704,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9591,7 +9720,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9608,7 +9736,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9625,7 +9752,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9642,7 +9768,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9659,7 +9784,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9676,7 +9800,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9693,7 +9816,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9710,7 +9832,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -9913,12 +10034,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'originSslProtocols': 'OriginSslPolicy'
     },
     'CloudFrontWebDistribution': {
-      'aliasConfiguration': {
-        'acmCertRef': '*',
-        'names': '*',
-        'sslMethod': 'SSLMethod',
-        'securityPolicy': 'SecurityPolicyProtocol'
-      },
       'comment': '*',
       'enabled': 'boolean',
       'defaultRootObject': '*',
@@ -9939,6 +10054,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10015,8 +10131,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           },
           'viewerProtocolPolicy': 'ViewerProtocolPolicy'
         },
-        'originPath': '*',
-        'originHeaders': '*',
         'originShieldRegion': '*'
       },
       'loggingConfig': {
@@ -10029,6 +10143,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -10070,7 +10185,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'sendToCloudWatchLogs': 'boolean',
       'cloudWatchLogsRetention': 'RetentionDays',
       'cloudWatchLogGroup': '*',
-      'kmsKey': '*',
       'encryptionKey': {
         'keyArn': '*',
         'keyId': '*',
@@ -10108,6 +10222,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10198,30 +10313,49 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'includeManagementEvents': 'boolean',
           'excludeManagementEventSources': 'ManagementEventSources'
         }
-      ],
-      'onCloudTrailEvent': [
-        '*',
-        {
-          'target': '*',
-          'description': '*',
-          'ruleName': '*',
-          'eventPattern': {
-            'version': '*',
-            'id': '*',
-            'detailType': '*',
-            'source': '*',
-            'account': '*',
-            'time': '*',
-            'region': '*',
-            'resources': '*',
-            'detail': '*'
-          },
-          'crossStackScope': '*'
-        }
       ]
     }
   },
   'aws-cdk-lib.aws-cloudwatch': {
+    'AccessGrant': {
+      'space': '*',
+      'principal': '*',
+      'permission': '*',
+      'accessGrantName': '*',
+      'tags': '*',
+      'domain': '*'
+    },
+    'AccessProfile': {
+      'space': '*',
+      'accessProfileName': '*',
+      'description': '*',
+      'tags': '*'
+    },
+    'AlarmMuteRule': {
+      'alarms': '*',
+      'alarmMuteRuleName': '*',
+      'description': '*',
+      'schedule': '*',
+      'duration': '*',
+      'start': {
+        'year': '*',
+        'month': '*',
+        'day': '*',
+        'hour': '*',
+        'minute': '*'
+      },
+      'expire': {
+        'year': '*',
+        'month': '*',
+        'day': '*',
+        'hour': '*',
+        'minute': '*'
+      },
+      'tags': '*',
+      'addAlarm': [
+        '*'
+      ]
+    },
     'Alarm': {
       'metric': {
         'warnings': '*',
@@ -10229,15 +10363,18 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'comparisonOperator': 'ComparisonOperator',
       'threshold': '*',
-      'period': '*',
-      'statistic': '*',
       'alarmName': '*',
       'alarmDescription': '*',
       'evaluationPeriods': '*',
       'evaluateLowSampleCountPercentile': '*',
       'treatMissingData': 'TreatMissingData',
+      'warmUpConfiguration': {
+        'warmUpPeriod': '*',
+        'onlyStartEvaluatingAfterWarmUpPeriodEnds': 'boolean'
+      },
       'actionsEnabled': 'boolean',
       'datapointsToAlarm': '*',
+      'evaluationWindow': '*',
       'toAnnotation': [],
       'addAlarmAction': [
         '*'
@@ -10248,17 +10385,22 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'warnings': '*',
         'warningsV2': '*'
       },
-      'stdDevs': '*',
-      'comparisonOperator': 'ComparisonOperator',
       'period': '*',
       'statistic': '*',
+      'stdDevs': '*',
+      'comparisonOperator': 'ComparisonOperator',
       'alarmName': '*',
       'alarmDescription': '*',
       'evaluationPeriods': '*',
       'evaluateLowSampleCountPercentile': '*',
       'treatMissingData': 'TreatMissingData',
+      'warmUpConfiguration': {
+        'warmUpPeriod': '*',
+        'onlyStartEvaluatingAfterWarmUpPeriodEnds': 'boolean'
+      },
       'actionsEnabled': 'boolean',
-      'datapointsToAlarm': '*'
+      'datapointsToAlarm': '*',
+      'evaluationWindow': '*'
     },
     'CompositeAlarm': {
       'actionsEnabled': 'boolean',
@@ -10294,6 +10436,103 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*'
       ]
     },
+    'DomainAccessGrantForOrganization': {
+      'domain': '*',
+      'principal': '*',
+      'accessGrantName': '*',
+      'tags': '*'
+    },
+    'ImportedDomainForOrganization': {},
+    'DomainForOrganization': {
+      'domainName': '*',
+      'identityProviders': '*',
+      'identityCenterInstance': '*',
+      'domainAccessRole': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
+    },
+    'Domain': {
+      'domainName': '*',
+      'identityProviders': '*',
+      'identityCenterInstance': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
+    },
+    'LogAlarm': {
+      'threshold': '*',
+      'comparisonOperator': 'ComparisonOperator',
+      'queryResultsToEvaluate': '*',
+      'queryResultsToAlarm': '*',
+      'queryString': '*',
+      'aggregationExpression': '*',
+      'logGroups': '*',
+      'scheduledQueryRole': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'scheduleRate': '*',
+      'scheduleStartTimeOffset': '*',
+      'scheduleEndTimeOffset': '*',
+      'scheduledQueryTags': '*',
+      'alarmName': '*',
+      'alarmDescription': '*',
+      'actionsEnabled': 'boolean',
+      'treatMissingData': 'TreatMissingData',
+      'actionLogLines': {
+        'count': '*',
+        'role': {
+          'roleArn': '*',
+          'roleName': '*',
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*',
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'principalAccount': '*'
+          },
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        }
+      },
+      'tags': '*',
+      'warmUp': {
+        'warmUpPeriod': '*',
+        'onlyStartEvaluatingAfterWarmUpPeriodEnds': 'boolean'
+      },
+      'addAlarmAction': [
+        '*'
+      ],
+      'addOkAction': [
+        '*'
+      ],
+      'addInsufficientDataAction': [
+        '*'
+      ]
+    },
+    'OmniDashboard': {
+      'space': '*',
+      'omniDashboardName': '*',
+      'body': '*',
+      'description': '*',
+      'tags': '*'
+    },
     'PromQLAlarm': {
       'alarmName': '*',
       'alarmDescription': '*',
@@ -10302,6 +10541,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'query': '*',
       'evaluationInterval': '*',
       'actionsEnabled': 'boolean'
+    },
+    'Space': {
+      'domain': '*',
+      'spaceName': '*',
+      'dataAccessRole': '*',
+      'agentCoreEvaluationRole': '*',
+      'encryptionKey': '*',
+      'removalPolicy': 'RemovalPolicy',
+      'tags': '*'
     }
   },
   'aws-cdk-lib.aws-codebuild': {
@@ -10360,7 +10608,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -10494,6 +10741,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'principalAccount': '*'
           }
         },
+        'hostKernel': 'HostKernel',
         'privileged': 'boolean',
         'certificate': {
           'bucket': {
@@ -10505,6 +10753,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -10543,7 +10792,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -10590,6 +10838,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10649,6 +10898,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -10676,6 +10926,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -10743,6 +10994,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -11245,10 +11497,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'passkeyRelyingPartyId': '*',
       'passkeyUserVerification': 'PasskeyUserVerification',
-      'emailSettings': {
-        'from': '*',
-        'replyTo': '*'
-      },
       'email': '*',
       'lambdaTriggers': {
         'createAuthChallenge': {
@@ -11654,7 +11902,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -11688,6 +11935,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'parameterGroup': '*',
       'preferredMaintenanceWindow': '*',
+      'instanceMaintenanceWindow': '*',
       'removalPolicy': 'RemovalPolicy',
       'deletionProtection': 'boolean',
       'exportProfilerLogsToCloudWatch': 'boolean',
@@ -11715,6 +11963,17 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'securityGroupRemovalPolicy': 'RemovalPolicy',
       'copyTagsToSnapshot': 'boolean',
       'storageType': 'StorageType',
+      'manageMasterUserPassword': 'boolean',
+      'masterUserSecretKmsKey': {
+        'keyArn': '*',
+        'keyId': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
       'addRotationSingleUser': [
         '*'
       ],
@@ -12093,7 +12352,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'pointInTimeRecoveryEnabled': 'boolean',
         'recoveryPeriodInDays': '*'
       },
-      'serverSideEncryption': 'boolean',
       'tableClass': 'TableClass',
       'encryption': 'TableEncryption',
       'encryptionKey': {
@@ -12131,6 +12389,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -12258,7 +12517,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -12319,7 +12577,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
     },
     'ClientVpnAuthorizationRule': {
       'clientVpnEndpoint': '*',
-      'clientVpnEndoint': '*',
       'cidr': '*',
       'groupId': '*',
       'description': '*'
@@ -12381,7 +12638,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -12436,17 +12692,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         },
         'connections': '*'
       },
-      'clientVpnEndoint': {
-        'endpointId': '*',
-        'targetNetworksAssociated': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'connections': '*'
-      },
       'cidr': '*',
       'description': '*',
       'target': '*'
@@ -12467,7 +12712,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -12671,6 +12915,12 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'mappingEnabled': 'boolean'
       },
       'cpuCredits': 'CpuCredits',
+      'cpuOptions': {
+        'amdSevSnp': 'boolean',
+        'coreCount': '*',
+        'nestedVirtualization': 'boolean',
+        'threadsPerCore': '*'
+      },
       'disableApiTermination': 'boolean',
       'ebsOptimized': 'boolean',
       'nitroEnclaveEnabled': 'boolean',
@@ -12781,7 +13031,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -12806,7 +13055,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*',
           'subnets': {
@@ -12939,13 +13187,11 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'volumeInitializationRate': '*'
     },
     'VpcEndpointService': {
-      'vpcEndpointServiceName': '*',
       'vpcEndpointServiceLoadBalancers': {
         'loadBalancerArn': '*'
       },
       'acceptanceRequired': 'boolean',
       'contributorInsights': 'boolean',
-      'whitelistedPrincipals': '*',
       'allowedPrincipals': '*',
       'supportedIpAddressTypes': 'IpAddressType',
       'allowedRegions': '*'
@@ -12980,7 +13226,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -12998,7 +13243,9 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      }
+      },
+      'ipAddressType': 'VpcEndpointIpAddressType',
+      'dnsRecordIpType': 'VpcEndpointDnsRecordIpType'
     },
     'InterfaceVpcEndpoint': {
       'vpc': {
@@ -13033,7 +13280,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -13095,7 +13341,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -13130,7 +13375,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -13156,64 +13400,16 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'createInternetGateway': 'boolean',
       'ipv6Addresses': {
         'amazonProvided': 'boolean'
-      },
-      'addS3Endpoint': [
-        '*',
-        {
-          'subnetType': 'SubnetType',
-          'availabilityZones': '*',
-          'subnetGroupName': '*',
-          'subnetName': '*',
-          'onePerAz': 'boolean',
-          'subnetFilters': '*',
-          'subnets': {
-            'availabilityZone': '*',
-            'subnetId': '*',
-            'internetConnectivityEstablished': '*',
-            'ipv4CidrBlock': '*',
-            'routeTable': {
-              'routeTableId': '*'
-            },
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          }
-        }
-      ],
-      'addDynamoDbEndpoint': [
-        '*',
-        {
-          'subnetType': 'SubnetType',
-          'availabilityZones': '*',
-          'subnetGroupName': '*',
-          'subnetName': '*',
-          'onePerAz': 'boolean',
-          'subnetFilters': '*',
-          'subnets': {
-            'availabilityZone': '*',
-            'subnetId': '*',
-            'internetConnectivityEstablished': '*',
-            'ipv4CidrBlock': '*',
-            'routeTable': {
-              'routeTableId': '*'
-            },
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          }
-        }
-      ]
+      }
     },
     'Subnet': {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
@@ -13222,6 +13418,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         '*'
       ],
       'addIpv6DefaultInternetRoute': [
+        '*',
         '*'
       ],
       'addIpv6DefaultEgressOnlyInternetRoute': [
@@ -13260,17 +13457,28 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean',
       'addNatGateway': [
-        '*'
+        '*',
+        {
+          'maxDrainDuration': '*'
+        }
       ]
     },
     'PrivateSubnet': {
       'availabilityZone': '*',
       'vpcId': '*',
       'cidrBlock': '*',
+      'ipv4IpamAllocation': {
+        'ipamPool': '*',
+        'netmaskLength': '*'
+      },
       'mapPublicIpOnLaunch': 'boolean',
       'ipv6CidrBlock': '*',
       'assignIpv6AddressOnCreation': 'boolean'
@@ -13468,7 +13676,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'capacity': {
         'instanceType': '*',
         'machineImage': '*',
-        'taskDrainTime': '*',
         'spotInstanceDraining': 'boolean',
         'topicEncryptionKey': {
           'keyArn': '*',
@@ -13493,7 +13700,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*',
           'subnets': {
@@ -13506,35 +13712,25 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             }
           }
         },
-        'notificationsTopic': {
-          'topicArn': '*',
-          'topicName': '*',
-          'contentBasedDeduplication': 'boolean',
-          'fifo': 'boolean'
-        },
         'notifications': {
+          'topic': {
+            'topicArn': '*',
+            'topicName': '*',
+            'contentBasedDeduplication': 'boolean',
+            'fifo': 'boolean'
+          },
           'scalingEvents': '*'
         },
         'allowAllOutbound': 'boolean',
-        'updateType': 'UpdateType',
-        'rollingUpdateConfiguration': {
-          'maxBatchSize': '*',
-          'minInstancesInService': '*',
-          'minSuccessfulInstancesPercent': '*',
-          'waitOnResourceSignals': 'boolean',
-          'suspendProcesses': 'ScalingProcess'
-        },
-        'replacingUpdateMinSuccessfulInstancesPercent': '*',
         'ignoreUnmodifiedSizeProperties': 'boolean',
-        'resourceSignalCount': '*',
+        'cooldown': '*',
         'associatePublicIpAddress': 'boolean',
         'spotPrice': '*',
         'healthCheck': '*',
         'healthChecks': '*',
         'blockDevices': {
           'deviceName': '*',
-          'volume': '*',
-          'mappingEnabled': 'boolean'
+          'volume': '*'
         },
         'instanceMonitoring': 'Monitoring',
         'groupMetrics': '*',
@@ -13554,7 +13750,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           }
         }
       },
-      'capacityProviders': '*',
       'enableFargateCapacityProviders': [],
       'containerInsights': 'boolean',
       'containerInsightsV2': 'ContainerInsights',
@@ -13581,6 +13776,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -13638,12 +13834,28 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'useForServiceConnect': 'boolean'
         }
       ],
+      'addExistingDefaultCloudMapNamespace': [
+        {
+          'namespace': {
+            'namespaceName': '*',
+            'namespaceId': '*',
+            'namespaceArn': '*',
+            'type': 'NamespaceType',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'useForServiceConnect': 'boolean'
+        }
+      ],
       'addCapacity': [
         '*',
         {
           'instanceType': '*',
           'machineImage': '*',
-          'taskDrainTime': '*',
           'spotInstanceDraining': 'boolean',
           'topicEncryptionKey': {
             'keyArn': '*',
@@ -13668,7 +13880,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -13681,35 +13892,25 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               }
             }
           },
-          'notificationsTopic': {
-            'topicArn': '*',
-            'topicName': '*',
-            'contentBasedDeduplication': 'boolean',
-            'fifo': 'boolean'
-          },
           'notifications': {
+            'topic': {
+              'topicArn': '*',
+              'topicName': '*',
+              'contentBasedDeduplication': 'boolean',
+              'fifo': 'boolean'
+            },
             'scalingEvents': '*'
           },
           'allowAllOutbound': 'boolean',
-          'updateType': 'UpdateType',
-          'rollingUpdateConfiguration': {
-            'maxBatchSize': '*',
-            'minInstancesInService': '*',
-            'minSuccessfulInstancesPercent': '*',
-            'waitOnResourceSignals': 'boolean',
-            'suspendProcesses': 'ScalingProcess'
-          },
-          'replacingUpdateMinSuccessfulInstancesPercent': '*',
           'ignoreUnmodifiedSizeProperties': 'boolean',
-          'resourceSignalCount': '*',
+          'cooldown': '*',
           'associatePublicIpAddress': 'boolean',
           'spotPrice': '*',
           'healthCheck': '*',
           'healthChecks': '*',
           'blockDevices': {
             'deviceName': '*',
-            'volume': '*',
-            'mappingEnabled': 'boolean'
+            'volume': '*'
           },
           'instanceMonitoring': 'Monitoring',
           'groupMetrics': '*',
@@ -13733,7 +13934,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'addAsgCapacityProvider': [
         '*',
         {
-          'taskDrainTime': '*',
           'spotInstanceDraining': 'boolean',
           'topicEncryptionKey': {
             'keyArn': '*',
@@ -13749,27 +13949,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       ],
       'addManagedInstancesCapacityProvider': [
-        '*'
-      ],
-      'addAutoScalingGroup': [
-        '*',
-        {
-          'taskDrainTime': '*',
-          'spotInstanceDraining': 'boolean',
-          'topicEncryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'machineImageType': 'MachineImageType'
-        }
-      ],
-      'addCapacityProvider': [
         '*'
       ],
       'arnForTasks': [
@@ -13788,7 +13967,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -13805,7 +13983,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -13822,7 +13999,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -13839,7 +14015,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -13857,7 +14032,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -13961,6 +14135,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'policy': '*',
             'replicationRoleArn': '*'
           },
@@ -14032,7 +14207,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -14387,6 +14561,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'removalPolicy': 'RemovalPolicy',
       'deletionProtection': 'boolean',
+      'controlPlaneScalingTier': 'ControlPlaneScalingTier',
       'vpc': {
         'vpcId': '*',
         'vpcArn': '*',
@@ -14413,7 +14588,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -14529,7 +14703,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -14542,40 +14715,29 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               }
             }
           },
-          'notificationsTopic': {
-            'topicArn': '*',
-            'topicName': '*',
-            'masterKey': {
-              'keyArn': '*',
-              'keyId': '*'
-            },
-            'contentBasedDeduplication': 'boolean',
-            'fifo': 'boolean'
-          },
           'notifications': {
+            'topic': {
+              'topicArn': '*',
+              'topicName': '*',
+              'masterKey': {
+                'keyArn': '*',
+                'keyId': '*'
+              },
+              'contentBasedDeduplication': 'boolean',
+              'fifo': 'boolean'
+            },
             'scalingEvents': '*'
           },
           'allowAllOutbound': 'boolean',
-          'updateType': 'UpdateType',
-          'rollingUpdateConfiguration': {
-            'maxBatchSize': '*',
-            'minInstancesInService': '*',
-            'minSuccessfulInstancesPercent': '*',
-            'pauseTime': '*',
-            'waitOnResourceSignals': 'boolean',
-            'suspendProcesses': 'ScalingProcess'
-          },
-          'replacingUpdateMinSuccessfulInstancesPercent': '*',
           'ignoreUnmodifiedSizeProperties': 'boolean',
-          'resourceSignalCount': '*',
+          'cooldown': '*',
           'associatePublicIpAddress': 'boolean',
           'spotPrice': '*',
           'healthCheck': '*',
           'healthChecks': '*',
           'blockDevices': {
             'deviceName': '*',
-            'volume': '*',
-            'mappingEnabled': 'boolean'
+            'volume': '*'
           },
           'instanceMonitoring': 'Monitoring',
           'groupMetrics': '*',
@@ -14604,7 +14766,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -14629,7 +14790,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'maxSize': '*',
           'minSize': '*',
           'forceUpdate': 'boolean',
-          'instanceType': '*',
+          'instanceTypes': '*',
           'labels': '*',
           'taints': {
             'effect': 'TaintEffect',
@@ -14715,7 +14876,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*'
           },
@@ -14889,7 +15049,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*'
         },
@@ -14987,6 +15146,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'removalPolicy': 'RemovalPolicy',
       'deletionProtection': 'boolean',
+      'controlPlaneScalingTier': 'ControlPlaneScalingTier',
       'vpc': {
         'vpcId': '*',
         'vpcArn': '*',
@@ -15013,7 +15173,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -15142,7 +15301,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -15167,7 +15325,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'maxSize': '*',
       'minSize': '*',
       'forceUpdate': 'boolean',
-      'instanceType': '*',
       'instanceTypes': '*',
       'labels': '*',
       'taints': {
@@ -15452,7 +15609,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -15584,6 +15740,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'remotePodNetworks': {
         'cidrs': '*'
       },
+      'controlPlaneScalingTier': '*',
       'removalPolicy': 'RemovalPolicy',
       'grantAccess': [
         '*',
@@ -15650,7 +15807,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -15663,40 +15819,29 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               }
             }
           },
-          'notificationsTopic': {
-            'topicArn': '*',
-            'topicName': '*',
-            'masterKey': {
-              'keyArn': '*',
-              'keyId': '*'
-            },
-            'contentBasedDeduplication': 'boolean',
-            'fifo': 'boolean'
-          },
           'notifications': {
+            'topic': {
+              'topicArn': '*',
+              'topicName': '*',
+              'masterKey': {
+                'keyArn': '*',
+                'keyId': '*'
+              },
+              'contentBasedDeduplication': 'boolean',
+              'fifo': 'boolean'
+            },
             'scalingEvents': '*'
           },
           'allowAllOutbound': 'boolean',
-          'updateType': 'UpdateType',
-          'rollingUpdateConfiguration': {
-            'maxBatchSize': '*',
-            'minInstancesInService': '*',
-            'minSuccessfulInstancesPercent': '*',
-            'pauseTime': '*',
-            'waitOnResourceSignals': 'boolean',
-            'suspendProcesses': 'ScalingProcess'
-          },
-          'replacingUpdateMinSuccessfulInstancesPercent': '*',
           'ignoreUnmodifiedSizeProperties': 'boolean',
-          'resourceSignalCount': '*',
+          'cooldown': '*',
           'associatePublicIpAddress': 'boolean',
           'spotPrice': '*',
           'healthCheck': '*',
           'healthChecks': '*',
           'blockDevices': {
             'deviceName': '*',
-            'volume': '*',
-            'mappingEnabled': 'boolean'
+            'volume': '*'
           },
           'instanceMonitoring': 'Monitoring',
           'groupMetrics': '*',
@@ -15725,7 +15870,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -15836,7 +15980,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*'
           },
@@ -15998,7 +16141,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*'
         },
@@ -16030,7 +16172,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -16162,6 +16303,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'remotePodNetworks': {
         'cidrs': '*'
       },
+      'controlPlaneScalingTier': '*',
       'removalPolicy': 'RemovalPolicy'
     },
     'Nodegroup': {
@@ -16240,7 +16382,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -16357,7 +16498,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'internalPort': '*',
         'internalProtocol': 'LoadBalancingProtocol',
         'policyNames': '*',
-        'sslCertificateId': '*',
         'sslCertificateArn': '*',
         'allowConnectionsFrom': {
           'connections': '*'
@@ -16379,7 +16519,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -16406,7 +16545,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'internalPort': '*',
           'internalProtocol': 'LoadBalancingProtocol',
           'policyNames': '*',
-          'sslCertificateId': '*',
           'sslCertificateArn': '*',
           'allowConnectionsFrom': {
             'connections': '*'
@@ -16523,7 +16661,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -16886,6 +17023,236 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
+  'aws-cdk-lib.aws-glue': {
+    'Catalog': {
+      'catalogName': '*',
+      'description': '*',
+      'encryptionAtRest': '*',
+      'connectionPasswordEncryption': {
+        'kmsKey': '*',
+        'returnConnectionPasswordEncrypted': 'boolean'
+      }
+    },
+    'AccountCatalog': {
+      'encryptionAtRest': '*',
+      'connectionPasswordEncryption': {
+        'kmsKey': '*',
+        'returnConnectionPasswordEncrypted': 'boolean'
+      }
+    },
+    'ImportedCatalog': {},
+    'Connection': {
+      'type': '*',
+      'connectionName': '*',
+      'description': '*',
+      'properties': '*',
+      'secret': '*',
+      'matchCriteria': '*',
+      'securityGroups': {
+        'securityGroupId': '*',
+        'allowAllOutbound': 'boolean',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        },
+        'canInlineRule': 'boolean',
+        'uniqueId': '*',
+        'connections': '*'
+      },
+      'network': '*',
+      'addProperty': [
+        '*',
+        '*'
+      ]
+    },
+    'DataQualityRuleset': {
+      'rulesetName': '*',
+      'description': '*',
+      'dqdl': '*',
+      'tags': '*',
+      'targetTable': '*',
+      'removalPolicy': 'RemovalPolicy'
+    },
+    'Database': {
+      'databaseName': '*',
+      'locationUri': '*',
+      'description': '*',
+      'catalog': {
+        'catalogId': '*',
+        'catalogArn': '*',
+        'encryptionKey': '*',
+        'connectionPasswordKey': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'removalPolicy': 'RemovalPolicy'
+    },
+    'ExternalTable': {
+      'connection': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'externalDataLocation': '*',
+      'tableName': '*',
+      'description': '*',
+      'database': {
+        'catalog': {
+          'catalogId': '*',
+          'catalogArn': '*',
+          'encryptionKey': '*',
+          'connectionPasswordKey': '*',
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'databaseArn': '*',
+        'databaseName': '*'
+      },
+      'columns': {
+        'name': '*',
+        'type': '*',
+        'comment': '*'
+      },
+      'partitionKeys': {
+        'name': '*',
+        'type': '*',
+        'comment': '*'
+      },
+      'partitionIndexes': {
+        'indexName': '*',
+        'keyNames': '*'
+      },
+      'dataFormat': '*',
+      'compressed': 'boolean',
+      'storedAsSubDirectories': 'boolean',
+      'enablePartitionFiltering': 'boolean',
+      'storageParameters': '*',
+      'parameters': '*',
+      'hasEncryptedData': 'boolean',
+      'partitionProjection': '*',
+      'grantRead': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ],
+      'grantWrite': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ],
+      'grantReadWrite': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ]
+    },
+    'S3Table': {
+      'storage': '*',
+      's3Prefix': '*',
+      'clientSideEncryption': '*',
+      'tableName': '*',
+      'description': '*',
+      'database': {
+        'catalog': {
+          'catalogId': '*',
+          'catalogArn': '*',
+          'encryptionKey': '*',
+          'connectionPasswordKey': '*',
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'databaseArn': '*',
+        'databaseName': '*'
+      },
+      'columns': {
+        'name': '*',
+        'type': '*',
+        'comment': '*'
+      },
+      'partitionKeys': {
+        'name': '*',
+        'type': '*',
+        'comment': '*'
+      },
+      'partitionIndexes': {
+        'indexName': '*',
+        'keyNames': '*'
+      },
+      'dataFormat': '*',
+      'compressed': 'boolean',
+      'storedAsSubDirectories': 'boolean',
+      'enablePartitionFiltering': 'boolean',
+      'storageParameters': '*',
+      'parameters': '*',
+      'hasEncryptedData': 'boolean',
+      'partitionProjection': '*',
+      'grantRead': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ],
+      'grantWrite': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ],
+      'grantReadWrite': [
+        {
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        }
+      ]
+    },
+    'SecurityConfiguration': {
+      'securityConfigurationName': '*',
+      'cloudWatchEncryption': '*',
+      'jobBookmarksEncryption': '*',
+      's3Encryption': '*',
+      'removalPolicy': 'RemovalPolicy'
+    }
+  },
   'aws-cdk-lib.aws-iam': {
     'AccessKey': {
       'serial': '*',
@@ -16947,7 +17314,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'policyFragment': '*',
         'principalAccount': '*'
       },
-      'externalId': '*',
       'externalIds': '*',
       'managedPolicies': {
         'managedPolicyArn': '*'
@@ -17203,7 +17569,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'policyFragment': '*',
         'principalAccount': '*'
       },
-      'externalId': '*',
       'externalIds': '*',
       'managedPolicies': {
         'managedPolicyArn': '*'
@@ -17460,7 +17825,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'principalAccount': '*'
       },
       'removalPolicy': 'RemovalPolicy',
-      'trustAccountIdentities': 'boolean',
       'pendingWindow': '*',
       'grantAdmin': [
         {
@@ -17565,7 +17929,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -17646,6 +18009,9 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'region': '*'
         }
       },
+      'propagateTags': '*',
+      'logGroup': '*',
+      'systemLogLevel': 'SystemLogLevel',
       'addFunction': [
         {
           'functionName': '*',
@@ -17801,6 +18167,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'tumblingWindow': '*',
       'kafkaBootstrapServers': '*',
       'kafkaConsumerGroupId': '*',
+      'kafkaConsumptionMode': '*',
       'sourceAccessConfigurations': {
         'type': '*',
         'uri': '*'
@@ -17987,7 +18354,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -18005,19 +18371,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -18137,12 +18490,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -18176,17 +18532,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'account': '*',
             'region': '*'
           }
-        }
-      ],
-      'addVersion': [
-        '*',
-        '*',
-        '*',
-        '*',
-        {
-          'onFailure': '*',
-          'maxEventAge': '*',
-          'retryAttempts': '*'
         }
       ],
       'addAlias': [
@@ -18291,7 +18636,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -18309,19 +18653,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -18441,12 +18772,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -18511,7 +18845,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -18581,6 +18914,12 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'layerVersionName': '*',
       'removalPolicy': 'RemovalPolicy'
     },
+    'NetworkConnector': {
+      'configuration': '*',
+      'networkConnectorName': '*',
+      'operatorRole': '*',
+      'tags': '*'
+    },
     'SingletonFunction': {
       'uuid': '*',
       'lambdaPurpose': '*',
@@ -18638,7 +18977,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -18656,19 +18994,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -18788,12 +19113,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -18862,6 +19190,65 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       ],
       '_checkEdgeCompatibility': []
+    },
+    'WebFunctionEndpoint': {
+      'webFunction': '*',
+      'traffic': '*',
+      'authType': 'WebFunctionAuthType',
+      'endpointName': '*',
+      'endpointLocation': '*',
+      'endpointDescription': '*',
+      'maxEnvironments': '*',
+      'rateLimit': '*',
+      '_arnForResourcePolicy': [],
+      'addToResourcePolicy': [
+        '*'
+      ]
+    },
+    'WebFunction': {
+      'webFunctionName': '*',
+      'tags': '*',
+      'revisionDescription': '*',
+      'code': '*',
+      'runtime': '*',
+      'entryPoint': '*',
+      'role': '*',
+      'egressNetworkConnector': {
+        'networkConnectorArn': '*',
+        'latestVersionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'environment': '*',
+      'kmsKey': '*',
+      'applicationLogLevel': 'ApplicationLogLevel',
+      'systemLogLevel': 'SystemLogLevel',
+      'logGroup': '*',
+      'timeout': '*',
+      'maxConcurrencyPerEnvironment': '*',
+      'defaultEndpointAuth': 'WebFunctionAuthType',
+      'defaultEndpoint': {
+        'endpointName': '*',
+        'endpointLocation': '*',
+        'endpointDescription': '*',
+        'maxEnvironments': '*',
+        'rateLimit': '*'
+      },
+      'addEndpoint': [
+        '*',
+        {
+          'authType': 'WebFunctionAuthType',
+          'endpointName': '*',
+          'endpointLocation': '*',
+          'endpointDescription': '*',
+          'maxEnvironments': '*',
+          'rateLimit': '*'
+        }
+      ]
     }
   },
   'aws-cdk-lib.aws-lambda-nodejs': {
@@ -18969,7 +19356,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -18987,19 +19373,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -19119,12 +19492,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -19185,7 +19561,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -19218,6 +19593,18 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'transformerName': '*',
       'logGroup': '*',
       'transformerConfig': '*'
+    }
+  },
+  'aws-cdk-lib.aws-observabilityadmin': {
+    'DatasetIntegration': {
+      'role': '*',
+      'logGroups': '*',
+      'excludeLogGroups': '*',
+      'datasetEncryptionKey': '*',
+      'tags': '*',
+      'addToRolePolicy': [
+        '*'
+      ]
     }
   },
   'aws-cdk-lib.aws-opensearchservice': {
@@ -19314,7 +19701,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -19376,6 +19762,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'minutes': '*'
       },
       'enableAutoSoftwareUpdate': 'boolean',
+      'useLatestServiceSoftwareForBlueGreen': 'boolean',
       'ipAddressType': 'IpAddressType',
       'suppressLogsResourcePolicy': 'boolean',
       'coldStorageEnabled': 'boolean',
@@ -19549,7 +19936,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*'
         },
@@ -19605,7 +19991,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -19723,6 +20108,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -19762,6 +20148,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -19868,7 +20255,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'subnetType': 'SubnetType',
           'availabilityZones': '*',
           'subnetGroupName': '*',
-          'subnetName': '*',
           'onePerAz': 'boolean',
           'subnetFilters': '*'
         },
@@ -19924,7 +20310,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -20042,6 +20427,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20081,6 +20467,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20243,34 +20630,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'availabilityZones': '*',
         'vpnGatewayId': '*'
       },
-      'vpcPlacement': {
-        'subnetType': 'SubnetType',
-        'availabilityZones': '*',
-        'subnetGroupName': '*',
-        'subnetName': '*',
-        'onePerAz': 'boolean',
-        'subnetFilters': '*',
-        'subnets': {
-          'availabilityZone': '*',
-          'subnetId': '*',
-          'internetConnectivityEstablished': '*',
-          'ipv4CidrBlock': '*',
-          'routeTable': {
-            'routeTableId': '*'
-          },
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        }
-      },
       'vpcSubnets': {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -20384,6 +20747,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20423,6 +20787,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20497,34 +20862,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'availabilityZones': '*',
         'vpnGatewayId': '*'
       },
-      'vpcPlacement': {
-        'subnetType': 'SubnetType',
-        'availabilityZones': '*',
-        'subnetGroupName': '*',
-        'subnetName': '*',
-        'onePerAz': 'boolean',
-        'subnetFilters': '*',
-        'subnets': {
-          'availabilityZone': '*',
-          'subnetId': '*',
-          'internetConnectivityEstablished': '*',
-          'ipv4CidrBlock': '*',
-          'routeTable': {
-            'routeTableId': '*'
-          },
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        }
-      },
       'vpcSubnets': {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -20638,6 +20979,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20677,6 +21019,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20760,34 +21103,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'availabilityZones': '*',
         'vpnGatewayId': '*'
       },
-      'vpcPlacement': {
-        'subnetType': 'SubnetType',
-        'availabilityZones': '*',
-        'subnetGroupName': '*',
-        'subnetName': '*',
-        'onePerAz': 'boolean',
-        'subnetFilters': '*',
-        'subnets': {
-          'availabilityZone': '*',
-          'subnetId': '*',
-          'internetConnectivityEstablished': '*',
-          'ipv4CidrBlock': '*',
-          'routeTable': {
-            'routeTableId': '*'
-          },
-          'stack': '*',
-          'node': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          }
-        }
-      },
       'vpcSubnets': {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -20901,6 +21220,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -20940,6 +21260,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -21115,7 +21436,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -21198,7 +21518,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -21278,7 +21597,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*'
           },
@@ -21353,7 +21671,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -21410,7 +21727,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -21467,7 +21783,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'subnetType': 'SubnetType',
             'availabilityZones': '*',
             'subnetGroupName': '*',
-            'subnetName': '*',
             'onePerAz': 'boolean',
             'subnetFilters': '*',
             'subnets': {
@@ -21576,7 +21891,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -21655,7 +21969,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -22428,6 +22741,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -22531,6 +22845,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'bucketDualStackDomainName': '*',
         'bucketRegionalDomainName': '*',
         'isWebsite': 'boolean',
+        'encryption': 'BucketEncryption',
         'encryptionKey': {
           'keyArn': '*',
           'keyId': '*',
@@ -22557,6 +22872,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'bucketDualStackDomainName': '*',
             'bucketRegionalDomainName': '*',
             'isWebsite': 'boolean',
+            'encryption': 'BucketEncryption',
             'encryptionKey': {
               'keyArn': '*',
               'keyId': '*',
@@ -22638,6 +22954,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -22715,6 +23032,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'encryptionKey': {
                 'keyArn': '*',
                 'keyId': '*',
@@ -22751,6 +23069,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'bucketWebsiteDomainName': '*',
       'bucketRegionalDomainName': '*',
       'bucketDualStackDomainName': '*',
+      'encryption': 'BucketEncryption',
       'encryptionKey': {
         'keyArn': '*',
         'keyId': '*',
@@ -22934,12 +23253,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           }
         }
       },
-      'addTargetAttachment': [
-        '*',
-        {
-          'target': '*'
-        }
-      ],
       'addReplicaRegion': [
         '*',
         '*'
@@ -23590,7 +23903,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23607,7 +23919,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23624,7 +23935,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23641,7 +23951,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23658,7 +23967,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23675,7 +23983,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23692,7 +23999,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23709,7 +24015,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23726,7 +24031,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23743,7 +24047,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23812,6 +24115,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -23883,7 +24187,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -23945,6 +24248,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'region': '*'
         }
       },
+      'environmentEncryption': '*',
       'dryRunAndUpdate': 'boolean',
       'resourcesToReplicateTags': 'ResourceToReplicateTags',
       'browserConfigs': 'BrowserType',
@@ -23952,7 +24256,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23969,7 +24272,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -23986,7 +24288,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -24106,7 +24407,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -24124,19 +24424,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -24256,12 +24543,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -24480,7 +24770,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'latestDeployment': '*',
             'deploymentStage': '*',
             'root': {
-              'restApi': '*',
               'resourceId': '*',
               'path': '*',
               'defaultIntegration': '*',
@@ -25090,6 +25379,13 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       ]
     },
+    'KnowledgeBase': {
+      'type': '*',
+      'knowledgeBaseName': '*',
+      'description': '*',
+      'role': '*',
+      'tags': '*'
+    },
     'Prompt': {
       'promptName': '*',
       'description': '*',
@@ -25135,739 +25431,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
-  'aws-glue-alpha.lib': {
-    'PySparkEtlJob': {
-      'notifyDelayAfter': '*',
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PySparkFlexEtlJob': {
-      'notifyDelayAfter': '*',
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PySparkStreamingJob': {
-      'extraPythonFiles': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'PythonShellJob': {
-      'pythonVersion': 'PythonVersion',
-      'maxCapacity': 'MaxCapacity',
-      'extraPythonFiles': '*',
-      'jobRunQueuingEnabled': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'RayJob': {
-      'runtime': 'Runtime',
-      'jobRunQueuingEnabled': 'boolean',
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkEtlJob': {
-      'className': '*',
-      'notifyDelayAfter': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkFlexEtlJob': {
-      'notifyDelayAfter': '*',
-      'className': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'ScalaSparkStreamingJob': {
-      'className': '*',
-      'extraFiles': '*',
-      'extraJars': '*',
-      'extraJarsFirst': 'boolean',
-      'jobRunQueuingEnabled': 'boolean',
-      'sparkUI': {
-        'bucket': {
-          'bucketArn': '*',
-          'bucketName': '*',
-          'bucketWebsiteUrl': '*',
-          'bucketWebsiteDomainName': '*',
-          'bucketDomainName': '*',
-          'bucketDualStackDomainName': '*',
-          'bucketRegionalDomainName': '*',
-          'isWebsite': 'boolean',
-          'encryptionKey': {
-            'keyArn': '*',
-            'keyId': '*',
-            'stack': '*',
-            'node': '*',
-            'env': {
-              'account': '*',
-              'region': '*'
-            }
-          },
-          'policy': '*',
-          'replicationRoleArn': '*'
-        },
-        'prefix': '*'
-      },
-      'enableMetrics': 'boolean',
-      'enableObservabilityMetrics': 'boolean',
-      'script': '*',
-      'role': {
-        'roleArn': '*',
-        'roleName': '*',
-        'assumeRoleAction': '*',
-        'policyFragment': '*',
-        'principalAccount': '*',
-        'grantPrincipal': {
-          'assumeRoleAction': '*',
-          'principalAccount': '*'
-        },
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'jobName': '*',
-      'description': '*',
-      'numberOfWorkers': '*',
-      'workerType': 'WorkerType',
-      'maxConcurrentRuns': '*',
-      'defaultArguments': '*',
-      'connections': {
-        'connectionName': '*',
-        'connectionArn': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'maxRetries': '*',
-      'timeout': '*',
-      'securityConfiguration': {
-        'securityConfigurationName': '*',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        }
-      },
-      'tags': '*',
-      'glueVersion': 'GlueVersion',
-      'enableProfilingMetrics': 'boolean',
-      'continuousLogging': {
-        'enabled': 'boolean',
-        'logGroup': {
-          'logGroupArn': '*',
-          'logGroupName': '*',
-          'env': {
-            'account': '*',
-            'region': '*'
-          },
-          'stack': '*',
-          'node': '*'
-        },
-        'logStreamPrefix': '*',
-        'quiet': 'boolean',
-        'conversionPattern': '*'
-      }
-    },
-    'Workflow': {}
-  },
   'aws-apigateway.lib': {
     'CognitoUserPoolsAuthorizer': {
       'authorizerName': '*',
@@ -25895,7 +25458,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'latestDeployment': '*',
           'deploymentStage': '*',
           'root': {
-            'restApi': '*',
             'resourceId': '*',
             'path': '*',
             'defaultIntegration': '*',
@@ -26086,6 +25648,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -26254,7 +25817,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -26590,6 +26152,30 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'interceptorConfigurations': {
         'interceptionPoint': 'InterceptionPoint'
       },
+      'policyEngineConfiguration': {
+        'policyEngine': {
+          'policyEngineArn': '*',
+          'policyEngineId': '*',
+          'policyEngineName': '*',
+          'description': '*',
+          'kmsKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'grantPrincipal': {
+            'assumeRoleAction': '*',
+            'policyFragment': '*',
+            'principalAccount': '*'
+          }
+        },
+        'mode': '*'
+      },
       'addLambdaTarget': [
         '*',
         {
@@ -26681,7 +26267,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'latestDeployment': '*',
             'deploymentStage': '*',
             'root': {
-              'restApi': '*',
               'resourceId': '*',
               'path': '*',
               'defaultIntegration': '*',
@@ -26814,13 +26399,68 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         }
       },
       'tags': '*',
+      'streamDeliveryResources': '*',
       'addMemoryStrategy': [
         {
           'strategyName': '*',
           'description': '*',
           'strategyType': 'MemoryStrategyType'
         }
+      ],
+      'addStreamDeliveryResource': [
+        '*'
       ]
+    },
+    'PolicyEngine': {
+      'policyEngineName': '*',
+      'description': '*',
+      'kmsKey': {
+        'keyArn': '*',
+        'keyId': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'addPolicy': [
+        '*',
+        {
+          'statement': '*',
+          'policyName': '*',
+          'description': '*',
+          'validationMode': '*'
+        }
+      ]
+    },
+    'Policy': {
+      'policyName': '*',
+      'policyEngine': {
+        'policyEngineArn': '*',
+        'policyEngineId': '*',
+        'policyEngineName': '*',
+        'description': '*',
+        'kmsKey': {
+          'keyArn': '*',
+          'keyId': '*',
+          'stack': '*',
+          'node': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          }
+        },
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'policyFragment': '*',
+          'principalAccount': '*'
+        }
+      },
+      'statement': '*',
+      'description': '*',
+      'validationMode': '*'
     },
     'RuntimeEndpoint': {
       'endpointName': '*',
@@ -26852,6 +26492,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'networkConfiguration': '*',
       'description': '*',
       'protocolConfiguration': '*',
+      'platformVersion': '*',
       'environmentVariables': '*',
       'authorizerConfiguration': '*',
       'tags': '*',
@@ -26861,11 +26502,16 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'lifecycleConfiguration': {
         'idleRuntimeSessionTimeout': '*'
       },
+      'buildHooks': {
+        'warmup': '*'
+      },
+      'minimumMemory': '*',
       'tracingEnabled': 'boolean',
       'loggingConfigs': {
         'logType': '*',
         'destination': '*'
       },
+      'manageDeliveryResourcePolicy': 'boolean',
       'addEndpoint': [
         '*',
         {
@@ -26987,7 +26633,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -27005,19 +26650,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -27137,12 +26769,15 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'allowPublicSubnet': 'boolean',
       'environmentEncryption': '*',
       'codeSigningConfig': '*',
-      'architectures': '*',
       'architecture': '*',
       'runtimeManagementMode': '*',
       'tenancyConfig': '*',
       'durableConfig': {
-        'executionTimeout': '*'
+        'executionTimeout': '*',
+        'kmsKey': '*'
+      },
+      'acceleratorConfig': {
+        'acceleratorMemorySize': '*'
       },
       'logGroup': '*',
       'logFormat': '*',
@@ -27221,6 +26856,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'kafkaTopic': '*',
           'kafkaBootstrapServers': '*',
           'kafkaConsumerGroupId': '*',
+          'kafkaConsumptionMode': '*',
           'sourceAccessConfigurations': {
             'type': '*',
             'uri': '*'
@@ -27348,7 +26984,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -27365,7 +27000,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -27382,7 +27016,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -27399,7 +27032,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -27416,7 +27048,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -27543,6 +27174,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
                 'bucketDualStackDomainName': '*',
                 'bucketRegionalDomainName': '*',
                 'isWebsite': 'boolean',
+                'encryption': 'BucketEncryption',
                 'policy': '*',
                 'replicationRoleArn': '*'
               },
@@ -28403,7 +28035,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -28421,19 +28052,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -28512,6 +28130,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -28547,7 +28166,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'containerPort': '*'
       },
       'propagateTags': 'PropagatedTagSource',
-      'propagateTaskTagsFrom': 'PropagatedTagSource',
       'enableECSManagedTags': 'boolean',
       'deploymentController': {
         'type': 'DeploymentControllerType'
@@ -28777,6 +28395,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -28812,7 +28431,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'containerPort': '*'
       },
       'propagateTags': 'PropagatedTagSource',
-      'propagateTaskTagsFrom': 'PropagatedTagSource',
       'enableECSManagedTags': 'boolean',
       'deploymentController': {
         'type': 'DeploymentControllerType'
@@ -29044,7 +28662,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -29062,19 +28679,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'region': '*'
           }
         }
-      },
-      'securityGroup': {
-        'securityGroupId': '*',
-        'allowAllOutbound': 'boolean',
-        'stack': '*',
-        'node': '*',
-        'env': {
-          'account': '*',
-          'region': '*'
-        },
-        'canInlineRule': 'boolean',
-        'uniqueId': '*',
-        'connections': '*'
       },
       'securityGroups': {
         'securityGroupId': '*',
@@ -29151,6 +28755,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
               'bucketDualStackDomainName': '*',
               'bucketRegionalDomainName': '*',
               'isWebsite': 'boolean',
+              'encryption': 'BucketEncryption',
               'policy': '*',
               'replicationRoleArn': '*'
             },
@@ -29186,7 +28791,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'containerPort': '*'
       },
       'propagateTags': 'PropagatedTagSource',
-      'propagateTaskTagsFrom': 'PropagatedTagSource',
       'enableECSManagedTags': 'boolean',
       'deploymentController': {
         'type': 'DeploymentControllerType'
@@ -29371,7 +28975,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       },
       'protocol': 'ApplicationProtocol',
       'port': '*',
-      'certificateArns': '*',
       'certificates': {
         'certificateArn': '*'
       },
@@ -29392,10 +28995,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'ignoreClientCertificateExpiry': 'boolean',
         'advertiseTrustStoreCaNames': 'boolean'
       },
-      'addCertificateArns': [
-        '*',
-        '*'
-      ],
       'addCertificates': [
         '*',
         {
@@ -29408,10 +29007,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'action': '*',
           'removeSuffix': 'boolean',
           'priority': '*',
-          'conditions': '*',
-          'hostHeader': '*',
-          'pathPattern': '*',
-          'pathPatterns': '*'
+          'conditions': '*'
         }
       ],
       'addTargetGroups': [
@@ -29426,10 +29022,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
             'node': '*'
           },
           'priority': '*',
-          'conditions': '*',
-          'hostHeader': '*',
-          'pathPattern': '*',
-          'pathPatterns': '*'
+          'conditions': '*'
         }
       ],
       'addTargets': [
@@ -29455,39 +29048,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'loadBalancingAlgorithmType': 'TargetGroupLoadBalancingAlgorithmType',
           'enableAnomalyMitigation': 'boolean',
           'priority': '*',
-          'conditions': '*',
-          'hostHeader': '*',
-          'pathPattern': '*',
-          'pathPatterns': '*'
-        }
-      ],
-      'addFixedResponse': [
-        '*',
-        {
-          'priority': '*',
-          'conditions': '*',
-          'hostHeader': '*',
-          'pathPattern': '*',
-          'pathPatterns': '*',
-          'statusCode': '*',
-          'contentType': 'ContentType',
-          'messageBody': '*'
-        }
-      ],
-      'addRedirectResponse': [
-        '*',
-        {
-          'priority': '*',
-          'conditions': '*',
-          'hostHeader': '*',
-          'pathPattern': '*',
-          'pathPatterns': '*',
-          'host': '*',
-          'path': '*',
-          'port': '*',
-          'protocol': '*',
-          'query': '*',
-          'statusCode': '*'
+          'conditions': '*'
         }
       ],
       'registerConnectable': [
@@ -29512,8 +29073,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'uniqueId': '*',
         'connections': '*'
       },
-      'defaultPort': '*',
-      'securityGroupAllowsAllOutbound': 'boolean'
+      'defaultPort': '*'
     },
     'LookedUpApplicationListener': {
       'listenerArn': '*',
@@ -29573,7 +29133,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -29601,7 +29160,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'protocol': 'ApplicationProtocol',
           'port': '*',
-          'certificateArns': '*',
           'certificates': {
             'certificateArn': '*'
           },
@@ -29643,6 +29201,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -29668,6 +29227,7 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
           'bucketDualStackDomainName': '*',
           'bucketRegionalDomainName': '*',
           'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
           'encryptionKey': {
             'keyArn': '*',
             'keyId': '*',
@@ -29703,7 +29263,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29720,7 +29279,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29737,7 +29295,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29754,7 +29311,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29771,7 +29327,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29788,7 +29343,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29805,7 +29359,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29823,7 +29376,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29841,7 +29393,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29858,7 +29409,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29875,7 +29425,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29892,7 +29441,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29909,7 +29457,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29926,7 +29473,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29943,7 +29489,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29960,7 +29505,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29977,7 +29521,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -29994,7 +29537,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30011,7 +29553,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30028,7 +29569,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30045,7 +29585,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30062,7 +29601,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30079,7 +29617,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30126,7 +29663,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'protocol': 'ApplicationProtocol',
           'port': '*',
-          'certificateArns': '*',
           'certificates': {
             'certificateArn': '*'
           },
@@ -30162,7 +29698,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'protocol': 'ApplicationProtocol',
           'port': '*',
-          'certificateArns': '*',
           'certificates': {
             'certificateArn': '*'
           },
@@ -30368,7 +29903,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'subnetType': 'SubnetType',
         'availabilityZones': '*',
         'subnetGroupName': '*',
-        'subnetName': '*',
         'onePerAz': 'boolean',
         'subnetFilters': '*',
         'subnets': {
@@ -30434,7 +29968,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30451,7 +29984,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30468,41 +30000,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
-          'dimensionsMap': '*',
-          'unit': 'Unit',
-          'label': '*',
-          'color': '*',
-          'id': '*',
-          'visible': 'boolean',
-          'account': '*',
-          'region': '*',
-          'stackAccount': '*',
-          'stackRegion': '*'
-        }
-      ],
-      'metricHealthyHostCount': [
-        {
-          'period': '*',
-          'statistic': '*',
-          'dimensions': '*',
-          'dimensionsMap': '*',
-          'unit': 'Unit',
-          'label': '*',
-          'color': '*',
-          'id': '*',
-          'visible': 'boolean',
-          'account': '*',
-          'region': '*',
-          'stackAccount': '*',
-          'stackRegion': '*'
-        }
-      ],
-      'metricUnHealthyHostCount': [
-        {
-          'period': '*',
-          'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30519,7 +30016,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30536,7 +30032,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30553,7 +30048,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30570,7 +30064,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30587,7 +30080,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         {
           'period': '*',
           'statistic': '*',
-          'dimensions': '*',
           'dimensionsMap': '*',
           'unit': 'Unit',
           'label': '*',
@@ -30633,6 +30125,679 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       ]
     }
   },
+  'aws-glue.lib': {
+    'PySparkEtlJob': {
+      'notifyDelayAfter': '*',
+      'extraPythonFiles': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'jobRunQueuingEnabled': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'PySparkFlexEtlJob': {
+      'notifyDelayAfter': '*',
+      'extraPythonFiles': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'PySparkStreamingJob': {
+      'extraPythonFiles': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'jobRunQueuingEnabled': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'PythonShellJob': {
+      'pythonVersion': 'PythonVersion',
+      'maxCapacity': 'MaxCapacity',
+      'librarySet': 'LibrarySet',
+      'extraPythonFiles': '*',
+      'jobRunQueuingEnabled': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'ScalaSparkEtlJob': {
+      'className': '*',
+      'notifyDelayAfter': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'jobRunQueuingEnabled': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'ScalaSparkFlexEtlJob': {
+      'notifyDelayAfter': '*',
+      'className': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'ScalaSparkStreamingJob': {
+      'className': '*',
+      'extraFiles': '*',
+      'extraJars': '*',
+      'extraJarsFirst': 'boolean',
+      'jobRunQueuingEnabled': 'boolean',
+      'workerConfiguration': {
+        'workerType': 'WorkerType',
+        'numberOfWorkers': '*'
+      },
+      'sparkUI': {
+        'bucket': {
+          'bucketArn': '*',
+          'bucketName': '*',
+          'bucketWebsiteUrl': '*',
+          'bucketWebsiteDomainName': '*',
+          'bucketDomainName': '*',
+          'bucketDualStackDomainName': '*',
+          'bucketRegionalDomainName': '*',
+          'isWebsite': 'boolean',
+          'encryption': 'BucketEncryption',
+          'encryptionKey': {
+            'keyArn': '*',
+            'keyId': '*',
+            'stack': '*',
+            'node': '*',
+            'env': {
+              'account': '*',
+              'region': '*'
+            }
+          },
+          'policy': '*',
+          'replicationRoleArn': '*'
+        },
+        'prefix': '*'
+      },
+      'enableMetrics': 'boolean',
+      'enableObservabilityMetrics': 'boolean',
+      'script': '*',
+      'role': {
+        'roleArn': '*',
+        'roleName': '*',
+        'assumeRoleAction': '*',
+        'policyFragment': '*',
+        'principalAccount': '*',
+        'grantPrincipal': {
+          'assumeRoleAction': '*',
+          'principalAccount': '*'
+        },
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'jobName': '*',
+      'description': '*',
+      'maxConcurrentRuns': '*',
+      'defaultArguments': '*',
+      'connections': {
+        'connectionName': '*',
+        'connectionArn': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'maxRetries': '*',
+      'timeout': '*',
+      'securityConfiguration': {
+        'securityConfigurationName': '*',
+        'stack': '*',
+        'node': '*',
+        'env': {
+          'account': '*',
+          'region': '*'
+        }
+      },
+      'tags': '*',
+      'glueVersion': 'GlueVersion',
+      'continuousLogging': {
+        'enabled': 'boolean',
+        'logGroup': {
+          'logGroupArn': '*',
+          'logGroupName': '*',
+          'env': {
+            'account': '*',
+            'region': '*'
+          },
+          'stack': '*',
+          'node': '*'
+        },
+        'logStreamPrefix': '*',
+        'quiet': 'boolean',
+        'conversionPattern': '*'
+      }
+    },
+    'Workflow': {}
+  },
   'aws-iam.lib': {
     'ImmutableRole': {
       'roleArn': '*',
@@ -30670,9 +30835,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'assumeRoleAction': '*',
       'policyFragment': '*',
       'principalAccount': '*',
-      'addToPolicy': [
-        '*'
-      ],
       'addToPrincipalPolicy': [
         '*'
       ],
@@ -30688,7 +30850,10 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
       'env': {
         'account': '*',
         'region': '*'
-      }
+      },
+      'addToPolicy': [
+        '*'
+      ]
     },
     'ImportedRole': {
       'roleArn': '*',
@@ -30801,7 +30966,6 @@ export const AWS_CDK_CONSTRUCTOR_PROPS: { [key: string]: any } = {
         'policyFragment': '*',
         'principalAccount': '*'
       },
-      'externalId': '*',
       'externalIds': '*',
       'managedPolicies': {
         'managedPolicyArn': '*'

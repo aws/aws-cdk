@@ -1,0 +1,95 @@
+{
+  "version": "56.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "W3010",
+          "description": "AvailabilityZone: Avoid hardcoding availability zones 'us-east-1a'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Best Practice"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInPrimary1/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInPrimary1Subnet5C380FE6",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInSecondary1/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInSecondary1Subnet62C43D82",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInPrimary2/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInPrimary2SubnetEEEF7613",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInCarrierGradeNat/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInCarrierGradeNatSubnet2F832324",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInSecondary192/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInSecondary192Subnet2DB1C862",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-vpcv2-secondary-cidr-blocks/SubnetInSecondary172/Subnet",
+              "constructFqn": "aws-cdk-lib.aws_ec2.CfnSubnet",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-vpcv2-secondary-cidr-blocks.template.json",
+                "logicalId": "SubnetInSecondary172Subnet41AB8D38",
+                "propertyPaths": [
+                  "Properties.AvailabilityZone"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -80,10 +80,10 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
   /**
    * Returns a Linux GPU build image from AWS Deep Learning Containers.
    *
-   * @param repositoryName the name of the repository,
+   * @param repositoryName - the name of the repository,
    *   for example "pytorch-inference"
-   * @param tag the tag of the image, for example "1.5.0-gpu-py36-cu101-ubuntu16.04"
-   * @param account the AWS account ID where the DLC repository for this region is hosted in.
+   * @param tag - the tag of the image, for example "1.5.0-gpu-py36-cu101-ubuntu16.04"
+   * @param account - the AWS account ID where the DLC repository for this region is hosted in.
    *   In many cases, the CDK can infer that for you, but for some newer region our information
    *   might be out of date; in that case, you can specify the region explicitly using this optional parameter
    * @see https://aws.amazon.com/releasenotes/available-deep-learning-containers-images
@@ -100,8 +100,8 @@ export class LinuxGpuBuildImage implements IBindableBuildImage {
    *
    * @see https://docs.aws.amazon.com/codebuild/latest/userguide/sample-ecr.html
    *
-   * @param repository The ECR repository
-   * @param tag Image tag (default "latest")
+   * @param repository - The ECR repository
+   * @param tag - Image tag (default "latest")
    */
   public static fromEcrRepository(repository: ecr.IRepository, tag: string = 'latest'): IBuildImage {
     return new LinuxGpuBuildImage(repository.repositoryName, tag, repository.env.account);

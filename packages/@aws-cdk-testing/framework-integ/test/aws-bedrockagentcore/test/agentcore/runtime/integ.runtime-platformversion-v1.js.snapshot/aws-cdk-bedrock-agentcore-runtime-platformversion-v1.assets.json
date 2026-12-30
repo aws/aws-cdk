@@ -1,0 +1,50 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "5bb6ed159ceb817f961f39683f24b7940869847fd6a2443c83837864cfef0393": {
+      "displayName": "PlatformVersionVerifier/Code",
+      "source": {
+        "path": "asset.5bb6ed159ceb817f961f39683f24b7940869847fd6a2443c83837864cfef0393",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-b3587027": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "5bb6ed159ceb817f961f39683f24b7940869847fd6a2443c83837864cfef0393.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "6dfa4ab369fd1adf3c5d72055be453308a9dcb88bb9aaa62f013e37288f7f0e4": {
+      "displayName": "aws-cdk-bedrock-agentcore-runtime-platformversion-v1 Template",
+      "source": {
+        "path": "aws-cdk-bedrock-agentcore-runtime-platformversion-v1.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-2a19fc0f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "6dfa4ab369fd1adf3c5d72055be453308a9dcb88bb9aaa62f013e37288f7f0e4.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {
+    "07b7a12398088b7bcbb522169b9566e857f16297486780deac37ac2d1258e1ac": {
+      "displayName": "TestRuntime/AgentRuntimeArtifact",
+      "source": {
+        "directory": "asset.07b7a12398088b7bcbb522169b9566e857f16297486780deac37ac2d1258e1ac",
+        "platform": "linux/arm64"
+      },
+      "destinations": {
+        "current_account-current_region-98b55d71": {
+          "repositoryName": "cdk-hnb659fds-container-assets-${AWS::AccountId}-${AWS::Region}",
+          "imageTag": "07b7a12398088b7bcbb522169b9566e857f16297486780deac37ac2d1258e1ac",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-image-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  }
+}

@@ -242,7 +242,8 @@ export interface TaskDefinitionProps extends CommonTaskDefinitionProps {
   /**
    * The amount (in GiB) of ephemeral storage to be allocated to the task.
    *
-   * Only supported in Fargate platform version 1.4.0 or later.
+   * Only supported in Fargate platform version 1.4.0 or later for Linux tasks,
+   * and platform version 1.0.0 or later for Windows tasks.
    *
    * @default - Undefined, in which case, the task will receive 20GiB ephemeral storage.
    */
@@ -419,7 +420,8 @@ export class TaskDefinition extends TaskDefinitionBase {
   /**
    * The amount (in GiB) of ephemeral storage to be allocated to the task.
    *
-   * Only supported in Fargate platform version 1.4.0 or later.
+   * Only supported in Fargate platform version 1.4.0 or later for Linux tasks,
+   * and platform version 1.0.0 or later for Windows tasks.
    */
   public readonly ephemeralStorageGiB?: number;
 
@@ -465,7 +467,18 @@ export class TaskDefinition extends TaskDefinitionBase {
 
   private _passRoleStatement?: iam.PolicyStatement;
 
-  private runtimePlatform?: RuntimePlatform;
+  /**
+   * The runtime platform (operating system family and CPU architecture) for the task definition,
+   * or `undefined` if none was configured.
+   *
+   * Intentionally public: `runtimePlatform` is already public API as an input prop and on the
+   * underlying L1 `CfnTaskDefinition`, so reading it back from the L2 is deliberate read-parity.
+   */
+  public get runtimePlatform(): RuntimePlatform | undefined {
+    return this._runtimePlatform;
+  }
+
+  private _runtimePlatform?: RuntimePlatform;
 
   private readonly _cpu?: string;
 
@@ -572,7 +585,7 @@ export class TaskDefinition extends TaskDefinitionBase {
       this.checkFargateWindowsBasedTasksSize(props.cpu!, props.memoryMiB!, props.runtimePlatform!);
     }
 
-    this.runtimePlatform = props.runtimePlatform;
+    this._runtimePlatform = props.runtimePlatform;
     this._cpu = props.cpu;
     this._memory = props.memoryMiB;
 
@@ -601,9 +614,9 @@ export class TaskDefinition extends TaskDefinitionBase {
       ephemeralStorage: this.ephemeralStorageGiB ? {
         sizeInGiB: this.ephemeralStorageGiB,
       } : undefined,
-      runtimePlatform: (this.isFargateCompatible || this.isManagedInstancesCompatible) && this.runtimePlatform ? {
-        cpuArchitecture: this.runtimePlatform?.cpuArchitecture?._cpuArchitecture,
-        operatingSystemFamily: this.runtimePlatform?.operatingSystemFamily?._operatingSystemFamily,
+      runtimePlatform: (this.isFargateCompatible || this.isManagedInstancesCompatible) && this._runtimePlatform ? {
+        cpuArchitecture: this._runtimePlatform?.cpuArchitecture?._cpuArchitecture,
+        operatingSystemFamily: this._runtimePlatform?.operatingSystemFamily?._operatingSystemFamily,
       } : undefined,
       enableFaultInjection: props.enableFaultInjection,
     };
@@ -815,7 +828,7 @@ export class TaskDefinition extends TaskDefinitionBase {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant consume rights to
+   * @param grantee - Principal to grant consume rights to
    */
   @MethodMetadata()
   public grantRun(grantee: iam.IGrantable) {
@@ -911,7 +924,7 @@ export class TaskDefinition extends TaskDefinitionBase {
 
   /**
    * Determine the existing port mapping for the provided name.
-   * @param name: port mapping name
+   * @param name - port mapping name
    * @returns PortMapping for the provided name, if it exists.
    */
   @MethodMetadata()
@@ -1271,8 +1284,9 @@ export interface DockerVolumeConfiguration {
 export interface AuthorizationConfig {
   /**
    * The access point ID to use.
-   * If an access point is specified, the root directory value will be
-   * relative to the directory set for the access point.
+   * If an access point is specified, the root directory value specified in the
+   * EFSVolumeConfiguration must either be omitted or set to `/` which will enforce
+   * the path set on the EFS access point.
    * If specified, transit encryption must be enabled in the EFSVolumeConfiguration.
    *
    * @default No id
@@ -1405,7 +1419,7 @@ export interface ITaskDefinitionExtension {
   /**
    * Apply the extension to the given TaskDefinition
    *
-   * @param taskDefinition [disable-awslint:ref-via-interface]
+   * @param taskDefinition - [disable-awslint:ref-via-interface]
    */
   extend(taskDefinition: TaskDefinition): void;
 }

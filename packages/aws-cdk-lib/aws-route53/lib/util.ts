@@ -8,7 +8,7 @@ import { lit } from '../../core/lib/private/literal-string';
  * Validates a zone name is valid by Route53 specific naming rules,
  * and that there is no trailing dot in the name.
  *
- * @param zoneName the zone name to be validated.
+ * @param zoneName - the zone name to be validated.
  * @returns +zoneName+
  * @throws ValidationError if the name is not valid.
  */
@@ -30,8 +30,8 @@ export function validateZoneName(zoneName: string) {
  * This function allows the user to be lazier and offers a nicer experience, by
  * qualifying relative names appropriately:
  *
- * @param providedName the user-specified name of the record.
- * @param zoneName   the fully-qualified name of the zone the record will be created in.
+ * @param providedName - the user-specified name of the record.
+ * @param zoneName - the fully-qualified name of the zone the record will be created in.
  *
  * @returns <ul>
  *        <li>If +providedName+ ends with a +.+, use it as-is</li>

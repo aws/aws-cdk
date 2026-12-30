@@ -321,8 +321,8 @@ export class DomainName extends Resource implements IDomainName {
     const mtlsConfig = this.configureMTLS(props.mtls);
     const resource = new CfnDomainName(this, 'Resource', {
       domainName: props.domainName,
-      certificateArn: edge ? props.certificate.certificateRef.certificateId : undefined,
-      regionalCertificateArn: edge ? undefined : props.certificate.certificateRef.certificateId,
+      certificateArn: edge ? props.certificate.certificateRef.certificateArn : undefined,
+      regionalCertificateArn: edge ? undefined : props.certificate.certificateRef.certificateArn,
       endpointConfiguration: { types: [this.endpointType] },
       mutualTlsAuthentication: mtlsConfig,
       securityPolicy: props.securityPolicy,
@@ -384,8 +384,8 @@ export class DomainName extends Resource implements IDomainName {
    *
    * If you need to create a mapping for a multi-level path use `addApiMapping` instead.
    *
-   * @param targetApi That target API endpoint, requests will be mapped to the deployment stage.
-   * @param options Options for mapping to base path with or without a stage
+   * @param targetApi - That target API endpoint, requests will be mapped to the deployment stage.
+   * @param options - Options for mapping to base path with or without a stage
    */
   @MethodMetadata()
   public addBasePathMapping(targetApi: IRestApiRef, options: BasePathMappingOptions = {}): BasePathMapping {
@@ -415,8 +415,8 @@ export class DomainName extends Resource implements IDomainName {
    * - EndpointType.REGIONAL
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-mappings.html
-   * @param targetStage the target API stage.
-   * @param options Options for mapping to a stage
+   * @param targetStage - the target API stage.
+   * @param options - Options for mapping to a stage
    */
   @MethodMetadata()
   public addApiMapping(targetStage: IStageRef, options: ApiMappingOptions = {}): void {

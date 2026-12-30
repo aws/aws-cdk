@@ -1,4 +1,3 @@
-import { describeDeprecated, testDeprecated } from '@aws-cdk/cdk-build-tools';
 import { evaluateCFN } from './evaluate-cfn';
 import { toCloudFormation } from './util';
 import type { ArnComponents } from '../lib';
@@ -59,68 +58,26 @@ describe('arn', () => {
       'arn:aws-cn:s3:::my-bucket');
   });
 
-  testDeprecated('resourcePathSep can be set to ":" instead of the default "/"', () => {
-    const stack = new Stack();
-
-    const arn = stack.formatArn({
-      service: 'codedeploy',
-      resource: 'application',
-      sep: ':',
-      resourceName: 'WordPress_App',
-    });
-
-    const pseudo = new ScopedAws(stack);
-
-    expect(stack.resolve(arn)).toEqual(
-      stack.resolve(`arn:${pseudo.partition}:codedeploy:${pseudo.region}:${pseudo.accountId}:application:WordPress_App`));
-  });
-
-  testDeprecated('resourcePathSep can be set to "" instead of the default "/"', () => {
-    const stack = new Stack();
-
-    const arn = stack.formatArn({
-      service: 'ssm',
-      resource: 'parameter',
-      sep: '',
-      resourceName: '/parameter-name',
-    });
-
-    const pseudo = new ScopedAws(stack);
-
-    expect(stack.resolve(arn)).toEqual(
-      stack.resolve(`arn:${pseudo.partition}:ssm:${pseudo.region}:${pseudo.accountId}:parameter/parameter-name`));
-  });
-
-  test('fails if resourcePathSep is neither ":" nor "/"', () => {
-    const stack = new Stack();
-
-    expect(() => stack.formatArn({
-      service: 'foo',
-      resource: 'bar',
-      sep: 'x',
-    })).toThrow();
-  });
-
-  describeDeprecated('Arn.parse(s)', () => {
+  describe('Arn.split()', () => {
     describe('fails', () => {
       test('if doesn\'t start with "arn:"', () => {
         const stack = new Stack();
-        expect(() => stack.parseArn('barn:foo:x:a:1:2')).toThrow(/ARNs must start with "arn:".*barn:foo/);
+        expect(() => stack.splitArn('barn:foo:x:a:1:2', ArnFormat.SLASH_RESOURCE_NAME)).toThrow(/ARNs must start with "arn:".*barn:foo/);
       });
 
       test('if the ARN doesnt have enough components', () => {
         const stack = new Stack();
-        expect(() => stack.parseArn('arn:is:too:short')).toThrow(/The `resource` component \(6th component\) of an ARN is required/);
+        expect(() => stack.splitArn('arn:is:too:short', ArnFormat.SLASH_RESOURCE_NAME)).toThrow(/The `resource` component \(6th component\) of an ARN is required/);
       });
 
       test('if "service" is not specified', () => {
         const stack = new Stack();
-        expect(() => stack.parseArn('arn:aws::4:5:6')).toThrow(/The `service` component \(3rd component\) of an ARN is required/);
+        expect(() => stack.splitArn('arn:aws::4:5:6', ArnFormat.SLASH_RESOURCE_NAME)).toThrow(/The `service` component \(3rd component\) of an ARN is required/);
       });
 
       test('if "resource" is not specified', () => {
         const stack = new Stack();
-        expect(() => stack.parseArn('arn:aws:service:::')).toThrow(/The `resource` component \(6th component\) of an ARN is required/);
+        expect(() => stack.splitArn('arn:aws:service:::', ArnFormat.SLASH_RESOURCE_NAME)).toThrow(/The `resource` component \(6th component\) of an ARN is required/);
       });
     });
 
@@ -139,7 +96,6 @@ describe('arn', () => {
           account: 'accountid',
           resource: 'resourcetype',
           resourceName: 'resource',
-          sep: '/',
           arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
         },
         'arn:aws:apigateway:us-east-1::a123456789012bc3de45678901f23a45:/test/mydemoresource/*': {
@@ -148,7 +104,6 @@ describe('arn', () => {
           region: 'us-east-1',
           account: '',
           resource: 'a123456789012bc3de45678901f23a45',
-          sep: ':',
           resourceName: '/test/mydemoresource/*',
           arnFormat: ArnFormat.COLON_RESOURCE_NAME,
         },
@@ -159,7 +114,6 @@ describe('arn', () => {
           account: '123456789012',
           resource: 'environment',
           resourceName: '81e900317347585a0601e04c8d52eaEX',
-          sep: ':',
           arnFormat: ArnFormat.COLON_RESOURCE_NAME,
         },
         'arn:aws:cognito-sync:::identitypool/us-east-1:1a1a1a1a-ffff-1111-9999-12345678:bla': {
@@ -169,7 +123,6 @@ describe('arn', () => {
           partition: 'aws',
           resource: 'identitypool',
           resourceName: 'us-east-1:1a1a1a1a-ffff-1111-9999-12345678:bla',
-          sep: '/',
           arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
           // ToDo: does not work currently, because we split on ':' first, which are present in resourceName here
           checkCfnEncoding: false,
@@ -177,7 +130,6 @@ describe('arn', () => {
         'arn:aws:servicecatalog:us-east-1:123456789012:/applications/0aqmvxvgmry0ecc4mjhwypun6i': {
           resource: 'applications',
           resourceName: '0aqmvxvgmry0ecc4mjhwypun6i',
-          sep: '/',
           service: 'servicecatalog',
           region: 'us-east-1',
           account: '123456789012',
@@ -230,7 +182,7 @@ describe('arn', () => {
     test('a Token with : separator', () => {
       const stack = new Stack();
       const theToken = { Ref: 'SomeParameter' };
-      const parsed = stack.parseArn(new Intrinsic(theToken).toString(), ':');
+      const parsed = stack.splitArn(new Intrinsic(theToken).toString(), ArnFormat.COLON_RESOURCE_NAME);
 
       expect(stack.resolve(parsed.partition)).toEqual({ 'Fn::Select': [1, { 'Fn::Split': [':', theToken] }] });
       expect(stack.resolve(parsed.service)).toEqual({ 'Fn::Select': [2, { 'Fn::Split': [':', theToken] }] });
@@ -238,15 +190,12 @@ describe('arn', () => {
       expect(stack.resolve(parsed.account)).toEqual({ 'Fn::Select': [4, { 'Fn::Split': [':', theToken] }] });
       expect(stack.resolve(parsed.resource)).toEqual({ 'Fn::Select': [5, { 'Fn::Split': [':', theToken] }] });
       expect(stack.resolve(parsed.resourceName)).toEqual({ 'Fn::Select': [6, { 'Fn::Split': [':', theToken] }] });
-      expect(parsed.sep).toEqual(':');
     });
 
     test('a Token with / separator', () => {
       const stack = new Stack();
       const theToken = { Ref: 'SomeParameter' };
-      const parsed = stack.parseArn(new Intrinsic(theToken).toString());
-
-      expect(parsed.sep).toEqual('/');
+      const parsed = stack.splitArn(new Intrinsic(theToken).toString(), ArnFormat.SLASH_RESOURCE_NAME);
 
       expect(stack.resolve(parsed.resource)).toEqual({ 'Fn::Select': [0, { 'Fn::Split': ['/', { 'Fn::Select': [5, { 'Fn::Split': [':', theToken] }] }] }] });
 
@@ -284,11 +233,10 @@ describe('arn', () => {
         account: '123456789012',
         resource: 'role',
         resourceName: 'abc123',
-        sep: '/',
         arnFormat: ArnFormat.SLASH_RESOURCE_NAME,
       };
 
-      expect(stack.parseArn(arn)).toEqual(expected);
+      expect(stack.splitArn(arn, ArnFormat.SLASH_RESOURCE_NAME)).toEqual(expected);
     });
   });
 
@@ -319,12 +267,12 @@ describe('arn', () => {
     });
   });
 
-  testDeprecated('parse other fields if only some are tokens', () => {
+  test('parse other fields if only some are tokens', () => {
     // GIVEN
     const stack = new Stack();
 
     // WHEN
-    const parsed = stack.parseArn(`arn:${Aws.PARTITION}:iam::123456789012:role/S3Access`);
+    const parsed = stack.splitArn(`arn:${Aws.PARTITION}:iam::123456789012:role/S3Access`, ArnFormat.SLASH_RESOURCE_NAME);
 
     // THEN
     expect(stack.resolve(parsed.partition)).toEqual({ Ref: 'AWS::Partition' });
@@ -333,6 +281,5 @@ describe('arn', () => {
     expect(stack.resolve(parsed.account)).toEqual('123456789012');
     expect(stack.resolve(parsed.resource)).toEqual('role');
     expect(stack.resolve(parsed.resourceName)).toEqual('S3Access');
-    expect(parsed.sep).toEqual('/');
   });
 });

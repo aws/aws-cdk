@@ -3,7 +3,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as s3tables from 'aws-cdk-lib/aws-s3tables';
 import type { IResource, ITaggableV2, RemovalPolicy, TagManager } from 'aws-cdk-lib/core';
-import { Resource, UnscopedValidationError, Token } from 'aws-cdk-lib/core';
+import { Lazy, Names, Resource, UnscopedValidationError, Token } from 'aws-cdk-lib/core';
 import { memoizedGetter, lit } from 'aws-cdk-lib/core/lib/helpers-internal';
 import { addConstructMetadata } from 'aws-cdk-lib/core/lib/metadata-resource';
 import { propertyInjectable } from 'aws-cdk-lib/core/lib/prop-injectable';
@@ -56,7 +56,7 @@ export interface ITableBucket extends IResource {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param statement the policy statement to be added to the bucket's
+   * @param statement - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -73,8 +73,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow read permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow read permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantRead(identity: iam.IGrantable, tableId: string): iam.Grant;
 
@@ -85,8 +85,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to encrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow write permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow write permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantWrite(identity: iam.IGrantable, tableId: string): iam.Grant;
 
@@ -97,8 +97,8 @@ export interface ITableBucket extends IResource {
    * If encryption is used, permission to use the key to encrypt/decrypt the contents
    * of the bucket will also be granted to the same principal.
    *
-   * @param identity The principal to allow read and write permissions to
-   * @param tableId Allow the permissions to all tables using '*' or to single table by its unique ID.
+   * @param identity - The principal to allow read and write permissions to
+   * @param tableId - Allow the permissions to all tables using '*' or to single table by its unique ID.
    */
   grantReadWrite(identity: iam.IGrantable, tableId: string): iam.Grant;
 }
@@ -163,6 +163,29 @@ export enum RequestMetricsStatus {
 }
 
 /**
+ * Storage class for S3 Tables.
+ *
+ * Determines the storage tier used for table data, allowing optimization
+ * for different access patterns and cost profiles.
+ */
+export enum StorageClass {
+  /**
+   * Standard storage class for frequently accessed data.
+   *
+   * Use this for tables with consistent, high-frequency access patterns.
+   */
+  STANDARD = 'STANDARD',
+
+  /**
+   * Intelligent-Tiering storage class that automatically moves data between access tiers.
+   *
+   * Use this for tables with unknown or changing access patterns to optimize costs
+   * while maintaining performance for frequently accessed data.
+   */
+  INTELLIGENT_TIERING = 'INTELLIGENT_TIERING',
+}
+
+/**
  * Controls Server Side Encryption (SSE) for this TableBucket.
  */
 export enum TableBucketEncryption {
@@ -210,7 +233,7 @@ abstract class TableBucketBase extends Resource implements ITableBucket {
    * attached, let alone to re-use that policy to add more statements to it.
    * So it's safest to do nothing in these cases.
    *
-   * @param statement the policy statement to be added to the bucket's
+   * @param statement - the policy statement to be added to the bucket's
    * policy.
    * @returns metadata about the execution of this method. If the policy
    * was not added, the value of `statementAdded` will be `false`. You
@@ -311,13 +334,21 @@ abstract class TableBucketBase extends Resource implements ITableBucket {
 export interface TableBucketProps {
   /**
    * Name of the S3 TableBucket.
-   * @link https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html#table-buckets-naming-rules
+   * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets-naming.html#table-buckets-naming-rules
+   *
+   * When omitted, the auto-generated name is derived from the construct path and is
+   * therefore not stable across stack or construct renames — pass an explicit name
+   * when you need a fixed identifier across deployments.
+   *
+   * @default - generated by CDK from the stack and construct path.
    */
-  readonly tableBucketName: string;
+  readonly tableBucketName?: string;
 
   /**
    * Unreferenced file removal settings for the S3 TableBucket.
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html
+   *
+   * See {@link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3tables-tablebucket-unreferencedfileremoval.html}
+   *
    * @default Enabled with default values
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-table-buckets-maintenance.html
    */
@@ -374,6 +405,16 @@ export interface TableBucketProps {
    * @default - Request metrics are disabled
    */
   readonly requestMetricsStatus?: RequestMetricsStatus;
+
+  /**
+   * The storage class for the table bucket.
+   *
+   * Determines the storage tier used for table data, allowing optimization
+   * for different access patterns and cost profiles.
+   *
+   * @default - STANDARD storage class
+   */
+  readonly storageClass?: StorageClass;
 }
 
 /**
@@ -419,7 +460,6 @@ export interface TableBucketAttributes {
  *
  * This bucket may not yet have all features that exposed by the underlying CfnTableBucket.
  *
- * @stateful
  * @example
  * const sampleTableBucket = new TableBucket(scope, 'ExampleTableBucket', {
  *   tableBucketName: 'example-bucket',
@@ -439,9 +479,9 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Defines a TableBucket construct from an external table bucket ARN.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param tableBucketArn Amazon Resource Name (arn) of the table bucket
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param tableBucketArn - Amazon Resource Name (arn) of the table bucket
    */
   public static fromTableBucketArn(scope: Construct, id: string, tableBucketArn: string): ITableBucket {
     return TableBucket.fromTableBucketAttributes(scope, id, { tableBucketArn });
@@ -450,9 +490,9 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Defines a TableBucket construct that represents an external table bucket.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `TableBucketAttributes` object. Can be manually created.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `TableBucketAttributes` object. Can be manually created.
    */
   public static fromTableBucketAttributes(
     scope: Construct,
@@ -488,7 +528,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
   /**
    * Throws an exception if the given table bucket name is not valid.
    *
-   * @param bucketName name of the bucket.
+   * @param bucketName - name of the bucket.
    */
   public static validateTableBucketName(
     bucketName: string | undefined,
@@ -545,7 +585,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
 
   /**
    * Throws an exception if the given unreferencedFileRemovalProperty is not valid.
-   * @param unreferencedFileRemoval configuration for the table bucket
+   * @param unreferencedFileRemoval - configuration for the table bucket
    */
   public static validateUnreferencedFileRemoval(
     unreferencedFileRemoval?: UnreferencedFileRemoval,
@@ -610,9 +650,15 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
 
   protected autoCreatePolicy: boolean = true;
 
-  constructor(scope: Construct, id: string, props: TableBucketProps) {
+  constructor(scope: Construct, id: string, props: TableBucketProps = {}) {
     super(scope, id, {
-      physicalName: props.tableBucketName,
+      physicalName: props.tableBucketName ?? Lazy.string({
+        produce: () => Names.uniqueResourceName(this, {
+          maxLength: 63,
+          allowedSpecialCharacters: '-',
+          separator: '-',
+        }).toLowerCase(),
+      }),
     });
 
     // Enhanced CDK Analytics Telemetry
@@ -624,7 +670,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
     this.encryptionKey = encryptionKey;
 
     this.resource = new s3tables.CfnTableBucket(this, id, {
-      tableBucketName: props.tableBucketName,
+      tableBucketName: this.physicalName,
       unreferencedFileRemoval: {
         ...props.unreferencedFileRemoval,
         noncurrentDays: props.unreferencedFileRemoval?.noncurrentDays,
@@ -632,6 +678,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
       },
       encryptionConfiguration: bucketEncryption,
       metricsConfiguration: props.requestMetricsStatus ? { status: props.requestMetricsStatus } : undefined,
+      storageClassConfiguration: props.storageClass ? { storageClass: props.storageClass } : undefined,
     });
 
     this.cdkTagManager = this.resource.cdkTagManager;
@@ -694,7 +741,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
           description: `Created by ${this.node.path}`,
           enableKeyRotation: true,
         });
-        this.allowTablesMaintenanceAccessToKey(key, props.tableBucketName);
+        this.allowTablesMaintenanceAccessToKey(key, this.physicalName);
       }
       return {
         bucketEncryption: {
@@ -723,7 +770,7 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
    * Allowlist S3 Tables Maintenance to access this table bucket's encryption key
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html
-   * @param encryptionKey The key to provide access to
+   * @param encryptionKey - The key to provide access to
    */
   private allowTablesMaintenanceAccessToKey(encryptionKey: kms.IKey, tableBucketName: string) {
     const region = this.stack.region;
@@ -749,4 +796,3 @@ export class TableBucket extends TableBucketBase implements ITaggableV2 {
     }));
   }
 }
-

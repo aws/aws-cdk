@@ -44,7 +44,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {
@@ -180,7 +180,7 @@ describe('IAM Role.fromRoleArn', () => {
           let addToPolicyResult: boolean;
 
           beforeEach(() => {
-            addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+            addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
           });
 
           test('returns true', () => {
@@ -255,7 +255,7 @@ describe('IAM Role.fromRoleArn', () => {
           let addToPolicyResult: boolean;
 
           beforeEach(() => {
-            addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+            addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
           });
 
           test('pretends to succeed', () => {
@@ -342,7 +342,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('pretends to succeed', () => {
@@ -381,7 +381,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('pretends to fail', () => {
@@ -497,7 +497,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {
@@ -556,7 +556,7 @@ describe('IAM Role.fromRoleArn', () => {
         let addToPolicyResult: boolean;
 
         beforeEach(() => {
-          addToPolicyResult = importedRole.addToPolicy(somePolicyStatement());
+          addToPolicyResult = importedRole.addToPrincipalPolicy(somePolicyStatement()).statementAdded;
         });
 
         test('returns true', () => {
@@ -692,7 +692,7 @@ test('Role.fromRoleName with no options ', () => {
 function somePolicyStatement() {
   return new PolicyStatement({
     actions: ['s3:*'],
-    resources: ['xyz'],
+    resources: ['arn:aws:s3:::my-bucket'],
   });
 }
 
@@ -730,7 +730,7 @@ function _assertStackContainsPolicyResource(stack: Stack, roleNames: any[], name
         {
           Action: 's3:*',
           Effect: 'Allow',
-          Resource: 'xyz',
+          Resource: 'arn:aws:s3:::my-bucket',
         },
       ],
     },

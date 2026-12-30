@@ -1,0 +1,145 @@
+{
+  "/integ-https-redirect-same-region": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-https-redirect-same-region.template.json"
+    }
+  ],
+  "/integ-https-redirect-same-region/AWSCloudFrontPartitionHostedZoneIdMap": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AWSCloudFrontPartitionHostedZoneIdMap"
+    }
+  ],
+  "/integ-https-redirect-same-region/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-https-redirect-same-region/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectCertificate": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "domainName": "*",
+        "subjectAlternativeNames": "*",
+        "validation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::F3037": "Duplicate domain names in subjectAlternativeNames exist for historical reasons"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at new Certificate (/aws-cdk/packages/aws-cdk-lib/aws-certificatemanager/lib/certificate.js:261:47)",
+        "    at HttpsRedirect.createCertificate (/aws-cdk/packages/aws-cdk-lib/aws-route53-patterns/lib/website-redirect.js:144:20)",
+        "    at new HttpsRedirect (/aws-cdk/packages/aws-cdk-lib/aws-route53-patterns/lib/website-redirect.js:42:56)",
+        "    at <anonymous> (/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-route53-patterns/test/integ.hosted-redirect-same-region.js:29:18)",
+        "    ...node internals..."
+      ]
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectBucket": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "websiteRedirect": {
+          "hostName": "*",
+          "protocol": "https"
+        },
+        "removalPolicy": "destroy",
+        "blockPublicAccess": "*"
+      }
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectDistribution": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "defaultRootObject": "*",
+        "defaultBehavior": {
+          "origin": "*",
+          "viewerProtocolPolicy": "redirect-to-https"
+        },
+        "domainNames": "*",
+        "certificate": "*",
+        "comment": "*",
+        "priceClass": "PriceClass_All"
+      }
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectAliasRecorde7728a": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "recordName": "*",
+        "zone": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "recordName": "*",
+        "zone": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectAliasRecordSixe7728a": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "recordName": "*",
+        "zone": "*",
+        "target": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "recordName": "*",
+        "zone": "*",
+        "target": "*"
+      }
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectCertificate/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "redirectRedirectCertificateD6C59F7F"
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectBucket/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "redirectRedirectBucketAA44E2FE"
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectDistribution/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "redirectRedirectDistribution5423F951"
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectAliasRecorde7728a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "redirectRedirectAliasRecorde7728a9F2A656C"
+    }
+  ],
+  "/integ-https-redirect-same-region/redirect/RedirectAliasRecordSixe7728a/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "redirectRedirectAliasRecordSixe7728a9391F03E"
+    }
+  ]
+}

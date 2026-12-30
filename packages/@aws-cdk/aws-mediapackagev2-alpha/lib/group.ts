@@ -55,8 +55,8 @@ export interface IChannelGroup extends IResource, IChannelGroupRef {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric.
-   * @param props metric options.
+   * @param metricName - name of the metric.
+   * @param props - metric options.
    */
   metric(metricName: string, props?: MetricOptions): Metric;
 
@@ -278,8 +278,8 @@ abstract class ChannelGroupBase extends Resource implements IChannelGroup {
   /**
    * Create a CloudWatch metric.
    *
-   * @param metricName name of the metric.
-   * @param props metric options.
+   * @param metricName - name of the metric.
+   * @param props - metric options.
    */
   public metric(metricName: string, props?: MetricOptions): Metric {
     return new Metric({

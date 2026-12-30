@@ -36,7 +36,7 @@ export interface IOidcProvider extends IResource, IOIDCProviderRef {
 
   /**
    * Alias for `oidcProviderIssuer` to maintain backwards compatibility for
-   * constructs which accept `iam.IOpenIdConnectProvider.
+   * constructs which accept `iam.IOpenIdConnectProvider`.
    *
    * Use `oidcProviderIssuer` instead. This property exists for backward compatibility with existing constructs as migrating between the 2 constructs (OpenIdConnectProvider and OidcProviderNative) is not reasonably feasible as it requires a manual step (cdk import) since the resource type is changing between OpenIdConnectProvider and OidcProviderNative.
    */
@@ -131,7 +131,7 @@ export interface OidcProviderNativeProps {
  * requires access to AWS resources, but you don't want to create custom sign-in
  * code or manage your own user identities.
  *
- * @see http://openid.net/connect
+ * @see https://openid.net/connect
  * @see https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html
  *
  * @resource AWS::IAM::OIDCProvider
@@ -143,9 +143,9 @@ export class OidcProviderNative extends Resource implements IOidcProvider {
 
   /**
    * Imports an Open ID connect provider from an ARN.
-   * @param scope The definition scope
-   * @param id ID of the construct
-   * @param oidcProviderArn the ARN to import
+   * @param scope - The definition scope
+   * @param id - ID of the construct
+   * @param oidcProviderArn - the ARN to import
    */
   public static fromOidcProviderArn(
     scope: Construct,
@@ -191,9 +191,9 @@ export class OidcProviderNative extends Resource implements IOidcProvider {
 
   /**
    * Defines a Native OpenID Connect provider.
-   * @param scope The definition scope
-   * @param id Construct ID
-   * @param props Initialization properties
+   * @param scope - The definition scope
+   * @param id - Construct ID
+   * @param props - Initialization properties
    */
   public constructor(
     scope: Construct,

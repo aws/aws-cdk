@@ -1,0 +1,138 @@
+{
+  "/AlarmMuteRuleIntegrationTest": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AlarmMuteRuleIntegrationTest.template.json"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "metric": {
+          "warnings": "*",
+          "warningsV2": "*"
+        },
+        "threshold": "*",
+        "evaluationPeriods": "*"
+      }
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "metric": {
+          "warnings": "*",
+          "warningsV2": "*"
+        },
+        "threshold": "*",
+        "evaluationPeriods": "*"
+      }
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/MuteRule2": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "alarms": "*",
+        "schedule": "*",
+        "duration": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addAlarm": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addAlarm": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Alarm1F9009D71"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm1/MuteRule1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "alarmMuteRuleName": "*",
+        "description": "*",
+        "schedule": "*",
+        "duration": "*",
+        "start": {
+          "year": "*",
+          "month": "*",
+          "day": "*",
+          "hour": "*",
+          "minute": "*"
+        },
+        "expire": {
+          "year": "*",
+          "month": "*",
+          "day": "*",
+          "hour": "*",
+          "minute": "*"
+        },
+        "alarms": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addAlarm": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addAlarm": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Alarm2A7122E13"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/MuteRule2/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "MuteRule239F86ED4"
+    }
+  ],
+  "/AlarmMuteRuleIntegrationTest/Alarm1/MuteRule1/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Alarm1MuteRule1710E45B5"
+    }
+  ]
+}

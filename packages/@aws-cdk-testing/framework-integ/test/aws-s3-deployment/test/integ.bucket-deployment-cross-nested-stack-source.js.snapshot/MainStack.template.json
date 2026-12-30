@@ -54,7 +54,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/f288beb7b80873ab2d738cf5106a62e131d5aa3032132af3fcfc5270a3881d7c.json"
+       "/8c989c9d3ff69220d671b2b080988d785c5ee84e80c89ee9c53c49bdb6c48bad.json"
       ]
      ]
     }

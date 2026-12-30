@@ -1,31 +1,32 @@
 {
-  "version": "53.0.0",
+  "version": "56.0.0",
   "files": {
-    "cacbae65717103d06f41c1e2d810143b3469d00294d9bbef4b39a6bce1660214": {
+    "107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0": {
       "displayName": "AWS679f53fac002430cb0da5b7982bd2287/Code",
       "source": {
-        "path": "asset.cacbae65717103d06f41c1e2d810143b3469d00294d9bbef4b39a6bce1660214",
-        "packaging": "zip"
+        "path": "asset.107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "12345678-test-region-fd8ea829": {
+        "12345678-test-region-b076e17d": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "cacbae65717103d06f41c1e2d810143b3469d00294d9bbef4b39a6bce1660214.zip",
+          "objectKey": "107fad8963264825cc449bcfac9d72effef186dd868b2c29670e8eb13ddcaee0.zip",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }
       }
     },
-    "bf52a107f89e74715af012cbfc453d9b0075dfec6d9535a074f2698543511b9f": {
+    "08f52ee7a79b472ea5a5bc6d4187ace494c12d42686d2860c7765159c47dfd40": {
       "displayName": "aws-cdk-msk-express-integ Template",
       "source": {
         "path": "aws-cdk-msk-express-integ.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "12345678-test-region-41b79fb1": {
+        "12345678-test-region-93968991": {
           "bucketName": "cdk-hnb659fds-assets-12345678-test-region",
-          "objectKey": "bf52a107f89e74715af012cbfc453d9b0075dfec6d9535a074f2698543511b9f.json",
+          "objectKey": "08f52ee7a79b472ea5a5bc6d4187ace494c12d42686d2860c7765159c47dfd40.json",
           "region": "test-region",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::12345678:role/cdk-hnb659fds-file-publishing-role-12345678-test-region"
         }

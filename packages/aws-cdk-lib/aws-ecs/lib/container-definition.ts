@@ -55,8 +55,8 @@ export abstract class Secret {
    * Creates a environment variable value from a secret stored in AWS Secrets
    * Manager.
    *
-   * @param secret the secret stored in AWS Secrets Manager
-   * @param field the name of the field with the value that you want to set as
+   * @param secret - the secret stored in AWS Secrets Manager
+   * @param field - the name of the field with the value that you want to set as
    * the environment variable value. Only values in JSON format are supported.
    * If you do not specify a JSON field, then the full content of the secret is
    * used.
@@ -73,9 +73,9 @@ export abstract class Secret {
    * Creates a environment variable value from a secret stored in AWS Secrets
    * Manager.
    *
-   * @param secret the secret stored in AWS Secrets Manager
-   * @param versionInfo the version information to reference the secret
-   * @param field the name of the field with the value that you want to set as
+   * @param secret - the secret stored in AWS Secrets Manager
+   * @param versionInfo - the version information to reference the secret
+   * @param field - the name of the field with the value that you want to set as
    * the environment variable value. Only values in JSON format are supported.
    * If you do not specify a JSON field, then the full content of the secret is
    * used.
@@ -115,7 +115,7 @@ export interface ContainerDefinitionOptions {
    *
    * This string is passed directly to the Docker daemon.
    * Images in the Docker Hub registry are available by default.
-   * Other repositories are specified with either repository-url/image:tag or repository-url/image@digest.
+   * Other repositories are specified with either repository-url/image:tag or `repository-url/image@digest`.
    * TODO: Update these to specify using classes of IContainerImage
    */
   readonly image: ContainerImage;
@@ -942,7 +942,7 @@ export class ContainerDefinition extends Construct {
   /**
    * Render this container definition to a CloudFormation object
    *
-   * @param _taskDefinition [disable-awslint:ref-via-interface] (unused but kept to avoid breaking change)
+   * @param _taskDefinition - [disable-awslint:ref-via-interface] (unused but kept to avoid breaking change)
    */
   public renderContainerDefinition(_taskDefinition?: TaskDefinition): CfnTaskDefinition.ContainerDefinitionProperty {
     return {
