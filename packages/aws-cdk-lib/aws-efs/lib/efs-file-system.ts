@@ -6,8 +6,8 @@ import { CfnFileSystem, CfnMountTarget } from './efs.generated';
 import * as ec2 from '../../aws-ec2';
 import * as iam from '../../aws-iam';
 import type * as kms from '../../aws-kms';
-import type { RemovalPolicy, Size } from '../../core';
-import { ArnFormat, FeatureFlags, Names, Resource, Stack, Tags, Token, ValidationError } from '../../core';
+import type { Size } from '../../core';
+import { Annotations, ArnFormat, FeatureFlags, Names, RemovalPolicy, Resource, Stack, Tags, Token, ValidationError } from '../../core';
 import type { IBox } from '../../core/lib/helpers-internal';
 import { Box } from '../../core/lib/helpers-internal';
 import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
@@ -296,6 +296,11 @@ export interface FileSystemProps {
 
   /**
    * Whether to enable automatic backups for the file system.
+   *
+   * If this is enabled and `removalPolicy` is `RemovalPolicy.DESTROY`, deleting the file system
+   * does not delete its automatic backup recovery points in the `aws/efs/automatic-backup-vault`.
+   * They remain until their retention expires and cannot be deleted manually. Disable automatic
+   * backups before deleting the file system if you do not want the recovery points to remain.
    *
    * @default false
    */
@@ -880,6 +885,16 @@ export class FileSystem extends FileSystemBase {
       replicationConfiguration,
     });
     this._resource.applyRemovalPolicy(props.removalPolicy);
+
+    if (props.enableAutomaticBackups && props.removalPolicy === RemovalPolicy.DESTROY) {
+      Annotations.of(this).addWarningV2('@aws-cdk/aws-efs:automaticBackupsRemainAfterDestroy',
+        'enableAutomaticBackups is enabled and removalPolicy is DESTROY. ' +
+        'Deleting the file system will not delete its automatic backup recovery points ' +
+        'in the aws/efs/automatic-backup-vault; they remain until their retention expires ' +
+        'and cannot be deleted manually. Disable automatic backups before deleting the ' +
+        'file system if you do not want the recovery points to remain.',
+      );
+    }
 
     this.fileSystemId = this._resource.ref;
     this.fileSystemArn = this._resource.attrArn;
