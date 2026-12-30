@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "AccessLogsBucketOwnerEnforcedTest/DefaultTest": {
+      "stacks": [
+        "aws-cdk-s3-access-logs-bucket-owner-enforced"
+      ],
+      "assertionStack": "AccessLogsBucketOwnerEnforcedTest/DefaultTest/DeployAssert",
+      "assertionStackName": "AccessLogsBucketOwnerEnforcedTestDefaultTestDeployAssert060F9345"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

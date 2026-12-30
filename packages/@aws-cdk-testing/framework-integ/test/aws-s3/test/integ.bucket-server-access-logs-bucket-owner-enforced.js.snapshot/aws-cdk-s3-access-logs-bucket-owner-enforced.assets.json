@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "46632c7bc0db720152e8e970d6d36315bb1eeb3aa89ac47a59d1ba91b01574b4": {
+      "displayName": "aws-cdk-s3-access-logs-bucket-owner-enforced Template",
+      "source": {
+        "path": "aws-cdk-s3-access-logs-bucket-owner-enforced.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-f40da93d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "46632c7bc0db720152e8e970d6d36315bb1eeb3aa89ac47a59d1ba91b01574b4.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

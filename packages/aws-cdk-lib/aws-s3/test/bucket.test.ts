@@ -3814,6 +3814,107 @@ describe('bucket', () => {
     });
   });
 
+  describe('log delivery to a bucket with ObjectOwnership="BucketOwnerEnforced" when feature flag is disabled', () => {
+    test('uses a bucket policy instead of an ACL', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      stack.node.setContext(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, false);
+
+      // WHEN
+      const accessLogBucket = new s3.Bucket(stack, 'AccessLogs', {
+        bucketName: 'mylogbucket',
+        objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
+      });
+      const bucket = new s3.Bucket(stack, 'MyBucket', {
+        serverAccessLogsBucket: accessLogBucket,
+        serverAccessLogsPrefix: 'hello',
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::S3::Bucket', {
+        BucketName: 'mylogbucket',
+        AccessControl: Match.absent(),
+        OwnershipControls: {
+          Rules: [{ ObjectOwnership: 'BucketOwnerEnforced' }],
+        },
+      });
+      template.hasResourceProperties('AWS::S3::BucketPolicy', {
+        Bucket: stack.resolve(accessLogBucket.bucketName),
+        PolicyDocument: {
+          Statement: [{
+            Effect: 'Allow',
+            Principal: { Service: 'logging.s3.amazonaws.com' },
+            Action: 's3:PutObject',
+            Resource: stack.resolve(`${accessLogBucket.bucketArn}/hello*`),
+            Condition: {
+              ArnLike: { 'aws:SourceArn': stack.resolve(bucket.bucketArn) },
+              StringEquals: { 'aws:SourceAccount': { Ref: 'AWS::AccountId' } },
+            },
+          }],
+        },
+      });
+    });
+
+    test('uses a bucket policy when the bucket logs to itself', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      stack.node.setContext(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, false);
+
+      // WHEN
+      const bucket = new s3.Bucket(stack, 'MyBucket', {
+        objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
+        serverAccessLogsPrefix: 'hello',
+      });
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.hasResourceProperties('AWS::S3::Bucket', {
+        AccessControl: Match.absent(),
+      });
+      template.hasResourceProperties('AWS::S3::BucketPolicy', {
+        Bucket: stack.resolve(bucket.bucketName),
+        PolicyDocument: {
+          Statement: [Match.objectLike({
+            Effect: 'Allow',
+            Principal: { Service: 'logging.s3.amazonaws.com' },
+            Action: 's3:PutObject',
+            Resource: stack.resolve(`${bucket.bucketArn}/hello*`),
+          })],
+        },
+      });
+    });
+  });
+
+  test.each([
+    s3.ObjectOwnership.OBJECT_WRITER,
+    s3.ObjectOwnership.BUCKET_OWNER_PREFERRED,
+  ])('Log bucket with ObjectOwnership="%s" still uses the ACL when feature flag is disabled', (objectOwnership) => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    stack.node.setContext(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY, false);
+
+    // WHEN
+    const accessLogBucket = new s3.Bucket(stack, 'AccessLogs', {
+      bucketName: 'mylogbucket',
+      objectOwnership,
+    });
+    new s3.Bucket(stack, 'MyBucket', {
+      serverAccessLogsBucket: accessLogBucket,
+    });
+
+    // THEN
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::S3::Bucket', {
+      BucketName: 'mylogbucket',
+      AccessControl: 'LogDeliveryWrite',
+      OwnershipControls: {
+        Rules: [{ ObjectOwnership: objectOwnership }],
+      },
+    });
+    template.resourceCountIs('AWS::S3::BucketPolicy', 0);
+  });
+
   test('ObjectOwnership is configured when AccessControl is set', () => {
     // GIVEN
     const stack = new cdk.Stack();

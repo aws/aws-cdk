@@ -3345,14 +3345,16 @@ export class Bucket extends BucketBase {
 
   /**
    * Allows Log Delivery to the S3 bucket, using a Bucket Policy if the relevant feature
-   * flag is enabled, otherwise the canned ACL is used.
+   * flag is enabled or if ACLs are disabled on this bucket (`BUCKET_OWNER_ENFORCED`),
+   * otherwise the canned ACL is used.
    *
    * If log delivery is to be allowed using the ACL and an ACL has already been set, this fails.
    *
    * @see https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-server-access-logging.html
    */
   private allowLogDelivery(from: IBucket, prefix?: string) {
-    if (FeatureFlags.of(this).isEnabled(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY)) {
+    if (FeatureFlags.of(this).isEnabled(cxapi.S3_SERVER_ACCESS_LOGS_USE_BUCKET_POLICY)
+      || this.objectOwnership === ObjectOwnership.BUCKET_OWNER_ENFORCED) {
       let conditions = undefined;
       // The conditions for the bucket policy can be applied only when the buckets are in
       // the same stack and a concrete bucket instance (not imported). Otherwise, the
