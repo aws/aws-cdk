@@ -414,8 +414,8 @@ enum CompoundOperator {
 class VariableComparison extends Condition {
   constructor(private readonly variable: string, private readonly comparisonOperator: ComparisonOperator, private readonly value: any) {
     super();
-    if (!/^\$|(\$[.[])/.test(variable)) {
-      throw new UnscopedValidationError(lit`InvalidVariableReference`, `Variable reference must be '$', start with '$.', or start with '$[', got '${variable}'`);
+    if (!variable.startsWith('$')) {
+      throw new UnscopedValidationError(lit`InvalidVariableReference`, `Variable reference must start with '$' (for example '$', '$.field', '$[0]', '$$.Execution.Id' or '$variableName'), got '${variable}'`);
     }
   }
 
