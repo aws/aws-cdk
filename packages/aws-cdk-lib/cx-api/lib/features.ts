@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const STEPFUNCTIONS_TASKS_DYNAMO_REJECT_UNSUPPORTED_INTEGRATION_PATTERN = '@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,28 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [STEPFUNCTIONS_TASKS_DYNAMO_REJECT_UNSUPPORTED_INTEGRATION_PATTERN]: {
+    type: FlagType.ApiDefault,
+    summary: 'When enabled, DynamoDB tasks throw an error for an integration pattern other than REQUEST_RESPONSE',
+    detailsMd: `
+      The \`DynamoGetItem\`, \`DynamoPutItem\`, \`DynamoUpdateItem\` and \`DynamoDeleteItem\` tasks use the Step Functions
+      optimized integration for DynamoDB, which only supports the Request Response integration pattern. The tasks always
+      render the Request Response resource ARN, so with the \`RUN_JOB\` or \`WAIT_FOR_TASK_TOKEN\` pattern the task still
+      ends when the DynamoDB call returns and does not wait for a task token.
+
+      When this feature flag is enabled, these tasks throw an error when \`integrationPattern\` is \`RUN_JOB\` or
+      \`WAIT_FOR_TASK_TOKEN\`. When this feature flag is disabled, they add a warning and ignore the pattern. The error
+      is behind a flag because apps that set one of these patterns synthesize and deploy today.
+
+      This flag does not change the synthesized template. To call DynamoDB and wait for a task token, use
+      \`CallAwsService\` with \`service: 'dynamodb'\`.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Remove the `integrationPattern` property from the DynamoDB task, or set it to `IntegrationPattern.REQUEST_RESPONSE`. The synthesized template does not change.',
   },
 };
 

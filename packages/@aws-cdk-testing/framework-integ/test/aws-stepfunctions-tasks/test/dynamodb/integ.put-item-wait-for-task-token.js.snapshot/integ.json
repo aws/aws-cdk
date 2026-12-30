@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "PutItemWaitForTaskTokenInteg/DefaultTest": {
+      "stacks": [
+        "aws-stepfunctions-tasks-dynamodb-put-item-wait-for-task-token-integ"
+      ],
+      "assertionStack": "PutItemWaitForTaskTokenInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "PutItemWaitForTaskTokenIntegDefaultTestDeployAssertD31988AB"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

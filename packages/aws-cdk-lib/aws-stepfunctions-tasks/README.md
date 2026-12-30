@@ -683,6 +683,33 @@ If you are using an imported project, you must ensure that the project is alread
 You can call DynamoDB APIs from a `Task` state.
 Read more about calling DynamoDB APIs [here](https://docs.aws.amazon.com/step-functions/latest/dg/connect-ddb.html)
 
+The DynamoDB tasks use the Step Functions optimized integration for DynamoDB, which only supports the
+`IntegrationPattern.REQUEST_RESPONSE` integration pattern. To call DynamoDB and wait for a task token,
+use `CallAwsService`, which uses the AWS SDK integration:
+
+```ts
+declare const myTable: dynamodb.Table;
+new tasks.CallAwsService(this, 'PutItemAndWait', {
+  service: 'dynamodb',
+  action: 'putItem',
+  parameters: {
+    TableName: myTable.tableName,
+    Item: {
+      MessageId: { S: 'message-007' },
+      TaskToken: { S: sfn.JsonPath.taskToken },
+    },
+  },
+  iamResources: [myTable.tableArn],
+  integrationPattern: sfn.IntegrationPattern.WAIT_FOR_TASK_TOKEN,
+});
+```
+
+Express workflows do not support the `WAIT_FOR_TASK_TOKEN` integration pattern.
+
+`cdk init` enables the `@aws-cdk/aws-stepfunctions-tasks:dynamoRejectUnsupportedIntegrationPattern` feature flag in
+new apps, and a DynamoDB task with `RUN_JOB` or `WAIT_FOR_TASK_TOKEN` then throws an error. When the flag is not set
+or is `false`, the task adds a warning and runs with the Request Response pattern.
+
 ### GetItem
 
 The [GetItem](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_GetItem.html) operation returns a set of attributes for the item with the given primary key.
