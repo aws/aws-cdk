@@ -2168,10 +2168,34 @@ export class OracleEngineVersion {
   public static readonly VER_19_0_0_0_2024_10_R1 = OracleEngineVersion.of('19.0.0.0.ru-2024-10.rur-2024-10.r1', '19');
   /** Version "19.0.0.0.ru-2025-01.rur-2025-01.r1". */
   public static readonly VER_19_0_0_0_2025_01_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-01.rur-2025-01.r1', '19');
+  /** Version "19.0.0.0.ru-2025-01.rur-2025-01.r2". */
+  public static readonly VER_19_0_0_0_2025_01_R2 = OracleEngineVersion.of('19.0.0.0.ru-2025-01.rur-2025-01.r2', '19');
+  /** Version "19.0.0.0.ru-2025-04.rur-2025-04.r1". */
+  public static readonly VER_19_0_0_0_2025_04_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-04.rur-2025-04.r1', '19');
   /** Version "19.0.0.0.ru-2025-07.rur-2025-07.r1". */
   public static readonly VER_19_0_0_0_2025_07_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-07.rur-2025-07.r1', '19');
   /** Version "19.0.0.0.ru-2025-10.rur-2025-10.r1". */
   public static readonly VER_19_0_0_0_2025_10_R1 = OracleEngineVersion.of('19.0.0.0.ru-2025-10.rur-2025-10.r1', '19');
+  /** Version "19.0.0.0.ru-2026-01.rur-2026-01.r1". */
+  public static readonly VER_19_0_0_0_2026_01_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-01.rur-2026-01.r1', '19');
+  /** Version "19.0.0.0.ru-2026-01.rur-2026-01.r2". */
+  public static readonly VER_19_0_0_0_2026_01_R2 = OracleEngineVersion.of('19.0.0.0.ru-2026-01.rur-2026-01.r2', '19');
+  /** Version "19.0.0.0.ru-2026-01.rur-2026-01.r3". */
+  public static readonly VER_19_0_0_0_2026_01_R3 = OracleEngineVersion.of('19.0.0.0.ru-2026-01.rur-2026-01.r3', '19');
+  /** Version "19.0.0.0.ru-2026-04.rur-2026-04.r1". */
+  public static readonly VER_19_0_0_0_2026_04_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-04.rur-2026-04.r1', '19');
+  /** Version "19.0.0.0.ru-2026-07.mrp-2026-07.r1". */
+  public static readonly VER_19_0_0_0_2026_07_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-07.mrp-2026-07.r1', '19');
+  /** Version "19.0.0.0.ru-2026-07.mrp-2026-07.r2". */
+  public static readonly VER_19_0_0_0_2026_07_R2 = OracleEngineVersion.of('19.0.0.0.ru-2026-07.mrp-2026-07.r2', '19');
+  /** Version "19.0.0.0.ru-2026-07.mrp-2026-09.r2". */
+  public static readonly VER_19_0_0_0_2026_07_MRP_2026_09_R2 = OracleEngineVersion.of('19.0.0.0.ru-2026-07.mrp-2026-09.r2', '19');
+  /** Version "19.0.0.0.ru-2026-10.mrp-2026-10.r1". */
+  public static readonly VER_19_0_0_0_2026_10_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-10.mrp-2026-10.r1', '19');
+  /** Version "19.0.0.0.ru-2026-10.mrp-2026-11.r1". */
+  public static readonly VER_19_0_0_0_2026_10_MRP_2026_11_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-10.mrp-2026-11.r1', '19');
+  /** Version "19.0.0.0.ru-2026-10.mrp-2026-12.r1". */
+  public static readonly VER_19_0_0_0_2026_10_MRP_2026_12_R1 = OracleEngineVersion.of('19.0.0.0.ru-2026-10.mrp-2026-12.r1', '19');
 
   /** Version "21" (only a major version, without a specific minor version). */
   public static readonly VER_21 = OracleEngineVersion.of('21', '21');
@@ -2203,8 +2227,28 @@ export class OracleEngineVersion {
   public static readonly VER_21_0_0_0_2024_10_R1 = OracleEngineVersion.of('21.0.0.0.ru-2024-10.rur-2024-10.r1', '21');
   /** Version "21.0.0.0.ru-2025-01.rur-2025-01.r1". */
   public static readonly VER_21_0_0_0_2025_01_R1 = OracleEngineVersion.of('21.0.0.0.ru-2025-01.rur-2025-01.r1', '21');
+  /** Version "21.0.0.0.ru-2025-01.rur-2025-01.r2". */
+  public static readonly VER_21_0_0_0_2025_01_R2 = OracleEngineVersion.of('21.0.0.0.ru-2025-01.rur-2025-01.r2', '21');
+  /** Version "21.0.0.0.ru-2025-04.rur-2025-04.r1". */
+  public static readonly VER_21_0_0_0_2025_04_R1 = OracleEngineVersion.of('21.0.0.0.ru-2025-04.rur-2025-04.r1', '21');
   /** Version "21.0.0.0.ru-2025-07.rur-2025-07.r1". */
   public static readonly VER_21_0_0_0_2025_07_R1 = OracleEngineVersion.of('21.0.0.0.ru-2025-07.rur-2025-07.r1', '21');
+  /** Version "21.0.0.0.ru-2025-10.rur-2025-10.r1". */
+  public static readonly VER_21_0_0_0_2025_10_R1 = OracleEngineVersion.of('21.0.0.0.ru-2025-10.rur-2025-10.r1', '21');
+  /** Version "21.0.0.0.ru-2026-01.rur-2026-01.r1". */
+  public static readonly VER_21_0_0_0_2026_01_R1 = OracleEngineVersion.of('21.0.0.0.ru-2026-01.rur-2026-01.r1', '21');
+  /** Version "21.0.0.0.ru-2026-01.rur-2026-01.r2". */
+  public static readonly VER_21_0_0_0_2026_01_R2 = OracleEngineVersion.of('21.0.0.0.ru-2026-01.rur-2026-01.r2', '21');
+  /** Version "21.0.0.0.ru-2026-04.rur-2026-04.r1". */
+  public static readonly VER_21_0_0_0_2026_04_R1 = OracleEngineVersion.of('21.0.0.0.ru-2026-04.rur-2026-04.r1', '21');
+  /** Version "21.0.0.0.ru-2026-07.rur-2026-07.r1". */
+  public static readonly VER_21_0_0_0_2026_07_R1 = OracleEngineVersion.of('21.0.0.0.ru-2026-07.rur-2026-07.r1', '21');
+  /** Version "21.0.0.0.ru-2026-07.rur-2026-07.r2". */
+  public static readonly VER_21_0_0_0_2026_07_R2 = OracleEngineVersion.of('21.0.0.0.ru-2026-07.rur-2026-07.r2', '21');
+  /** Version "21.0.0.0.ru-2026-10.rur-2026-10.r1". */
+  public static readonly VER_21_0_0_0_2026_10_R1 = OracleEngineVersion.of('21.0.0.0.ru-2026-10.rur-2026-10.r1', '21');
+  /** Version "21.0.0.0.ru-2026-10.rur-2026-10.r2". */
+  public static readonly VER_21_0_0_0_2026_10_R2 = OracleEngineVersion.of('21.0.0.0.ru-2026-10.rur-2026-10.r2', '21');
 
   /**
    * Creates a new OracleEngineVersion with an arbitrary version.
