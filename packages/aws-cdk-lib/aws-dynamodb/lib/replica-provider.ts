@@ -1,7 +1,7 @@
 import type { Construct } from 'constructs';
 import * as iam from '../../aws-iam';
 import * as lambda from '../../aws-lambda';
-import { Aws, Duration, NestedStack, Stack } from '../../core';
+import { Duration, NestedStack, Stack } from '../../core';
 import { ReplicaOnEventFunction, ReplicaIsCompleteFunction } from '../../custom-resource-handlers/dist/aws-dynamodb/replica-provider.generated';
 import * as cr from '../../custom-resources';
 
@@ -40,7 +40,12 @@ export class ReplicaProvider extends NestedStack {
   public static getOrCreate(scope: Construct, props: ReplicaProviderProps) {
     const stack = Stack.of(scope);
     const uid = '@aws-cdk/aws-dynamodb.ReplicaProvider';
-    return stack.node.tryFindChild(uid) as ReplicaProvider ?? new ReplicaProvider(stack, uid, props);
+    const existing = stack.node.tryFindChild(uid) as ReplicaProvider | undefined;
+    if (existing) {
+      existing.addReplicaDeletionPermissions(props);
+      return existing;
+    }
+    return new ReplicaProvider(stack, uid, props);
   }
 
   /**
@@ -57,6 +62,20 @@ export class ReplicaProvider extends NestedStack {
    * The isComplete handler
    */
   public readonly isCompleteHandler: lambda.Function;
+
+  private addReplicaDeletionPermissions(props: ReplicaProviderProps) {
+    this.onEventHandler.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['dynamodb:DeleteTable', 'dynamodb:DeleteTableReplica'],
+        resources: [Stack.of(this).formatArn({
+          service: 'dynamodb',
+          region: '*',
+          resource: 'table',
+          resourceName: props.tableName,
+        })],
+      }),
+    );
+  }
 
   private constructor(scope: Construct, id: string, props: ReplicaProviderProps) {
     super(scope, id);
@@ -92,18 +111,7 @@ export class ReplicaProvider extends NestedStack {
       }),
     );
 
-    // Required for replica table deletion
-    let resources: string[] = [];
-    props.regions.forEach((region) => {
-      resources.push(`arn:${Aws.PARTITION}:dynamodb:${region}:${this.account}:table/${props.tableName}`);
-    });
-
-    this.onEventHandler.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ['dynamodb:DeleteTable', 'dynamodb:DeleteTableReplica'],
-        resources: resources,
-      }),
-    );
+    this.addReplicaDeletionPermissions(props);
 
     const disableLogging = props.disableLogging ?? true;
 

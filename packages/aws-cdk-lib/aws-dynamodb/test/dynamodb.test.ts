@@ -928,44 +928,47 @@ test('replica-handler permission check @aws-cdk/aws-lambda:createNewPoliciesWith
             'dynamodb:DeleteTableReplica',
           ],
           'Effect': 'Allow',
-          'Resource': [
-            {
-              'Fn::Join': [
-                '',
-                [
-                  'arn:',
-                  {
-                    Ref: 'AWS::Partition',
-                  },
-                  ':dynamodb:eu-central-1:',
-                  {
-                    Ref: 'AWS::AccountId',
-                  },
-                  ':table/test',
-                ],
+          'Resource': {
+            'Fn::Join': [
+              '',
+              [
+                'arn:',
+                {
+                  Ref: 'AWS::Partition',
+                },
+                ':dynamodb:*:',
+                {
+                  Ref: 'AWS::AccountId',
+                },
+                ':table/test',
               ],
-            },
-            {
-              'Fn::Join': [
-                '',
-                [
-                  'arn:',
-                  {
-                    Ref: 'AWS::Partition',
-                  },
-                  ':dynamodb:eu-west-1:',
-                  {
-                    Ref: 'AWS::AccountId',
-                  },
-                  ':table/test',
-                ],
-              ],
-            },
-          ],
+            ],
+          },
         },
       ],
     },
   });
+});
+
+test('replica-handler permissions cover every table sharing the provider', () => {
+  // GIVEN
+  const stack = new Stack();
+
+  // WHEN
+  const provider = ReplicaProvider.getOrCreate(stack, {
+    tableName: 'first',
+    regions: ['eu-central-1'],
+  });
+  ReplicaProvider.getOrCreate(stack, {
+    tableName: 'second',
+    regions: ['eu-west-1'],
+  });
+
+  // THEN
+  const policies = JSON.stringify(Template.fromStack(provider).findResources('AWS::IAM::Policy'));
+  expect(policies).toContain(':table/first');
+  expect(policies).toContain(':table/second');
+  expect(policies).toContain(':dynamodb:*:');
 });
 
 test('replica-handler permission check @aws-cdk/aws-lambda:createNewPoliciesWithAddToRolePolicy disabled', () => {
@@ -1018,40 +1021,22 @@ test('replica-handler permission check @aws-cdk/aws-lambda:createNewPoliciesWith
             'dynamodb:DeleteTableReplica',
           ],
           'Effect': 'Allow',
-          'Resource': [
-            {
-              'Fn::Join': [
-                '',
-                [
-                  'arn:',
-                  {
-                    Ref: 'AWS::Partition',
-                  },
-                  ':dynamodb:eu-central-1:',
-                  {
-                    Ref: 'AWS::AccountId',
-                  },
-                  ':table/test',
-                ],
+          'Resource': {
+            'Fn::Join': [
+              '',
+              [
+                'arn:',
+                {
+                  Ref: 'AWS::Partition',
+                },
+                ':dynamodb:*:',
+                {
+                  Ref: 'AWS::AccountId',
+                },
+                ':table/test',
               ],
-            },
-            {
-              'Fn::Join': [
-                '',
-                [
-                  'arn:',
-                  {
-                    Ref: 'AWS::Partition',
-                  },
-                  ':dynamodb:eu-west-1:',
-                  {
-                    Ref: 'AWS::AccountId',
-                  },
-                  ':table/test',
-                ],
-              ],
-            },
-          ],
+            ],
+          },
         },
       ],
     },
