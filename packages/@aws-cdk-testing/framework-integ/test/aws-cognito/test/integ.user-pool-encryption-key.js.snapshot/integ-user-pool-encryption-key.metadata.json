@@ -1,0 +1,79 @@
+{
+  "/integ-user-pool-encryption-key": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-user-pool-encryption-key.template.json"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Key": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "removalPolicy": "destroy",
+        "pendingWindow": "*"
+      }
+    }
+  ],
+  "/integ-user-pool-encryption-key/Pool": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/integ-user-pool-encryption-key/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-user-pool-encryption-key/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Key/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Key961B73FD"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Pool/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PoolD3F588B8"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Exports/Output{\"Ref\":\"Key961B73FD\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefKey961B73FD1C116C2C"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Exports/Output{\"Ref\":\"PoolD3F588B8\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefPoolD3F588B86FF122B2"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Exports/Output{\"Fn::GetAtt\":[\"PoolD3F588B8\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttPoolD3F588B8Arn63D70905"
+    }
+  ],
+  "/integ-user-pool-encryption-key/Exports/Output{\"Fn::GetAtt\":[\"Key961B73FD\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttKey961B73FDArn5A860C43"
+    }
+  ]
+}

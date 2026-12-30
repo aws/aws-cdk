@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476": {
+      "source": {
+        "path": "asset.ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-780de395": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ad864c15253385ec333a203ccff9cc70a0a5de25cc6bd031fd35c12c0387a476.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "20d1a661db278e0f0165b7af33c4f64f5b53bc27f222fc9a7353c10693178afe": {
+      "displayName": "userpoolencryptionkeytestDefaultTestDeployAssert06DB3A74 Template",
+      "source": {
+        "path": "userpoolencryptionkeytestDefaultTestDeployAssert06DB3A74.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-12b90621": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "20d1a661db278e0f0165b7af33c4f64f5b53bc27f222fc9a7353c10693178afe.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
