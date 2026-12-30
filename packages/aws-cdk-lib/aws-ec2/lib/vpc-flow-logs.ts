@@ -5,6 +5,7 @@ import type { IVpc } from './vpc';
 import * as iam from '../../aws-iam';
 import type * as firehose from '../../aws-kinesisfirehose';
 import * as logs from '../../aws-logs';
+import { logGroupArnWithoutStreamSuffix } from '../../aws-logs/lib/private/log-group-arn';
 import { toILogGroup } from '../../aws-logs/lib/private/ref-utils';
 import * as s3 from '../../aws-s3';
 import type { IResource } from '../../core';
@@ -448,15 +449,21 @@ class CloudWatchLogsDestination extends FlowLogDestination {
       logGroup = this.props.logGroup;
     }
 
+    // Keep these as identity-policy grants. LogGroupGrants may also add a log-group resource policy
+    // for cross-account grants.
     iamRole.addToPrincipalPolicy(
       new iam.PolicyStatement({
-        actions: [
-          'logs:CreateLogStream',
-          'logs:PutLogEvents',
-          'logs:DescribeLogStreams',
-        ],
+        actions: ['logs:CreateLogStream', 'logs:PutLogEvents'],
         effect: iam.Effect.ALLOW,
         resources: [logGroup.logGroupRef.logGroupArn],
+      }),
+    );
+
+    iamRole.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ['logs:DescribeLogStreams'],
+        effect: iam.Effect.ALLOW,
+        resources: [logGroupArnWithoutStreamSuffix(logGroup)],
       }),
     );
 
