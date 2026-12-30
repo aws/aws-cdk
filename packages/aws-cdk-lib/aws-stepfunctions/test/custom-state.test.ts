@@ -77,6 +77,46 @@ describe('Custom State', () => {
     );
   });
 
+  test.each([
+    { Type: 'Choice', Choices: [{ Condition: '{% $states.input.done %}', Next: 'Done' }], Default: 'NotDone' },
+    { Type: 'Succeed' },
+    { Type: 'Fail', Error: 'DidNotWork' },
+  ])('does not add End to a $Type state', (json) => {
+    // WHEN
+    const definition = new sfn.CustomState(stack, 'Custom', {
+      stateJson: json,
+    });
+
+    // THEN
+    expect(render(stack, definition)).toStrictEqual({
+      StartAt: 'Custom',
+      States: { Custom: json },
+    });
+  });
+
+  test('does not add Next to a Choice state, but includes the chained state in the definition', () => {
+    // GIVEN
+    const choiceJson = {
+      Type: 'Choice',
+      Choices: [{ Condition: '{% $states.input.retry %}', Next: 'Custom' }],
+      Default: 'Done',
+    };
+
+    // WHEN
+    const definition = new sfn.CustomState(stack, 'Custom', {
+      stateJson: choiceJson,
+    }).next(new sfn.Pass(stack, 'Done'));
+
+    // THEN
+    expect(render(stack, definition)).toStrictEqual({
+      StartAt: 'Custom',
+      States: {
+        Custom: choiceJson,
+        Done: { Type: 'Pass', End: true },
+      },
+    });
+  });
+
   test('can add a catch state', () => {
     // GIVEN
     const failure = new sfn.Fail(stack, 'failed', {
