@@ -84,6 +84,24 @@ describe('duration', () => {
     expect(Duration.millis(1 + (1000 * (1 + 60 * (1 + 60 * (1 + 24))))).toIsoString()).toEqual('P1DT1H1M1.001S');
   });
 
+  test('toIsoString is not affected by floating-point error', () => {
+    expect(Duration.hours(1.1).toIsoString()).toEqual('PT1H6M');
+    expect(Duration.hours(2.3).toIsoString()).toEqual('PT2H18M');
+    expect(Duration.minutes(4.1).toIsoString()).toEqual('PT4M6S');
+    expect(Duration.seconds(1.005).toIsoString()).toEqual('PT1.005S');
+    expect(Duration.millis(86_400_000.001).toIsoString()).toEqual('P1DT0.000001S');
+  });
+
+  test('toIsoString of fractional amounts can be parsed back', () => {
+    for (const unit of ['seconds', 'minutes', 'hours', 'days'] as const) {
+      for (let tenths = 1; tenths <= 100; tenths++) {
+        const duration = Duration[unit](tenths / 10);
+        expect(Duration.parse(duration.toIsoString()).toMilliseconds())
+          .toEqual(Math.round(duration.toMilliseconds({ integral: false })));
+      }
+    }
+  });
+
   test('parse', () => {
     expect(Duration.parse('PT0.000S').toMilliseconds()).toEqual(0);
     expect(Duration.parse('PT0S').toSeconds()).toEqual(0);
@@ -133,6 +151,9 @@ describe('duration', () => {
     expect(Duration.millis(3666).toHumanString()).toEqual('3 seconds 666 millis');
 
     expect(Duration.millis(3.6).toHumanString()).toEqual('3.6 millis');
+
+    expect(Duration.seconds(1.005).toHumanString()).toEqual('1 second 5 millis');
+    expect(Duration.minutes(4.1).toHumanString()).toEqual('4 minutes 6 seconds');
   });
 
   test('add two durations', () => {
