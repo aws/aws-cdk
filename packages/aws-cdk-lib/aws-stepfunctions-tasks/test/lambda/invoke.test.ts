@@ -1,4 +1,5 @@
 import { testDeprecated } from '@aws-cdk/cdk-build-tools';
+import { Annotations, Match } from '../../../assertions';
 import * as lambda from '../../../aws-lambda';
 import { TestFunction } from '../../../aws-lambda-event-sources/test/test-function';
 import * as sfn from '../../../aws-stepfunctions';
@@ -335,6 +336,77 @@ describe('LambdaInvoke', () => {
         foo: 'bar',
       },
     }));
+  });
+
+  describe('payloadResponseOnly with a JSONPath payload', () => {
+    const WARNING_ID = '@aws-cdk/aws-stepfunctions-tasks:lambdaInvokePayloadPathNotEvaluated';
+
+    test.each([
+      ['$'],
+      ['$.foo'],
+      ['$.foo[0].bar'],
+      ['$$.Execution.Input'],
+      ['$variable.foo'],
+    ])('uses %s as the input of the function', (path) => {
+      // WHEN
+      const task = new LambdaInvoke(stack, 'Task', {
+        lambdaFunction,
+        payloadResponseOnly: true,
+        payload: sfn.TaskInput.fromJsonPathAt(path),
+        resultPath: '$.result',
+      });
+
+      // THEN
+      const state = stack.resolve(task.toStateJson());
+      expect(state).toEqual(expect.objectContaining({ InputPath: path, ResultPath: '$.result' }));
+      expect(state).not.toHaveProperty('Parameters');
+      Annotations.fromStack(stack).hasNoWarning('*', Match.stringLikeRegexp(WARNING_ID));
+    });
+
+    test.each([
+      ['inputPath is also set', '$.foo', '$.bar'],
+      ['the payload is an intrinsic function', "States.Format('{}', $.foo)", undefined],
+    ])('warns that the path is not evaluated when %s', (_, path, inputPath) => {
+      // WHEN
+      const task = new LambdaInvoke(stack, 'Task', {
+        lambdaFunction,
+        payloadResponseOnly: true,
+        payload: sfn.TaskInput.fromJsonPathAt(path),
+        inputPath,
+      });
+
+      // THEN
+      const state = stack.resolve(task.toStateJson());
+      expect(state.Parameters).toEqual(path);
+      expect(state.InputPath).toEqual(inputPath);
+      Annotations.fromStack(stack).hasWarning('/Default/Task', Match.stringLikeRegexp(WARNING_ID));
+    });
+
+    test('keeps passing the state input through inputPath if there is no payload', () => {
+      // WHEN
+      const task = new LambdaInvoke(stack, 'Task', {
+        lambdaFunction,
+        payloadResponseOnly: true,
+        inputPath: '$.foo',
+      });
+
+      // THEN
+      expect(stack.resolve(task.toStateJson())).toEqual(expect.objectContaining({ InputPath: '$.foo' }));
+    });
+
+    test('does not affect JSONata payloads', () => {
+      // WHEN
+      const task = LambdaInvoke.jsonata(stack, 'Task', {
+        lambdaFunction,
+        payloadResponseOnly: true,
+        payload: sfn.TaskInput.fromText('{% $states.input.foo %}'),
+      });
+
+      // THEN
+      const state = stack.resolve(task.toStateJson());
+      expect(state).toEqual(expect.objectContaining({ Arguments: '{% $states.input.foo %}' }));
+      expect(state).not.toHaveProperty('InputPath');
+    });
   });
 
   test('with retryOnServiceExceptions set to false', () => {

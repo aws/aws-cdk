@@ -1770,6 +1770,20 @@ new tasks.LambdaInvoke(this, 'Invoke and combine function response with task inp
 });
 ```
 
+To pass only a part of the state input to the function, set `payload` to a JSONPath. With
+`payloadResponseOnly`, it is used as the `InputPath` of the state, so you cannot set
+`inputPath` as well:
+
+```ts
+declare const fn: lambda.Function;
+new tasks.LambdaInvoke(this, 'Invoke with part of the input and combine function response with task input', {
+  lambdaFunction: fn,
+  payload: sfn.TaskInput.fromJsonPathAt('$.order'),
+  payloadResponseOnly: true,
+  resultPath: '$.fn',
+});
+```
+
 You can have Step Functions pause a task, and wait for an external process to
 return a task token. Read more about the [callback pattern](https://docs.aws.amazon.com/step-functions/latest/dg/callback-task-sample-sqs.html#call-back-lambda-example)
 

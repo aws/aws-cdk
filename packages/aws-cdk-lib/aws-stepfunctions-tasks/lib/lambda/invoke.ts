@@ -54,6 +54,10 @@ interface LambdaInvokeBaseProps {
    * `clientContext`, or `qualifier` are specified.
    * It always uses the REQUEST_RESPONSE behavior.
    *
+   * If `payload` is a JSONPath (for example `TaskInput.fromJsonPathAt('$.foo')`), it is used as the
+   * `InputPath` of the state. It can therefore not be combined with `inputPath`, and it cannot be an
+   * intrinsic function.
+   *
    * @default false
    */
   readonly payloadResponseOnly?: boolean;
@@ -124,6 +128,11 @@ export class LambdaInvoke extends sfn.TaskStateBase {
 
   private readonly integrationPattern: sfn.IntegrationPattern;
 
+  /**
+   * The JSONPath that selects the payload, if it must be rendered as `InputPath`
+   */
+  private readonly payloadInputPath?: string;
+
   constructor(scope: Construct, id: string, private readonly props: LambdaInvokeProps) {
     super(scope, id, props);
     this.integrationPattern = props.integrationPattern ?? sfn.IntegrationPattern.REQUEST_RESPONSE;
@@ -141,6 +150,8 @@ export class LambdaInvoke extends sfn.TaskStateBase {
         "The 'payloadResponseOnly' property cannot be used if 'integrationPattern', 'invocationType', 'clientContext', or 'qualifier' are specified.", this,
       );
     }
+
+    this.payloadInputPath = this.determinePayloadInputPath();
 
     this.taskMetrics = {
       metricPrefixSingular: 'LambdaFunction',
@@ -177,6 +188,14 @@ export class LambdaInvoke extends sfn.TaskStateBase {
    */
   protected _renderTask(topLevelQueryLanguage?: sfn.QueryLanguage): any {
     const queryLanguage = sfn._getActualQueryLanguage(topLevelQueryLanguage, this.props.queryLanguage);
+
+    if (this.payloadInputPath && queryLanguage === sfn.QueryLanguage.JSON_PATH) {
+      return {
+        Resource: this.props.lambdaFunction.functionArn,
+        InputPath: this.payloadInputPath,
+      };
+    }
+
     const [resource, paramOrArg] = this.props.payloadResponseOnly ?
       [this.props.lambdaFunction.functionArn, this.props.payload?.value] :
       [integrationResourceArn('lambda', 'invoke', this.integrationPattern), {
@@ -192,6 +211,30 @@ export class LambdaInvoke extends sfn.TaskStateBase {
       Resource: resource,
       ...this._renderParametersOrArguments(paramOrArg, queryLanguage),
     };
+  }
+
+  /**
+   * With `payloadResponseOnly`, the payload is rendered as the whole `Parameters` field
+   *
+   * Step Functions only evaluates paths in the keys of `Parameters` that end in `.$`, so a path
+   * that makes up the whole field would reach the function as a literal string. `InputPath`
+   * selects the same data, but it only supports a single path and no intrinsic functions.
+   */
+  private determinePayloadInputPath(): string | undefined {
+    const payload = this.props.payload?.value;
+    if (!this.props.payloadResponseOnly || typeof payload !== 'string' || !sfn.JsonPath.isEncodedJsonPath(payload)) {
+      return undefined;
+    }
+
+    const path: string = cdk.Stack.of(this).resolve(payload);
+    if (this.props.inputPath === undefined && path.startsWith('$')) {
+      return path;
+    }
+
+    cdk.Annotations.of(this).addWarningV2('@aws-cdk/aws-stepfunctions-tasks:lambdaInvokePayloadPathNotEvaluated',
+      `The function receives the literal string ${JSON.stringify(path)} as its input, because 'payloadResponseOnly' cannot be combined with ${this.props.inputPath !== undefined ? "both 'inputPath' and a JSONPath 'payload'" : "an intrinsic function as the 'payload'"}. ` +
+      "Use 'TaskInput.fromObject()' for the payload, or remove 'payloadResponseOnly' and set 'outputPath' to '$.Payload'.");
+    return undefined;
   }
 }
 
