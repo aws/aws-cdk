@@ -1750,7 +1750,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 
 const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProvider', {
   capacityOptionType: ecs.CapacityOptionType.SPOT,
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
   instanceRequirements: {
     vCpuCountMin: 1,
@@ -1832,7 +1832,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 const miCapacityProviderCustom = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProviderCustomRoles', {
   infrastructureRole: customInfrastructureRole,
   ec2InstanceProfile: customInstanceProfile,
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
 });
 
@@ -1866,6 +1866,31 @@ new ecs.FargateService(this, 'FargateService', {
 });
 ```
 
+#### VPC and Security Groups
+
+Pass the `vpc` where the instances run. The subnets are selected from the VPC with `vpcSubnets` (private subnets by default), and if you omit `securityGroups`, a default security group is created in the VPC.
+The auto-created security group has no ingress rules; use the `connections` API to add rules as needed.
+
+```ts
+declare const vpc: ec2.Vpc;
+
+const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProvider', {
+  vpc,
+  vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+  instanceRequirements: {
+    vCpuCountMin: 1,
+    memoryMin: Size.gibibytes(2),
+  },
+});
+
+// Add ingress rules against the auto-created security group
+miCapacityProvider.connections.allowFrom(ec2.Peer.ipv4(vpc.vpcCidrBlock), ec2.Port.tcp(80));
+```
+
+To use specific subnets of the VPC, pass them with `vpcSubnets: { subnets: [...] }`.
+The `subnets` property is deprecated in favour of `vpc` and `vpcSubnets`; it still works together with `securityGroups`, but can't be combined with `vpc`.
+Passing an empty `securityGroups` array results in a synth-time validation error.
+
 You can specify detailed instance requirements to control which types of instances are used:
 
 ```ts
@@ -1877,7 +1902,7 @@ const securityGroup = new ec2.SecurityGroup(this, 'SecurityGroup', {
 });
 
 const miCapacityProvider = new ecs.ManagedInstancesCapacityProvider(this, 'MICapacityProvider', {
-  subnets: vpc.privateSubnets,
+  vpc,
   securityGroups: [securityGroup],
   instanceRequirements: {
     // Required: CPU and memory constraints

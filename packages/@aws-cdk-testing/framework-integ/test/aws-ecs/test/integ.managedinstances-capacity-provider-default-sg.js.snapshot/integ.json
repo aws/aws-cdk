@@ -1,0 +1,19 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "ManagedInstancesCapacityProviderDefaultSg/DefaultTest": {
+      "stacks": [
+        "integ-managedinstances-capacity-provider-default-sg"
+      ],
+      "cdkCommandOptions": {
+        "destroy": {
+          "expectError": true
+        }
+      },
+      "assertionStack": "ManagedInstancesCapacityProviderDefaultSg/DefaultTest/DeployAssert",
+      "assertionStackName": "ManagedInstancesCapacityProviderDefaultSgDefaultTestDeployAssert9F6CE5B2"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
+}
