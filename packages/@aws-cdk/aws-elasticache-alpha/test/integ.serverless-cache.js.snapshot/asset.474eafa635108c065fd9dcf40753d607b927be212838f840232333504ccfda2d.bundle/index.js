@@ -4788,7 +4788,7 @@ var require_semver2 = __commonJS({
 // ../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json
 var require_cli_version = __commonJS({
   "../../aws-cdk-lib/node_modules/@aws-cdk/cloud-assembly-schema/cli-version.json"(exports2, module2) {
-    module2.exports = { version: "2.1151.1" };
+    module2.exports = { version: "2.1152.0" };
   }
 });
 
@@ -7136,7 +7136,7 @@ var require_manifest = __commonJS({
     var VALIDATION_REPORT_SCHEMA = require_validation_report_schema2();
     var SCHEMA_VERSION = require_version();
     var Manifest2 = class _Manifest {
-      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "56.2.0" };
+      static [JSII_RTTI_SYMBOL_1] = { fqn: "@aws-cdk/cloud-assembly-schema.Manifest", version: "56.3.0" };
       /**
        * Validates and saves the cloud assembly manifest to file.
        *
@@ -9308,7 +9308,7 @@ var require_formatting = __commonJS({
         }
         const ackId = (0, parsing_1.normalizeValidationId)(v.ruleName, pluginNs);
         if ((0, parsing_1.isSuppressibleViolation)(v)) {
-          lines.push(`   ${color_1.Colorize.grey(`Acknowledge with '${sanitize(ackId)}'`)}`);
+          lines.push(`   ${color_1.Colorize.grey(v.pluginName === "CloudFormation" ? `Acknowledge all ${v.pluginName} warnings with '--no-online-warnings'` : `Acknowledge with '${sanitize(ackId)}'`)}`);
         } else {
           lines.push(`   ${color_1.Colorize.grey(`Rule ${sanitize(ackId)}`)}`);
         }
@@ -18125,7 +18125,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -18213,7 +18212,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -18429,7 +18427,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -18984,7 +18981,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -19256,7 +19252,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -19985,7 +19980,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -20360,7 +20354,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -20476,7 +20469,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -20494,19 +20486,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -20626,7 +20605,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -20734,7 +20712,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -20752,19 +20729,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -20884,7 +20848,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -21958,7 +21921,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -22078,7 +22040,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*"
             },
@@ -22176,7 +22137,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -22305,7 +22265,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -22425,7 +22384,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -22647,7 +22605,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -23155,7 +23112,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -23296,7 +23252,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -23340,7 +23295,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -23396,7 +23350,6 @@ var init_classes = __esm({
               "latestDeployment": "*",
               "deploymentStage": "*",
               "root": {
-                "restApi": "*",
                 "resourceId": "*",
                 "path": "*",
                 "defaultIntegration": "*",
@@ -23502,7 +23455,6 @@ var init_classes = __esm({
               "latestDeployment": "*",
               "deploymentStage": "*",
               "root": {
-                "restApi": "*",
                 "resourceId": "*",
                 "path": "*",
                 "defaultIntegration": "*",
@@ -23573,7 +23525,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -23629,7 +23580,6 @@ var init_classes = __esm({
               "latestDeployment": "*",
               "deploymentStage": "*",
               "root": {
-                "restApi": "*",
                 "resourceId": "*",
                 "path": "*",
                 "defaultIntegration": "*",
@@ -23741,7 +23691,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -23806,7 +23755,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -23909,7 +23857,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -24039,134 +23986,6 @@ var init_classes = __esm({
             "responseTransferMode": "ResponseTransferMode"
           },
           "proxy": "boolean",
-          "options": {
-            "binaryMediaTypes": "*",
-            "minimumCompressionSize": "*",
-            "minCompressionSize": "*",
-            "cloneFrom": {
-              "restApiId": "*",
-              "restApiName": "*",
-              "restApiRootResourceId": "*",
-              "latestDeployment": "*",
-              "deploymentStage": "*",
-              "root": {
-                "restApi": "*",
-                "resourceId": "*",
-                "path": "*",
-                "defaultIntegration": "*",
-                "defaultMethodOptions": {
-                  "operationName": "*",
-                  "authorizationType": "AuthorizationType",
-                  "authorizer": {
-                    "authorizerId": "*",
-                    "authorizationType": "AuthorizationType"
-                  },
-                  "apiKeyRequired": "boolean",
-                  "methodResponses": {
-                    "statusCode": "*",
-                    "responseParameters": "*",
-                    "responseModels": "*"
-                  },
-                  "requestParameters": "*",
-                  "requestModels": "*",
-                  "requestValidator": {
-                    "requestValidatorId": "*",
-                    "stack": "*",
-                    "node": "*",
-                    "env": {
-                      "account": "*",
-                      "region": "*"
-                    }
-                  },
-                  "authorizationScopes": "*",
-                  "requestValidatorOptions": {
-                    "requestValidatorName": "*",
-                    "validateRequestBody": "boolean",
-                    "validateRequestParameters": "boolean"
-                  }
-                },
-                "defaultCorsPreflightOptions": {
-                  "statusCode": "*",
-                  "allowOrigins": "*",
-                  "allowHeaders": "*",
-                  "allowMethods": "*",
-                  "allowCredentials": "boolean",
-                  "maxAge": "*",
-                  "disableCache": "boolean",
-                  "exposeHeaders": "*"
-                }
-              }
-            },
-            "apiKeySourceType": "ApiKeySourceType",
-            "deploy": "boolean",
-            "deployOptions": {
-              "stageName": "*",
-              "accessLogDestination": "*",
-              "accessLogFormat": "*",
-              "tracingEnabled": "boolean",
-              "cacheClusterEnabled": "boolean",
-              "cacheClusterSize": "*",
-              "clientCertificateId": "*",
-              "description": "*",
-              "documentationVersion": "*",
-              "variables": "*",
-              "methodOptions": "*",
-              "metricsEnabled": "boolean",
-              "loggingLevel": "MethodLoggingLevel",
-              "dataTraceEnabled": "boolean",
-              "throttlingBurstLimit": "*",
-              "throttlingRateLimit": "*",
-              "cachingEnabled": "boolean",
-              "cacheDataEncrypted": "boolean"
-            },
-            "retainDeployments": "boolean",
-            "restApiName": "*",
-            "parameters": "*",
-            "policy": "*",
-            "failOnWarnings": "boolean",
-            "domainName": {
-              "domainName": "*",
-              "certificate": "*",
-              "endpointType": "EndpointType",
-              "securityPolicy": "SecurityPolicy",
-              "endpointAccessMode": "EndpointAccessMode",
-              "mtls": {
-                "bucket": {
-                  "bucketArn": "*",
-                  "bucketName": "*",
-                  "bucketWebsiteUrl": "*",
-                  "bucketWebsiteDomainName": "*",
-                  "bucketDomainName": "*",
-                  "bucketDualStackDomainName": "*",
-                  "bucketRegionalDomainName": "*",
-                  "isWebsite": "boolean",
-                  "encryption": "BucketEncryption",
-                  "encryptionKey": {
-                    "keyArn": "*",
-                    "keyId": "*"
-                  },
-                  "policy": "*",
-                  "replicationRoleArn": "*"
-                },
-                "key": "*",
-                "version": "*"
-              },
-              "basePath": "*"
-            },
-            "cloudWatchRole": "boolean",
-            "cloudWatchRoleRemovalPolicy": "RemovalPolicy",
-            "endpointExportName": "*",
-            "endpointTypes": "EndpointType",
-            "endpointConfiguration": {
-              "types": "EndpointType",
-              "vpcEndpoints": {
-                "vpcEndpointId": "*"
-              },
-              "ipAddressType": "IpAddressType"
-            },
-            "disableExecuteApiEndpoint": "boolean",
-            "description": "*"
-          },
           "binaryMediaTypes": "*",
           "minimumCompressionSize": "*",
           "minCompressionSize": "*",
@@ -24177,7 +23996,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -24351,7 +24169,6 @@ var init_classes = __esm({
         },
         "Method": {
           "resource": {
-            "restApi": "*",
             "api": {
               "restApiId": "*",
               "restApiName": "*",
@@ -24450,7 +24267,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24468,7 +24284,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24486,7 +24301,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24504,7 +24318,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24522,7 +24335,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24540,7 +24352,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24558,7 +24369,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24576,7 +24386,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -24607,7 +24416,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -24697,7 +24505,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -24750,7 +24557,6 @@ var init_classes = __esm({
         },
         "Resource": {
           "parent": {
-            "restApi": "*",
             "api": {
               "restApiId": "*",
               "restApiName": "*",
@@ -24849,7 +24655,6 @@ var init_classes = __esm({
         },
         "ProxyResource": {
           "parent": {
-            "restApi": "*",
             "api": {
               "restApiId": "*",
               "restApiName": "*",
@@ -25083,7 +24888,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -25401,7 +25205,6 @@ var init_classes = __esm({
             "latestDeployment": "*",
             "deploymentStage": "*",
             "root": {
-              "restApi": "*",
               "resourceId": "*",
               "path": "*",
               "defaultIntegration": "*",
@@ -25582,7 +25385,6 @@ var init_classes = __esm({
               "latestDeployment": "*",
               "deploymentStage": "*",
               "root": {
-                "restApi": "*",
                 "resourceId": "*",
                 "path": "*",
                 "defaultIntegration": "*",
@@ -25648,16 +25450,6 @@ var init_classes = __esm({
             "burstLimit": "*"
           },
           "name": "*",
-          "apiKey": {
-            "keyId": "*",
-            "keyArn": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            }
-          },
           "addApiStage": [
             {
               "api": {
@@ -25667,7 +25459,6 @@ var init_classes = __esm({
                 "latestDeployment": "*",
                 "deploymentStage": "*",
                 "root": {
-                  "restApi": "*",
                   "resourceId": "*",
                   "path": "*",
                   "defaultIntegration": "*",
@@ -26475,7 +26266,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -26493,22 +26283,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "notificationsTopic": {
-            "topicArn": "*",
-            "topicName": "*",
-            "masterKey": {
-              "keyArn": "*",
-              "keyId": "*",
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            },
-            "contentBasedDeduplication": "boolean",
-            "fifo": "boolean"
           },
           "notifications": {
             "topic": {
@@ -26530,19 +26304,7 @@ var init_classes = __esm({
             "scalingEvents": "*"
           },
           "allowAllOutbound": "boolean",
-          "updateType": "UpdateType",
-          "rollingUpdateConfiguration": {
-            "maxBatchSize": "*",
-            "minInstancesInService": "*",
-            "minSuccessfulInstancesPercent": "*",
-            "pauseTime": "*",
-            "waitOnResourceSignals": "boolean",
-            "suspendProcesses": "ScalingProcess"
-          },
-          "replacingUpdateMinSuccessfulInstancesPercent": "*",
           "ignoreUnmodifiedSizeProperties": "boolean",
-          "resourceSignalCount": "*",
-          "resourceSignalTimeout": "*",
           "cooldown": "*",
           "associatePublicIpAddress": "boolean",
           "spotPrice": "*",
@@ -26550,8 +26312,7 @@ var init_classes = __esm({
           "healthChecks": "*",
           "blockDevices": {
             "deviceName": "*",
-            "volume": "*",
-            "mappingEnabled": "boolean"
+            "volume": "*"
           },
           "maxInstanceLifetime": "*",
           "instanceMonitoring": "Monitoring",
@@ -26944,7 +26705,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -27139,7 +26899,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -27224,7 +26983,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -27321,8 +27079,6 @@ var init_classes = __esm({
         "Certificate": {
           "domainName": "*",
           "subjectAlternativeNames": "*",
-          "validationDomains": "*",
-          "validationMethod": "ValidationMethod",
           "validation": "*",
           "allowExport": "boolean",
           "transparencyLoggingEnabled": "boolean",
@@ -27365,8 +27121,6 @@ var init_classes = __esm({
           "cleanupRoute53Records": "boolean",
           "domainName": "*",
           "subjectAlternativeNames": "*",
-          "validationDomains": "*",
-          "validationMethod": "ValidationMethod",
           "validation": "*",
           "allowExport": "boolean",
           "transparencyLoggingEnabled": "boolean",
@@ -27467,14 +27221,6 @@ var init_classes = __esm({
               "fifo": "boolean"
             }
           ]
-        }
-      },
-      "aws-cdk-lib.aws-cloudformation": {
-        "CustomResource": {
-          "provider": "*",
-          "properties": "*",
-          "resourceType": "*",
-          "removalPolicy": "RemovalPolicy"
         }
       },
       "aws-cdk-lib.aws-cloudfront": {
@@ -27598,7 +27344,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27615,7 +27360,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27632,7 +27376,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27649,7 +27392,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27666,7 +27408,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27683,7 +27424,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27700,7 +27440,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27717,7 +27456,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27734,7 +27472,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27751,7 +27488,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27768,7 +27504,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27785,7 +27520,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27802,7 +27536,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27819,7 +27552,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -27836,7 +27568,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -28039,12 +27770,6 @@ var init_classes = __esm({
           "originSslProtocols": "OriginSslPolicy"
         },
         "CloudFrontWebDistribution": {
-          "aliasConfiguration": {
-            "acmCertRef": "*",
-            "names": "*",
-            "sslMethod": "SSLMethod",
-            "securityPolicy": "SecurityPolicyProtocol"
-          },
           "comment": "*",
           "enabled": "boolean",
           "defaultRootObject": "*",
@@ -28142,8 +27867,6 @@ var init_classes = __esm({
               },
               "viewerProtocolPolicy": "ViewerProtocolPolicy"
             },
-            "originPath": "*",
-            "originHeaders": "*",
             "originShieldRegion": "*"
           },
           "loggingConfig": {
@@ -28198,7 +27921,6 @@ var init_classes = __esm({
           "sendToCloudWatchLogs": "boolean",
           "cloudWatchLogsRetention": "RetentionDays",
           "cloudWatchLogGroup": "*",
-          "kmsKey": "*",
           "encryptionKey": {
             "keyArn": "*",
             "keyId": "*",
@@ -28327,30 +28049,24 @@ var init_classes = __esm({
               "includeManagementEvents": "boolean",
               "excludeManagementEventSources": "ManagementEventSources"
             }
-          ],
-          "onCloudTrailEvent": [
-            "*",
-            {
-              "target": "*",
-              "description": "*",
-              "ruleName": "*",
-              "eventPattern": {
-                "version": "*",
-                "id": "*",
-                "detailType": "*",
-                "source": "*",
-                "account": "*",
-                "time": "*",
-                "region": "*",
-                "resources": "*",
-                "detail": "*"
-              },
-              "crossStackScope": "*"
-            }
           ]
         }
       },
       "aws-cdk-lib.aws-cloudwatch": {
+        "AccessGrant": {
+          "space": "*",
+          "principal": "*",
+          "permission": "*",
+          "accessGrantName": "*",
+          "tags": "*",
+          "domain": "*"
+        },
+        "AccessProfile": {
+          "space": "*",
+          "accessProfileName": "*",
+          "description": "*",
+          "tags": "*"
+        },
         "AlarmMuteRule": {
           "alarms": "*",
           "alarmMuteRuleName": "*",
@@ -28383,8 +28099,6 @@ var init_classes = __esm({
           },
           "comparisonOperator": "ComparisonOperator",
           "threshold": "*",
-          "period": "*",
-          "statistic": "*",
           "alarmName": "*",
           "alarmDescription": "*",
           "evaluationPeriods": "*",
@@ -28407,10 +28121,10 @@ var init_classes = __esm({
             "warnings": "*",
             "warningsV2": "*"
           },
-          "stdDevs": "*",
-          "comparisonOperator": "ComparisonOperator",
           "period": "*",
           "statistic": "*",
+          "stdDevs": "*",
+          "comparisonOperator": "ComparisonOperator",
           "alarmName": "*",
           "alarmDescription": "*",
           "evaluationPeriods": "*",
@@ -28458,11 +28172,101 @@ var init_classes = __esm({
             "*"
           ]
         },
+        "DomainAccessGrantForOrganization": {
+          "domain": "*",
+          "principal": "*",
+          "accessGrantName": "*",
+          "tags": "*"
+        },
+        "ImportedDomainForOrganization": {},
+        "DomainForOrganization": {
+          "domainName": "*",
+          "identityProviders": "*",
+          "identityCenterInstance": "*",
+          "domainAccessRole": "*",
+          "removalPolicy": "RemovalPolicy",
+          "tags": "*"
+        },
         "Domain": {
           "domainName": "*",
           "identityProviders": "*",
           "identityCenterInstance": "*",
           "removalPolicy": "RemovalPolicy",
+          "tags": "*"
+        },
+        "LogAlarm": {
+          "threshold": "*",
+          "comparisonOperator": "ComparisonOperator",
+          "queryResultsToEvaluate": "*",
+          "queryResultsToAlarm": "*",
+          "queryString": "*",
+          "aggregationExpression": "*",
+          "logGroups": "*",
+          "scheduledQueryRole": {
+            "roleArn": "*",
+            "roleName": "*",
+            "assumeRoleAction": "*",
+            "policyFragment": "*",
+            "principalAccount": "*",
+            "grantPrincipal": {
+              "assumeRoleAction": "*",
+              "principalAccount": "*"
+            },
+            "stack": "*",
+            "node": "*",
+            "env": {
+              "account": "*",
+              "region": "*"
+            }
+          },
+          "scheduleRate": "*",
+          "scheduleStartTimeOffset": "*",
+          "scheduleEndTimeOffset": "*",
+          "scheduledQueryTags": "*",
+          "alarmName": "*",
+          "alarmDescription": "*",
+          "actionsEnabled": "boolean",
+          "treatMissingData": "TreatMissingData",
+          "actionLogLines": {
+            "count": "*",
+            "role": {
+              "roleArn": "*",
+              "roleName": "*",
+              "assumeRoleAction": "*",
+              "policyFragment": "*",
+              "principalAccount": "*",
+              "grantPrincipal": {
+                "assumeRoleAction": "*",
+                "principalAccount": "*"
+              },
+              "stack": "*",
+              "node": "*",
+              "env": {
+                "account": "*",
+                "region": "*"
+              }
+            }
+          },
+          "tags": "*",
+          "warmUp": {
+            "warmUpPeriod": "*",
+            "onlyStartEvaluatingAfterWarmUpPeriodEnds": "boolean"
+          },
+          "addAlarmAction": [
+            "*"
+          ],
+          "addOkAction": [
+            "*"
+          ],
+          "addInsufficientDataAction": [
+            "*"
+          ]
+        },
+        "OmniDashboard": {
+          "space": "*",
+          "omniDashboardName": "*",
+          "body": "*",
+          "description": "*",
           "tags": "*"
         },
         "PromQLAlarm": {
@@ -28540,7 +28344,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -28725,7 +28528,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -29431,10 +29233,6 @@ var init_classes = __esm({
           },
           "passkeyRelyingPartyId": "*",
           "passkeyUserVerification": "PasskeyUserVerification",
-          "emailSettings": {
-            "from": "*",
-            "replyTo": "*"
-          },
           "email": "*",
           "lambdaTriggers": {
             "createAuthChallenge": {
@@ -29840,7 +29638,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -30291,7 +30088,6 @@ var init_classes = __esm({
             "pointInTimeRecoveryEnabled": "boolean",
             "recoveryPeriodInDays": "*"
           },
-          "serverSideEncryption": "boolean",
           "tableClass": "TableClass",
           "encryption": "TableEncryption",
           "encryptionKey": {
@@ -30457,7 +30253,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -30518,7 +30313,6 @@ var init_classes = __esm({
         },
         "ClientVpnAuthorizationRule": {
           "clientVpnEndpoint": "*",
-          "clientVpnEndoint": "*",
           "cidr": "*",
           "groupId": "*",
           "description": "*"
@@ -30580,7 +30374,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -30635,17 +30428,6 @@ var init_classes = __esm({
             },
             "connections": "*"
           },
-          "clientVpnEndoint": {
-            "endpointId": "*",
-            "targetNetworksAssociated": "*",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "connections": "*"
-          },
           "cidr": "*",
           "description": "*",
           "target": "*"
@@ -30666,7 +30448,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -30986,7 +30767,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -31011,7 +30791,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*",
               "subnets": {
@@ -31144,13 +30923,11 @@ var init_classes = __esm({
           "volumeInitializationRate": "*"
         },
         "VpcEndpointService": {
-          "vpcEndpointServiceName": "*",
           "vpcEndpointServiceLoadBalancers": {
             "loadBalancerArn": "*"
           },
           "acceptanceRequired": "boolean",
           "contributorInsights": "boolean",
-          "whitelistedPrincipals": "*",
           "allowedPrincipals": "*",
           "supportedIpAddressTypes": "IpAddressType",
           "allowedRegions": "*"
@@ -31185,7 +30962,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -31240,7 +31016,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -31302,7 +31077,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -31337,7 +31111,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -31363,59 +31136,7 @@ var init_classes = __esm({
           "createInternetGateway": "boolean",
           "ipv6Addresses": {
             "amazonProvided": "boolean"
-          },
-          "addS3Endpoint": [
-            "*",
-            {
-              "subnetType": "SubnetType",
-              "availabilityZones": "*",
-              "subnetGroupName": "*",
-              "subnetName": "*",
-              "onePerAz": "boolean",
-              "subnetFilters": "*",
-              "subnets": {
-                "availabilityZone": "*",
-                "subnetId": "*",
-                "internetConnectivityEstablished": "*",
-                "ipv4CidrBlock": "*",
-                "routeTable": {
-                  "routeTableId": "*"
-                },
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              }
-            }
-          ],
-          "addDynamoDbEndpoint": [
-            "*",
-            {
-              "subnetType": "SubnetType",
-              "availabilityZones": "*",
-              "subnetGroupName": "*",
-              "subnetName": "*",
-              "onePerAz": "boolean",
-              "subnetFilters": "*",
-              "subnets": {
-                "availabilityZone": "*",
-                "subnetId": "*",
-                "internetConnectivityEstablished": "*",
-                "ipv4CidrBlock": "*",
-                "routeTable": {
-                  "routeTableId": "*"
-                },
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              }
-            }
-          ]
+          }
         },
         "Subnet": {
           "availabilityZone": "*",
@@ -31691,7 +31412,6 @@ var init_classes = __esm({
           "capacity": {
             "instanceType": "*",
             "machineImage": "*",
-            "taskDrainTime": "*",
             "spotInstanceDraining": "boolean",
             "topicEncryptionKey": {
               "keyArn": "*",
@@ -31716,7 +31436,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*",
               "subnets": {
@@ -31729,35 +31448,25 @@ var init_classes = __esm({
                 }
               }
             },
-            "notificationsTopic": {
-              "topicArn": "*",
-              "topicName": "*",
-              "contentBasedDeduplication": "boolean",
-              "fifo": "boolean"
-            },
             "notifications": {
+              "topic": {
+                "topicArn": "*",
+                "topicName": "*",
+                "contentBasedDeduplication": "boolean",
+                "fifo": "boolean"
+              },
               "scalingEvents": "*"
             },
             "allowAllOutbound": "boolean",
-            "updateType": "UpdateType",
-            "rollingUpdateConfiguration": {
-              "maxBatchSize": "*",
-              "minInstancesInService": "*",
-              "minSuccessfulInstancesPercent": "*",
-              "waitOnResourceSignals": "boolean",
-              "suspendProcesses": "ScalingProcess"
-            },
-            "replacingUpdateMinSuccessfulInstancesPercent": "*",
             "ignoreUnmodifiedSizeProperties": "boolean",
-            "resourceSignalCount": "*",
+            "cooldown": "*",
             "associatePublicIpAddress": "boolean",
             "spotPrice": "*",
             "healthCheck": "*",
             "healthChecks": "*",
             "blockDevices": {
               "deviceName": "*",
-              "volume": "*",
-              "mappingEnabled": "boolean"
+              "volume": "*"
             },
             "instanceMonitoring": "Monitoring",
             "groupMetrics": "*",
@@ -31777,7 +31486,6 @@ var init_classes = __esm({
               }
             }
           },
-          "capacityProviders": "*",
           "enableFargateCapacityProviders": [],
           "containerInsights": "boolean",
           "containerInsightsV2": "ContainerInsights",
@@ -31884,7 +31592,6 @@ var init_classes = __esm({
             {
               "instanceType": "*",
               "machineImage": "*",
-              "taskDrainTime": "*",
               "spotInstanceDraining": "boolean",
               "topicEncryptionKey": {
                 "keyArn": "*",
@@ -31909,7 +31616,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -31922,35 +31628,25 @@ var init_classes = __esm({
                   }
                 }
               },
-              "notificationsTopic": {
-                "topicArn": "*",
-                "topicName": "*",
-                "contentBasedDeduplication": "boolean",
-                "fifo": "boolean"
-              },
               "notifications": {
+                "topic": {
+                  "topicArn": "*",
+                  "topicName": "*",
+                  "contentBasedDeduplication": "boolean",
+                  "fifo": "boolean"
+                },
                 "scalingEvents": "*"
               },
               "allowAllOutbound": "boolean",
-              "updateType": "UpdateType",
-              "rollingUpdateConfiguration": {
-                "maxBatchSize": "*",
-                "minInstancesInService": "*",
-                "minSuccessfulInstancesPercent": "*",
-                "waitOnResourceSignals": "boolean",
-                "suspendProcesses": "ScalingProcess"
-              },
-              "replacingUpdateMinSuccessfulInstancesPercent": "*",
               "ignoreUnmodifiedSizeProperties": "boolean",
-              "resourceSignalCount": "*",
+              "cooldown": "*",
               "associatePublicIpAddress": "boolean",
               "spotPrice": "*",
               "healthCheck": "*",
               "healthChecks": "*",
               "blockDevices": {
                 "deviceName": "*",
-                "volume": "*",
-                "mappingEnabled": "boolean"
+                "volume": "*"
               },
               "instanceMonitoring": "Monitoring",
               "groupMetrics": "*",
@@ -31974,7 +31670,6 @@ var init_classes = __esm({
           "addAsgCapacityProvider": [
             "*",
             {
-              "taskDrainTime": "*",
               "spotInstanceDraining": "boolean",
               "topicEncryptionKey": {
                 "keyArn": "*",
@@ -31990,27 +31685,6 @@ var init_classes = __esm({
             }
           ],
           "addManagedInstancesCapacityProvider": [
-            "*"
-          ],
-          "addAutoScalingGroup": [
-            "*",
-            {
-              "taskDrainTime": "*",
-              "spotInstanceDraining": "boolean",
-              "topicEncryptionKey": {
-                "keyArn": "*",
-                "keyId": "*",
-                "stack": "*",
-                "node": "*",
-                "env": {
-                  "account": "*",
-                  "region": "*"
-                }
-              },
-              "machineImageType": "MachineImageType"
-            }
-          ],
-          "addCapacityProvider": [
             "*"
           ],
           "arnForTasks": [
@@ -32029,7 +31703,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -32046,7 +31719,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -32063,7 +31735,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -32080,7 +31751,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -32098,7 +31768,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -32274,7 +31943,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -32656,7 +32324,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -32772,7 +32439,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -32785,40 +32451,29 @@ var init_classes = __esm({
                   }
                 }
               },
-              "notificationsTopic": {
-                "topicArn": "*",
-                "topicName": "*",
-                "masterKey": {
-                  "keyArn": "*",
-                  "keyId": "*"
-                },
-                "contentBasedDeduplication": "boolean",
-                "fifo": "boolean"
-              },
               "notifications": {
+                "topic": {
+                  "topicArn": "*",
+                  "topicName": "*",
+                  "masterKey": {
+                    "keyArn": "*",
+                    "keyId": "*"
+                  },
+                  "contentBasedDeduplication": "boolean",
+                  "fifo": "boolean"
+                },
                 "scalingEvents": "*"
               },
               "allowAllOutbound": "boolean",
-              "updateType": "UpdateType",
-              "rollingUpdateConfiguration": {
-                "maxBatchSize": "*",
-                "minInstancesInService": "*",
-                "minSuccessfulInstancesPercent": "*",
-                "pauseTime": "*",
-                "waitOnResourceSignals": "boolean",
-                "suspendProcesses": "ScalingProcess"
-              },
-              "replacingUpdateMinSuccessfulInstancesPercent": "*",
               "ignoreUnmodifiedSizeProperties": "boolean",
-              "resourceSignalCount": "*",
+              "cooldown": "*",
               "associatePublicIpAddress": "boolean",
               "spotPrice": "*",
               "healthCheck": "*",
               "healthChecks": "*",
               "blockDevices": {
                 "deviceName": "*",
-                "volume": "*",
-                "mappingEnabled": "boolean"
+                "volume": "*"
               },
               "instanceMonitoring": "Monitoring",
               "groupMetrics": "*",
@@ -32847,7 +32502,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -32872,7 +32526,7 @@ var init_classes = __esm({
               "maxSize": "*",
               "minSize": "*",
               "forceUpdate": "boolean",
-              "instanceType": "*",
+              "instanceTypes": "*",
               "labels": "*",
               "taints": {
                 "effect": "TaintEffect",
@@ -32958,7 +32612,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*"
               },
@@ -33132,7 +32785,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*"
             },
@@ -33257,7 +32909,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -33386,7 +33037,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -33411,7 +33061,6 @@ var init_classes = __esm({
           "maxSize": "*",
           "minSize": "*",
           "forceUpdate": "boolean",
-          "instanceType": "*",
           "instanceTypes": "*",
           "labels": "*",
           "taints": {
@@ -33696,7 +33345,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -33895,7 +33543,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -33908,40 +33555,29 @@ var init_classes = __esm({
                   }
                 }
               },
-              "notificationsTopic": {
-                "topicArn": "*",
-                "topicName": "*",
-                "masterKey": {
-                  "keyArn": "*",
-                  "keyId": "*"
-                },
-                "contentBasedDeduplication": "boolean",
-                "fifo": "boolean"
-              },
               "notifications": {
+                "topic": {
+                  "topicArn": "*",
+                  "topicName": "*",
+                  "masterKey": {
+                    "keyArn": "*",
+                    "keyId": "*"
+                  },
+                  "contentBasedDeduplication": "boolean",
+                  "fifo": "boolean"
+                },
                 "scalingEvents": "*"
               },
               "allowAllOutbound": "boolean",
-              "updateType": "UpdateType",
-              "rollingUpdateConfiguration": {
-                "maxBatchSize": "*",
-                "minInstancesInService": "*",
-                "minSuccessfulInstancesPercent": "*",
-                "pauseTime": "*",
-                "waitOnResourceSignals": "boolean",
-                "suspendProcesses": "ScalingProcess"
-              },
-              "replacingUpdateMinSuccessfulInstancesPercent": "*",
               "ignoreUnmodifiedSizeProperties": "boolean",
-              "resourceSignalCount": "*",
+              "cooldown": "*",
               "associatePublicIpAddress": "boolean",
               "spotPrice": "*",
               "healthCheck": "*",
               "healthChecks": "*",
               "blockDevices": {
                 "deviceName": "*",
-                "volume": "*",
-                "mappingEnabled": "boolean"
+                "volume": "*"
               },
               "instanceMonitoring": "Monitoring",
               "groupMetrics": "*",
@@ -33970,7 +33606,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -34081,7 +33716,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*"
               },
@@ -34243,7 +33877,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*"
             },
@@ -34275,7 +33908,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -34486,7 +34118,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -34603,7 +34234,6 @@ var init_classes = __esm({
             "internalPort": "*",
             "internalProtocol": "LoadBalancingProtocol",
             "policyNames": "*",
-            "sslCertificateId": "*",
             "sslCertificateArn": "*",
             "allowConnectionsFrom": {
               "connections": "*"
@@ -34625,7 +34255,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -34652,7 +34281,6 @@ var init_classes = __esm({
               "internalPort": "*",
               "internalProtocol": "LoadBalancingProtocol",
               "policyNames": "*",
-              "sslCertificateId": "*",
               "sslCertificateArn": "*",
               "allowConnectionsFrom": {
                 "connections": "*"
@@ -34769,7 +34397,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -35423,7 +35050,6 @@ var init_classes = __esm({
             "policyFragment": "*",
             "principalAccount": "*"
           },
-          "externalId": "*",
           "externalIds": "*",
           "managedPolicies": {
             "managedPolicyArn": "*"
@@ -35679,7 +35305,6 @@ var init_classes = __esm({
             "policyFragment": "*",
             "principalAccount": "*"
           },
-          "externalId": "*",
           "externalIds": "*",
           "managedPolicies": {
             "managedPolicyArn": "*"
@@ -36040,7 +35665,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -36466,7 +36090,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -36484,19 +36107,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -36616,7 +36226,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -36659,17 +36268,6 @@ var init_classes = __esm({
                 "account": "*",
                 "region": "*"
               }
-            }
-          ],
-          "addVersion": [
-            "*",
-            "*",
-            "*",
-            "*",
-            {
-              "onFailure": "*",
-              "maxEventAge": "*",
-              "retryAttempts": "*"
             }
           ],
           "addAlias": [
@@ -36774,7 +36372,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -36792,19 +36389,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -36924,7 +36508,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -36998,7 +36581,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -37131,7 +36713,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -37149,19 +36730,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -37281,7 +36849,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -37525,7 +37092,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -37543,19 +37109,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -37675,7 +37228,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -37745,7 +37297,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -37886,7 +37437,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -38122,7 +37672,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*"
             },
@@ -38178,7 +37727,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -38443,7 +37991,6 @@ var init_classes = __esm({
               "subnetType": "SubnetType",
               "availabilityZones": "*",
               "subnetGroupName": "*",
-              "subnetName": "*",
               "onePerAz": "boolean",
               "subnetFilters": "*"
             },
@@ -38499,7 +38046,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -38820,34 +38366,10 @@ var init_classes = __esm({
             "availabilityZones": "*",
             "vpnGatewayId": "*"
           },
-          "vpcPlacement": {
-            "subnetType": "SubnetType",
-            "availabilityZones": "*",
-            "subnetGroupName": "*",
-            "subnetName": "*",
-            "onePerAz": "boolean",
-            "subnetFilters": "*",
-            "subnets": {
-              "availabilityZone": "*",
-              "subnetId": "*",
-              "internetConnectivityEstablished": "*",
-              "ipv4CidrBlock": "*",
-              "routeTable": {
-                "routeTableId": "*"
-              },
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            }
-          },
           "vpcSubnets": {
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39076,34 +38598,10 @@ var init_classes = __esm({
             "availabilityZones": "*",
             "vpnGatewayId": "*"
           },
-          "vpcPlacement": {
-            "subnetType": "SubnetType",
-            "availabilityZones": "*",
-            "subnetGroupName": "*",
-            "subnetName": "*",
-            "onePerAz": "boolean",
-            "subnetFilters": "*",
-            "subnets": {
-              "availabilityZone": "*",
-              "subnetId": "*",
-              "internetConnectivityEstablished": "*",
-              "ipv4CidrBlock": "*",
-              "routeTable": {
-                "routeTableId": "*"
-              },
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            }
-          },
           "vpcSubnets": {
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39341,34 +38839,10 @@ var init_classes = __esm({
             "availabilityZones": "*",
             "vpnGatewayId": "*"
           },
-          "vpcPlacement": {
-            "subnetType": "SubnetType",
-            "availabilityZones": "*",
-            "subnetGroupName": "*",
-            "subnetName": "*",
-            "onePerAz": "boolean",
-            "subnetFilters": "*",
-            "subnets": {
-              "availabilityZone": "*",
-              "subnetId": "*",
-              "internetConnectivityEstablished": "*",
-              "ipv4CidrBlock": "*",
-              "routeTable": {
-                "routeTableId": "*"
-              },
-              "stack": "*",
-              "node": "*",
-              "env": {
-                "account": "*",
-                "region": "*"
-              }
-            }
-          },
           "vpcSubnets": {
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39698,7 +39172,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39781,7 +39254,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39861,7 +39333,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*"
               },
@@ -39936,7 +39407,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -39993,7 +39463,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -40050,7 +39519,6 @@ var init_classes = __esm({
                 "subnetType": "SubnetType",
                 "availabilityZones": "*",
                 "subnetGroupName": "*",
-                "subnetName": "*",
                 "onePerAz": "boolean",
                 "subnetFilters": "*",
                 "subnets": {
@@ -40159,7 +39627,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -40238,7 +39705,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -41523,12 +40989,6 @@ var init_classes = __esm({
               }
             }
           },
-          "addTargetAttachment": [
-            "*",
-            {
-              "target": "*"
-            }
-          ],
           "addReplicaRegion": [
             "*",
             "*"
@@ -42179,7 +41639,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42196,7 +41655,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42213,7 +41671,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42230,7 +41687,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42247,7 +41703,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42264,7 +41719,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42281,7 +41735,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42298,7 +41751,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42315,7 +41767,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42332,7 +41783,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42473,7 +41923,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -42543,7 +41992,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42560,7 +42008,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42577,7 +42024,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -42697,7 +42143,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -42715,19 +42160,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -42847,7 +42279,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -43075,7 +42506,6 @@ var init_classes = __esm({
                 "latestDeployment": "*",
                 "deploymentStage": "*",
                 "root": {
-                  "restApi": "*",
                   "resourceId": "*",
                   "path": "*",
                   "defaultIntegration": "*",
@@ -43764,7 +43194,6 @@ var init_classes = __esm({
               "latestDeployment": "*",
               "deploymentStage": "*",
               "root": {
-                "restApi": "*",
                 "resourceId": "*",
                 "path": "*",
                 "defaultIntegration": "*",
@@ -44124,7 +43553,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -44575,7 +44003,6 @@ var init_classes = __esm({
                 "latestDeployment": "*",
                 "deploymentStage": "*",
                 "root": {
-                  "restApi": "*",
                   "resourceId": "*",
                   "path": "*",
                   "defaultIntegration": "*",
@@ -44942,7 +44369,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -44960,19 +44386,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -45092,7 +44505,6 @@ var init_classes = __esm({
           "allowPublicSubnet": "boolean",
           "environmentEncryption": "*",
           "codeSigningConfig": "*",
-          "architectures": "*",
           "architecture": "*",
           "runtimeManagementMode": "*",
           "tenancyConfig": "*",
@@ -45308,7 +44720,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -45325,7 +44736,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -45342,7 +44752,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -45359,7 +44768,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -45376,7 +44784,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -46364,7 +45771,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -46382,19 +45788,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -46509,7 +45902,6 @@ var init_classes = __esm({
             "containerPort": "*"
           },
           "propagateTags": "PropagatedTagSource",
-          "propagateTaskTagsFrom": "PropagatedTagSource",
           "enableECSManagedTags": "boolean",
           "deploymentController": {
             "type": "DeploymentControllerType"
@@ -46775,7 +46167,6 @@ var init_classes = __esm({
             "containerPort": "*"
           },
           "propagateTags": "PropagatedTagSource",
-          "propagateTaskTagsFrom": "PropagatedTagSource",
           "enableECSManagedTags": "boolean",
           "deploymentController": {
             "type": "DeploymentControllerType"
@@ -47007,7 +46398,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -47025,19 +46415,6 @@ var init_classes = __esm({
                 "region": "*"
               }
             }
-          },
-          "securityGroup": {
-            "securityGroupId": "*",
-            "allowAllOutbound": "boolean",
-            "stack": "*",
-            "node": "*",
-            "env": {
-              "account": "*",
-              "region": "*"
-            },
-            "canInlineRule": "boolean",
-            "uniqueId": "*",
-            "connections": "*"
           },
           "securityGroups": {
             "securityGroupId": "*",
@@ -47150,7 +46527,6 @@ var init_classes = __esm({
             "containerPort": "*"
           },
           "propagateTags": "PropagatedTagSource",
-          "propagateTaskTagsFrom": "PropagatedTagSource",
           "enableECSManagedTags": "boolean",
           "deploymentController": {
             "type": "DeploymentControllerType"
@@ -47335,7 +46711,6 @@ var init_classes = __esm({
           },
           "protocol": "ApplicationProtocol",
           "port": "*",
-          "certificateArns": "*",
           "certificates": {
             "certificateArn": "*"
           },
@@ -47356,10 +46731,6 @@ var init_classes = __esm({
             "ignoreClientCertificateExpiry": "boolean",
             "advertiseTrustStoreCaNames": "boolean"
           },
-          "addCertificateArns": [
-            "*",
-            "*"
-          ],
           "addCertificates": [
             "*",
             {
@@ -47372,10 +46743,7 @@ var init_classes = __esm({
               "action": "*",
               "removeSuffix": "boolean",
               "priority": "*",
-              "conditions": "*",
-              "hostHeader": "*",
-              "pathPattern": "*",
-              "pathPatterns": "*"
+              "conditions": "*"
             }
           ],
           "addTargetGroups": [
@@ -47390,10 +46758,7 @@ var init_classes = __esm({
                 "node": "*"
               },
               "priority": "*",
-              "conditions": "*",
-              "hostHeader": "*",
-              "pathPattern": "*",
-              "pathPatterns": "*"
+              "conditions": "*"
             }
           ],
           "addTargets": [
@@ -47419,39 +46784,7 @@ var init_classes = __esm({
               "loadBalancingAlgorithmType": "TargetGroupLoadBalancingAlgorithmType",
               "enableAnomalyMitigation": "boolean",
               "priority": "*",
-              "conditions": "*",
-              "hostHeader": "*",
-              "pathPattern": "*",
-              "pathPatterns": "*"
-            }
-          ],
-          "addFixedResponse": [
-            "*",
-            {
-              "priority": "*",
-              "conditions": "*",
-              "hostHeader": "*",
-              "pathPattern": "*",
-              "pathPatterns": "*",
-              "statusCode": "*",
-              "contentType": "ContentType",
-              "messageBody": "*"
-            }
-          ],
-          "addRedirectResponse": [
-            "*",
-            {
-              "priority": "*",
-              "conditions": "*",
-              "hostHeader": "*",
-              "pathPattern": "*",
-              "pathPatterns": "*",
-              "host": "*",
-              "path": "*",
-              "port": "*",
-              "protocol": "*",
-              "query": "*",
-              "statusCode": "*"
+              "conditions": "*"
             }
           ],
           "registerConnectable": [
@@ -47476,8 +46809,7 @@ var init_classes = __esm({
             "uniqueId": "*",
             "connections": "*"
           },
-          "defaultPort": "*",
-          "securityGroupAllowsAllOutbound": "boolean"
+          "defaultPort": "*"
         },
         "LookedUpApplicationListener": {
           "listenerArn": "*",
@@ -47537,7 +46869,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -47565,7 +46896,6 @@ var init_classes = __esm({
             {
               "protocol": "ApplicationProtocol",
               "port": "*",
-              "certificateArns": "*",
               "certificates": {
                 "certificateArn": "*"
               },
@@ -47669,7 +46999,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47686,7 +47015,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47703,7 +47031,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47720,7 +47047,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47737,7 +47063,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47754,7 +47079,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47771,7 +47095,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47789,7 +47112,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47807,7 +47129,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47824,7 +47145,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47841,7 +47161,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47858,7 +47177,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47875,7 +47193,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47892,7 +47209,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47909,7 +47225,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47926,7 +47241,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47943,7 +47257,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47960,7 +47273,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47977,7 +47289,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -47994,7 +47305,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48011,7 +47321,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48028,7 +47337,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48045,7 +47353,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48092,7 +47399,6 @@ var init_classes = __esm({
             {
               "protocol": "ApplicationProtocol",
               "port": "*",
-              "certificateArns": "*",
               "certificates": {
                 "certificateArn": "*"
               },
@@ -48128,7 +47434,6 @@ var init_classes = __esm({
             {
               "protocol": "ApplicationProtocol",
               "port": "*",
-              "certificateArns": "*",
               "certificates": {
                 "certificateArn": "*"
               },
@@ -48334,7 +47639,6 @@ var init_classes = __esm({
             "subnetType": "SubnetType",
             "availabilityZones": "*",
             "subnetGroupName": "*",
-            "subnetName": "*",
             "onePerAz": "boolean",
             "subnetFilters": "*",
             "subnets": {
@@ -48400,7 +47704,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48417,7 +47720,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48434,41 +47736,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
-              "dimensionsMap": "*",
-              "unit": "Unit",
-              "label": "*",
-              "color": "*",
-              "id": "*",
-              "visible": "boolean",
-              "account": "*",
-              "region": "*",
-              "stackAccount": "*",
-              "stackRegion": "*"
-            }
-          ],
-          "metricHealthyHostCount": [
-            {
-              "period": "*",
-              "statistic": "*",
-              "dimensions": "*",
-              "dimensionsMap": "*",
-              "unit": "Unit",
-              "label": "*",
-              "color": "*",
-              "id": "*",
-              "visible": "boolean",
-              "account": "*",
-              "region": "*",
-              "stackAccount": "*",
-              "stackRegion": "*"
-            }
-          ],
-          "metricUnHealthyHostCount": [
-            {
-              "period": "*",
-              "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48485,7 +47752,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48502,7 +47768,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48519,7 +47784,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48536,7 +47800,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -48553,7 +47816,6 @@ var init_classes = __esm({
             {
               "period": "*",
               "statistic": "*",
-              "dimensions": "*",
               "dimensionsMap": "*",
               "unit": "Unit",
               "label": "*",
@@ -49309,9 +48571,6 @@ var init_classes = __esm({
           "assumeRoleAction": "*",
           "policyFragment": "*",
           "principalAccount": "*",
-          "addToPolicy": [
-            "*"
-          ],
           "addToPrincipalPolicy": [
             "*"
           ],
@@ -49327,7 +48586,10 @@ var init_classes = __esm({
           "env": {
             "account": "*",
             "region": "*"
-          }
+          },
+          "addToPolicy": [
+            "*"
+          ]
         },
         "ImportedRole": {
           "roleArn": "*",
@@ -49440,7 +48702,6 @@ var init_classes = __esm({
             "policyFragment": "*",
             "principalAccount": "*"
           },
-          "externalId": "*",
           "externalIds": "*",
           "managedPolicies": {
             "managedPolicyArn": "*"
@@ -49874,7 +49135,6 @@ var init_enums = __esm({
       ],
       "AssetHashType": [
         "source",
-        "bundle",
         "output",
         "custom"
       ],
@@ -49884,9 +49144,7 @@ var init_enums = __esm({
       ],
       "AttachmentTargetType": [
         "AWS::RDS::DBInstance",
-        "deprecated_AWS::RDS::DBInstance",
         "AWS::RDS::DBCluster",
-        "deprecated_AWS::RDS::DBCluster",
         "AWS::RDS::DBProxy",
         "AWS::Redshift::Cluster",
         "AWS::DocDB::DBInstance",
@@ -50280,12 +49538,6 @@ var init_enums = __esm({
         12,
         24
       ],
-      "CloudFormationCapabilities": [
-        "",
-        "CAPABILITY_IAM",
-        "CAPABILITY_NAMED_IAM",
-        "CAPABILITY_AUTO_EXPAND"
-      ],
       "CloudFrontAllowedCachedMethods": [
         "GH",
         "GHO"
@@ -50575,13 +49827,6 @@ var init_enums = __esm({
         "CONVERT_TO_BINARY",
         "CONVERT_TO_TEXT"
       ],
-      "ContentType": [
-        "text/plain",
-        "text/css",
-        "text/html",
-        "application/javascript",
-        "application/json"
-      ],
       "ContextualGroundingFilterType": [
         "GROUNDING",
         "RELEVANCE"
@@ -50692,13 +49937,13 @@ var init_enums = __esm({
       ],
       "CustomResourceProviderRuntime": [
         "nodejs12.x",
-        "deprecated_nodejs12.x",
         "nodejs14.x",
         "nodejs16.x",
         "nodejs18.x",
         "nodejs20.x",
         "nodejs22.x",
-        "nodejs24.x"
+        "nodejs24.x",
+        "nodejs26.x"
       ],
       "CustomThreatProtectionMode": [
         "ENFORCED",
@@ -51268,12 +50513,6 @@ var init_enums = __esm({
         "srt-listener",
         "srt-caller",
         "ndi-speed-hq"
-      ],
-      "FollowMode": [
-        "never",
-        "always",
-        "external",
-        "internal-only"
       ],
       "ForwardErrorCorrection": [
         "ENABLED",
@@ -52042,8 +51281,8 @@ var init_enums = __esm({
         "Invocation5XXErrors"
       ],
       "InvocationType": [
-        "RequestResponse",
         "Event",
+        "RequestResponse",
         "DryRun"
       ],
       "InvokeMode": [
@@ -52814,7 +52053,8 @@ var init_enums = __esm({
       ],
       "OutputLockingMode": [
         "PIPELINE_LOCKING",
-        "EPOCH_LOCKING"
+        "EPOCH_LOCKING",
+        "DISABLED"
       ],
       "OutputType": [
         "JSON",
@@ -53855,10 +53095,8 @@ var init_enums = __esm({
       ],
       "SubnetType": [
         "Isolated",
-        "Deprecated_Isolated",
         "Private",
         "Deprecated_Private_NAT",
-        "Deprecated_Private",
         "Public"
       ],
       "SubscriptionProtocol": [
@@ -54226,11 +53464,6 @@ var init_enums = __esm({
         "Enforce",
         "Warn"
       ],
-      "UpdateType": [
-        "None",
-        "Replace",
-        "RollingUpdate"
-      ],
       "UsagePlanKeyType": [
         "API_KEY"
       ],
@@ -54451,12 +53684,10 @@ var init_enums = __esm({
         "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Enterprise",
         "Windows_Server-2008-R2_SP1-Japanese-64Bit-SQL_2008_R2_SP3_Express",
         "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Base",
-        "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Base",
         "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Standard",
         "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_RTM_SP2_Enterprise",
         "Windows_Server-2008-R2_SP1-English-64Bit-SQL_2012_SP4_Standard",
         "Windows_Server-2008-SP2-Portuguese_Brazil-32Bit-Base",
-        "Windows_Server-2008-SP2-Portugese_Brazil-32Bit-Base",
         "Windows_Server-2008-R2_SP1-English-64Bit-Base",
         "Windows_Server-2008-R2_SP1-Language_Packs-64Bit-SQL_2008_R2_SP3_Express",
         "Windows_Server-2008-R2_SP1-English-64Bit-Core_SQL_2012_SP4_Standard",
@@ -54471,7 +53702,6 @@ var init_enums = __esm({
         "Windows_Server-2012-R2_RTM-Japanese-64Bit-Base",
         "Windows_Server-2012-RTM-English-64Bit-SQL_2008_R2_SP3_Express",
         "Windows_Server-2008-R2_SP1-Portuguese_Brazil-64Bit-Core",
-        "Windows_Server-2008-R2_SP1-Portugese_Brazil-64Bit-Core",
         "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP2_Standard",
         "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Express",
         "Windows_Server-2012-RTM-Italian-64Bit-Base",
@@ -54502,9 +53732,7 @@ var init_enums = __esm({
         "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP3_Web",
         "Windows_Server-2012-RTM-Swedish-64Bit-Base",
         "Windows_Server-2012-R2_RTM-Portuguese_Brazil-64Bit-Base",
-        "Windows_Server-2012-R2_RTM-Portugese_Brazil-64Bit-Base",
         "Windows_Server-2012-R2_RTM-Portuguese_Portugal-64Bit-Base",
-        "Windows_Server-2012-R2_RTM-Portugese_Portugal-64Bit-Base",
         "Windows_Server-2012-R2_RTM-Swedish-64Bit-Base",
         "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2012_SP4_Enterprise",
         "Windows_Server-2012-RTM-Chinese_Traditional-64Bit-Base",
@@ -54528,7 +53756,6 @@ var init_enums = __esm({
         "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP2_Express",
         "Windows_Server-2012-RTM-English-64Bit-SQL_2012_SP4_Standard",
         "Windows_Server-2008-SP2-Portuguese_Brazil-64Bit-Base",
-        "Windows_Server-2008-SP2-Portugese_Brazil-64Bit-Base",
         "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Web",
         "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Express",
         "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2016_SP2_Enterprise",
@@ -54540,13 +53767,11 @@ var init_enums = __esm({
         "Windows_Server-2012_RTM-English-Full-Base",
         "Windows_Server-2012-R2-English-STIG-Full",
         "Windows_Server-2012-RTM-Portuguese_Portugal-64Bit-Base",
-        "Windows_Server-2012-RTM-Portugese_Portugal-64Bit-Base",
         "Windows_Server-2012-R2_RTM-English-64Bit-SQL_2016_SP1_Enterprise",
         "Windows_Server-2012-RTM-English-64Bit-SQL_2014_SP2_Web",
         "Windows_Server-2012-RTM-Japanese-64Bit-SQL_2008_R2_SP3_Express",
         "Windows_Server-2012-R2_RTM-English-64Bit-Base",
         "Windows_Server-2012-RTM-Portuguese_Brazil-64Bit-Base",
-        "Windows_Server-2012-RTM-Portugese_Brazil-64Bit-Base",
         "Windows_Server-2012-R2_RTM-English-P3",
         "Windows_Server-2012-R2_RTM-Japanese-64Bit-SQL_2014_SP3_Standard",
         "Windows_Server-2012-R2_RTM-Spanish-64Bit-Base",
@@ -54578,7 +53803,6 @@ var init_enums = __esm({
         "Windows_Server-2016-English-Core-Containers",
         "Windows_Server-2016-English-Core-SQL_2016_SP1_Web",
         "Windows_Server-2016-German-Full-Base",
-        "Windows_Server-2016-Germal-Full-Base",
         "Windows_Server-2016-English-Core-SQL_2016_SP1_Express",
         "Windows_Server-2016-English-Deep-Learning",
         "Windows_Server-2016-Japanese-Full-SQL_2016_SP2_Web",
@@ -54611,7 +53835,6 @@ var init_enums = __esm({
         "Windows_Server-2016-Swedish-Full-Base",
         "Windows_Server-2016-Turkish-Full-Base",
         "Windows_Server-2016-Portuguese_Brazil-Full-Base",
-        "Windows_Server-2016-Portugese_Brazil-Full-Base",
         "Windows_Server-2016-English-Full-SQL_2019_Standard",
         "Windows_Server-2016-English-Full-SQL_2014_SP3_Standard",
         "Windows_Server-2016-Japanese-Full-SQL_2016_SP3_Enterprise",
@@ -54621,7 +53844,6 @@ var init_enums = __esm({
         "Windows_Server-2016-English-Core-SQL_2016_SP2_Web",
         "Windows_Server-2016-English-Full-SQL_2017_Standard",
         "Windows_Server-2016-Portuguese_Portugal-Full-Base",
-        "Windows_Server-2016-Portugese_Portugal-Full-Base",
         "Windows_Server-2016-English-Full-SQL_2014_SP3_Enterprise",
         "Windows_Server-2016-English-Full-SQL_2019_Enterprise",
         "Windows_Server-2016-Japanese-Full-SQL_2017_Standard",
@@ -54697,7 +53919,6 @@ var init_enums = __esm({
         "Windows_Server-2019-Japanese-Full-SQL_2017_Enterprise",
         "Windows_Server-2019-English-Full-SQL_2016_SP2_Enterprise",
         "Windows_Server-2019-Portuguese_Portugal-Full-Base",
-        "Windows_Server-2019-Portugese_Portugal-Full-Base",
         "Windows_Server-2019-Swedish-Full-Base",
         "Windows_Server-2019-English-Full-SQL_2022_Express",
         "Windows_Server-2019-Japanese-Full-SQL_2022_Web",
@@ -54705,7 +53926,6 @@ var init_enums = __esm({
         "Windows_Server-2019-English-Full-SQL_2022_Web",
         "Windows_Server-2019-English-Full-SQL_2019_Web",
         "Windows_Server-2019-Portuguese_Brazil-Full-Base",
-        "Windows_Server-2019-Portugese_Brazil-Full-Base",
         "Windows_Server-2019-English-Full-ContainersLatest",
         "Windows_Server-2019-English-Full-SQL_2017_Enterprise",
         "Windows_Server-2019-Japanese-Full-SQL_2019_Enterprise",
@@ -56919,1860 +56139,1029 @@ var init_options = __esm({
   }
 });
 
-// ../../aws-cdk-lib/node_modules/balanced-match/dist/commonjs/index.js
-var require_commonjs = __commonJS({
-  "../../aws-cdk-lib/node_modules/balanced-match/dist/commonjs/index.js"(exports2) {
+// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.min.js
+var require_index_min = __commonJS({
+  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.min.js"(exports2) {
     "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.range = exports2.balanced = void 0;
-    var balanced = (a, b, str) => {
-      const ma = a instanceof RegExp ? maybeMatch(a, str) : a;
-      const mb = b instanceof RegExp ? maybeMatch(b, str) : b;
-      const r = ma !== null && mb != null && (0, exports2.range)(ma, mb, str);
-      return r && {
-        start: r[0],
-        end: r[1],
-        pre: str.slice(0, r[0]),
-        body: str.slice(r[0] + ma.length, r[1]),
-        post: str.slice(r[1] + mb.length)
+    var e = (e2, t2) => () => (t2 || (e2((t2 = { exports: {} }).exports, t2, t2.exports), e2 = null), t2.exports);
+    var t = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.range = e2.balanced = void 0, e2.balanced = (n2, r2, i2) => {
+        let a2 = n2 instanceof RegExp ? t2(n2, i2) : n2, o2 = r2 instanceof RegExp ? t2(r2, i2) : r2, s2 = a2 !== null && o2 != null && (0, e2.range)(a2, o2, i2);
+        return s2 && { start: s2[0], end: s2[1], pre: i2.slice(0, s2[0]), body: i2.slice(s2[0] + a2.length, s2[1]), post: i2.slice(s2[1] + o2.length) };
       };
-    };
-    exports2.balanced = balanced;
-    var maybeMatch = (reg, str) => {
-      const m = str.match(reg);
-      return m ? m[0] : null;
-    };
-    var range4 = (a, b, str) => {
-      let begs, beg, left, right = void 0, result;
-      let ai = str.indexOf(a);
-      let bi = str.indexOf(b, ai + 1);
-      let i = ai;
-      if (ai >= 0 && bi > 0) {
-        if (a === b) {
-          return [ai, bi];
+      let t2 = (e3, t3) => {
+        let n2 = t3.match(e3);
+        return n2 ? n2[0] : null;
+      };
+      e2.range = (e3, t3, n2) => {
+        let r2, i2, a2, o2, s2, c2 = n2.indexOf(e3), l2 = n2.indexOf(t3, c2 + 1), u2 = c2;
+        if (c2 >= 0 && l2 > 0) {
+          if (e3 === t3) return [c2, l2];
+          for (r2 = [], a2 = n2.length; u2 >= 0 && !s2; ) {
+            if (u2 === c2) r2.push(u2), c2 = n2.indexOf(e3, u2 + 1);
+            else if (r2.length === 1) {
+              let e4 = r2.pop();
+              e4 !== void 0 && (s2 = [e4, l2]);
+            } else (i2 = r2.pop()) !== void 0 && i2 < a2 && (a2 = i2, o2 = l2), l2 = n2.indexOf(t3, u2 + 1);
+            u2 = c2 < l2 && c2 >= 0 ? c2 : l2;
+          }
+          r2.length && o2 !== void 0 && (s2 = [a2, o2]);
         }
-        begs = [];
-        left = str.length;
-        while (i >= 0 && !result) {
-          if (i === ai) {
-            begs.push(i);
-            ai = str.indexOf(a, i + 1);
-          } else if (begs.length === 1) {
-            const r = begs.pop();
-            if (r !== void 0)
-              result = [r, bi];
+        return s2;
+      };
+    }));
+    var n = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.EXPANSION_MAX_STEPS = e2.EXPANSION_MAX_REWRITES = e2.EXPANSION_MAX_DEPTH = e2.EXPANSION_MAX_LENGTH = e2.EXPANSION_MAX = void 0, e2.expand = N2, e2.default = N2;
+      let n2 = t(), r2 = `\0SLASH` + Math.random().toFixed(16) + ``, i2 = `\0OPEN` + Math.random().toFixed(16) + ``, a2 = `\0CLOSE` + Math.random().toFixed(16) + ``, o2 = `\0COMMA` + Math.random().toFixed(16) + ``, s2 = `\0PERIOD` + Math.random().toFixed(16) + ``, c2 = `\0RCLOS` + Math.random().toFixed(16) + ``, l2 = new RegExp(r2, `g`), u2 = new RegExp(i2, `g`), d2 = new RegExp(a2, `g`), f2 = new RegExp(o2, `g`), p2 = new RegExp(s2, `g`), m2 = new RegExp(c2, `g`), h2 = /\\\\/g, g2 = /\\{/g, _2 = /\\}/g, v2 = /\\,/g, y2 = /\\\./g;
+      e2.EXPANSION_MAX = 1e5, e2.EXPANSION_MAX_LENGTH = 4e6, e2.EXPANSION_MAX_DEPTH = 1e3, e2.EXPANSION_MAX_REWRITES = 1e3, e2.EXPANSION_MAX_STEPS = 2e7;
+      function b2(e3) {
+        return isNaN(e3) ? e3.charCodeAt(0) : parseInt(e3, 10);
+      }
+      function x2(e3) {
+        return e3.indexOf(`\0`) === -1 ? e3 : e3.replace(l2, `\\`).replace(u2, `{`).replace(d2, `}`).replace(m2, `}`).replace(f2, `,`).replace(p2, `.`);
+      }
+      function S2(e3, t2) {
+        for (let n3 = 0; n3 < t2.length; n3++) e3.push(t2[n3]);
+      }
+      function C2(e3, t2) {
+        return t2.escaped || t2.rewrote ? x2(e3).length : e3.length;
+      }
+      function w2(e3, t2, r3) {
+        if (r3.remaining < 0) return;
+        let i3 = (0, n2.range)(`{`, `}`, t2), a3 = i3 !== void 0 && t2.indexOf(`{`) < i3[0];
+        if (r3.remaining -= i3 && !a3 ? i3[1] + 1 : e3.length, !(!i3 || r3.remaining < 0)) return { end: i3[1], pre: e3.slice(0, i3[0]), body: e3.slice(i3[0] + 1, i3[1]), post: e3.slice(i3[1] + 1), unmatched: a3 };
+      }
+      function T2(e3, t2) {
+        t2.remaining -= e3.length;
+        let n3 = [];
+        for (let t3 = 0; t3 < e3.length; t3++) {
+          let r4 = e3.charCodeAt(t3);
+          r4 === 123 ? n3.push(t3) : r4 === 125 && n3.length && n3.pop();
+        }
+        let r3 = ``, i3 = 0;
+        for (let t3 = 0; t3 < n3.length; t3++) {
+          let a3 = n3[t3];
+          r3 += e3.slice(i3, a3) + `\0`, i3 = a3 + 1;
+        }
+        return r3 + e3.slice(i3);
+      }
+      function E2(e3, t2) {
+        if (t2.remaining -= e3.length, t2.remaining < 0) return false;
+        let n3 = false;
+        for (let t3 = e3.length - 1; t3 >= 0; t3--) {
+          let r3 = e3.charCodeAt(t3);
+          if (r3 === 125) n3 = true;
+          else if (r3 === 10 || r3 === 13 || r3 === 8232 || r3 === 8233) n3 = false;
+          else if (r3 === 44 && n3 && e3.charCodeAt(t3 + 1) !== 44) return true;
+        }
+        return false;
+      }
+      let D2 = /^[-+]?\d+\.\.[-+]?\d+(?:\.\.[-+]?\d+)?$/, O2 = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.[-+]?\d+)?$/;
+      function k2(e3, t2, n3) {
+        if (e3.indexOf(`..`) === -1 || (n3.remaining -= e3.length, n3.remaining < 0)) return `none`;
+        let r3 = [], i3 = false;
+        for (let n4 = 0; n4 < e3.length; n4++) {
+          let a3 = e3.charCodeAt(n4);
+          if (a3 === 123) {
+            let t3 = r3[r3.length - 1];
+            t3 && (t3.hasChild = true), r3.push({ start: n4, dollar: n4 > 0 && e3.charCodeAt(n4 - 1) === 36, hasChild: false, hasSeqDots: false, hasValid: false });
+          } else if (a3 === 125) {
+            let a4 = r3.pop();
+            if (!a4) continue;
+            let o3 = r3.length + 1, s3 = false;
+            if (!a4.dollar) {
+              if (a4.hasChild) s3 = !a4.hasSeqDots && a4.hasValid;
+              else if (a4.hasSeqDots && o3 <= t2) {
+                let t3 = e3.slice(a4.start + 1, n4);
+                s3 = D2.test(t3) || O2.test(t3);
+              }
+            }
+            if (s3) {
+              let e4 = r3[r3.length - 1];
+              e4 ? e4.hasValid = true : i3 = true;
+            }
+          } else if (a3 === 46 && e3.charCodeAt(n4 + 1) === 46) {
+            let t3 = r3[r3.length - 1];
+            if (t3) e3.charCodeAt(n4 + 2) !== 125 && !e3.startsWith(c2, n4 + 2) && (t3.hasSeqDots = true);
+            else if (n4 + 2 < e3.length && !e3.startsWith(c2, n4 + 2)) return `topLevelSeq`;
+          }
+        }
+        return i3 ? `nestedSeq` : `none`;
+      }
+      function A2(e3, t2) {
+        let n3 = Math.min(e3.length, t2.remaining + 1), r3 = 0, i3 = false;
+        for (let a3 = 0; a3 < n3; a3++) {
+          let n4 = e3.charCodeAt(a3);
+          if (n4 === 123) r3++;
+          else if (n4 === 125) {
+            if (r3 > 0) r3--;
+            else if (i3) return t2.remaining -= a3 + 1, a3;
+          } else r3 === 0 && (n4 === 44 || n4 === 46 && e3.charCodeAt(a3 + 1) === 46 && e3.charCodeAt(a3 + 2) !== 125 && !e3.startsWith(c2, a3 + 2)) && (i3 = true);
+        }
+        return t2.remaining -= e3.length, -1;
+      }
+      function j2(e3, t2) {
+        let n3 = [], r3 = ``;
+        for (; ; ) {
+          let i3 = w2(e3, e3, t2);
+          if (t2.remaining < 0) return;
+          if (!i3) {
+            let t3 = e3.split(`,`);
+            return t3[0] = r3 + t3[0], S2(n3, t3), n3;
+          }
+          let { pre: a3, body: o3, post: s3 } = i3, c3 = a3.split(`,`);
+          if (c3[0] = r3 + c3[0], c3[c3.length - 1] += `{` + o3 + `}`, !s3.length) return S2(n3, c3), n3;
+          r3 = c3.pop(), S2(n3, c3), e3 = s3;
+        }
+      }
+      function M2(e3, t2) {
+        return e3 === void 0 || isNaN(e3) ? t2 : e3;
+      }
+      function N2(t2, n3 = {}) {
+        var c3;
+        if (!t2) return [];
+        let l3 = M2(n3.max, e2.EXPANSION_MAX), u3 = M2(n3.maxLength, e2.EXPANSION_MAX_LENGTH), d3 = M2(n3.maxDepth, e2.EXPANSION_MAX_DEPTH), f3 = M2(n3.maxRewrites, e2.EXPANSION_MAX_REWRITES), p3 = M2(n3.maxSteps, e2.EXPANSION_MAX_STEPS);
+        t2.slice(0, 2) === `{}` && (t2 = `\\{\\}` + t2.slice(2));
+        let m3 = (c3 = t2).indexOf(`\\`) === -1 ? c3 : c3.replace(h2, r2).replace(g2, i2).replace(_2, a2).replace(v2, o2).replace(y2, s2), b3 = { remaining: p3, rewrote: false, escaped: m3 !== t2 }, S3 = B2(m3, l3, u3, d3, 0, f3, b3, true);
+        return m3 === t2 && !b3.rewrote ? S3 : S3.map(x2);
+      }
+      function P2(e3) {
+        return `{` + e3 + `}`;
+      }
+      function F3(e3) {
+        return /^-?0\d/.test(e3);
+      }
+      function I3(e3, t2) {
+        return e3 <= t2;
+      }
+      function L2(e3, t2) {
+        return e3 >= t2;
+      }
+      function R2(e3, t2, n3, r3, i3, a3, o3, s3, c3 = []) {
+        let l3 = [], u3 = 0, d3, f3 = s3.escaped || s3.rewrote, p3 = C2(n3, s3), m3 = [], h3 = [];
+        e: for (let s4 = 0; s4 < e3.length; s4++) {
+          let g3 = e3[s4] + n3, _3 = f3 ? (t2[s4] ?? e3[s4].length) + p3 : g3.length, v6 = r3, y3 = m3;
+          o3 && !g3 && (v6 = d3 ||= r3.filter((e4) => e4), y3 = h3);
+          for (let e4 = 0; e4 < v6.length; e4++) {
+            if (l3.length >= i3) break e;
+            let t3 = v6[e4], n4 = _3 + (f3 ? y3[e4] ??= x2(t3).length : t3.length);
+            if (u3 + n4 > a3) break e;
+            l3.push(g3 + t3), f3 && c3.push(n4), u3 += n4;
+          }
+        }
+        return s3.remaining -= l3.length, l3;
+      }
+      function z2(e3, t2, n3, r3, i3) {
+        let a3 = e3.split(/\.\./), o3 = [];
+        if (a3[0] === void 0 || a3[1] === void 0) return o3;
+        let s3 = b2(a3[0]), c3 = b2(a3[1]), l3 = Math.max(a3[0].length, a3[1].length), u3 = a3.length === 3 && a3[2] !== void 0 ? Math.max(Math.abs(b2(a3[2])), 1) : 1, d3 = I3;
+        c3 < s3 && (u3 *= -1, d3 = L2);
+        let f3 = F3(a3[0]) || F3(a3[1]), p3 = f3 ? l3 : 1, m3 = 0;
+        for (let e4 = s3; d3(e4, c3) && o3.length < n3; e4 += u3) {
+          if (i3.remaining -= p3, i3.remaining < 0) return;
+          let n4;
+          if (t2) (n4 = String.fromCharCode(e4)) === `\\` && (n4 = ``);
+          else if (n4 = String(e4), f3) {
+            let t3 = l3 - n4.length;
+            if (t3 > 0) {
+              let r4 = Array(t3 + 1).join(`0`);
+              n4 = e4 < 0 ? `-` + r4 + n4.slice(1) : r4 + n4;
+            }
+          }
+          if (m3 + n4.length > r3) break;
+          o3.push(n4), m3 += n4.length;
+        }
+        return o3;
+      }
+      function B2(e3, t2, n3, r3, i3, a3, o3, s3) {
+        if (o3.remaining -= 16, i3 > r3) return [e3];
+        let l3 = [``], u3 = [], d3 = 0, f3 = false, p3 = true, m3 = e3, h3 = false, g3 = false, _3 = ``;
+        for (; ; ) {
+          let v6 = w2(e3, m3, o3);
+          if (!v6) {
+            let r4 = _3 + e3;
+            return R2(l3, u3, r4, [``], t2, n3, f3, o3);
+          }
+          v6.unmatched && (m3 = T2(m3, o3));
+          let y3 = _3 + v6.pre, b3 = () => R2(l3, u3, y3 + `{` + v6.body + `}` + v6.post, [``], t2, n3, f3, o3);
+          if (/\$$/.test(v6.pre)) {
+            _3 = ``;
+            let r4 = [];
+            if (l3 = R2(l3, u3, y3 + `{` + v6.body + `}`, [``], t2, n3, f3 && !v6.post.length, o3, r4), u3 = r4, p3 = false, !v6.post.length) break;
+            e3 = v6.post, m3 = m3.slice(v6.end + 1);
+            continue;
+          }
+          let x3 = D2.test(v6.body), S3 = O2.test(v6.body), M3 = x3 || S3, N3 = v6.body.indexOf(`,`) >= 0, F4;
+          if (!M3 && !N3) {
+            let x4 = k2(v6.body, r3 - i3, o3);
+            if (o3.remaining < 0) return b3();
+            if (v6.post.length && x4 !== `topLevelSeq`) {
+              if (!h3 && d3 < a3) {
+                if (E2(v6.post, o3)) {
+                  d3++, o3.rewrote = true, e3 = v6.pre + `{` + v6.body + c2 + v6.post, m3 = m3.slice(0, v6.end) + c2 + m3.slice(v6.end + 1), s3 = true;
+                  continue;
+                }
+                if (o3.remaining < 0) return b3();
+                h3 = true;
+              }
+              if (!g3) {
+                let t3 = A2(v6.post, o3);
+                if (o3.remaining < 0) return b3();
+                if (t3 >= 0) {
+                  p3 = false, _3 = y3 + `{` + v6.body + `}` + v6.post.slice(0, t3 + 1), e3 = v6.post.slice(t3 + 1), m3 = m3.slice(v6.end + 1 + t3 + 1);
+                  continue;
+                }
+                g3 = true;
+              }
+            }
+            if (x4 === `nestedSeq`) {
+              let s4 = B2(v6.body, t2, n3, r3, i3 + 1, a3, o3, false);
+              if (o3.remaining < 0) return b3();
+              _3 = ``, p3 = false;
+              let c3 = [], d4 = R2(l3, u3, y3, s4.map(P2), t2, n3, f3 && !v6.post.length, o3, c3);
+              if (o3.remaining < 0) return b3();
+              if (l3 = d4, u3 = c3, !v6.post.length) break;
+              e3 = v6.post, m3 = m3.slice(v6.end + 1);
+              continue;
+            }
+            p3 = false, _3 = y3 + `{` + v6.body + `}`, e3 = v6.post, m3 = m3.slice(v6.end + 1);
+            continue;
+          }
+          if (_3 = ``, p3 &&= (f3 = s3 && !M3, false), M3) {
+            if (!(F4 = z2(v6.body, S3, t2, n3, o3))) return b3();
           } else {
-            beg = begs.pop();
-            if (beg !== void 0 && beg < left) {
-              left = beg;
-              right = bi;
-            }
-            bi = str.indexOf(b, i + 1);
-          }
-          i = ai < bi && ai >= 0 ? ai : bi;
-        }
-        if (begs.length && right !== void 0) {
-          result = [left, right];
-        }
-      }
-      return result;
-    };
-    exports2.range = range4;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/brace-expansion/dist/commonjs/index.js
-var require_commonjs2 = __commonJS({
-  "../../aws-cdk-lib/node_modules/brace-expansion/dist/commonjs/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.EXPANSION_MAX_STEPS = exports2.EXPANSION_MAX_REWRITES = exports2.EXPANSION_MAX_DEPTH = exports2.EXPANSION_MAX_LENGTH = exports2.EXPANSION_MAX = void 0;
-    exports2.expand = expand;
-    exports2.default = expand;
-    var balanced_match_1 = require_commonjs();
-    var escSlash = "\0SLASH" + Math.random().toFixed(16) + "\0";
-    var escOpen = "\0OPEN" + Math.random().toFixed(16) + "\0";
-    var escClose = "\0CLOSE" + Math.random().toFixed(16) + "\0";
-    var escComma = "\0COMMA" + Math.random().toFixed(16) + "\0";
-    var escPeriod = "\0PERIOD" + Math.random().toFixed(16) + "\0";
-    var escRewrittenClose = "\0RCLOS" + Math.random().toFixed(16) + "\0";
-    var escSlashPattern = new RegExp(escSlash, "g");
-    var escOpenPattern = new RegExp(escOpen, "g");
-    var escClosePattern = new RegExp(escClose, "g");
-    var escCommaPattern = new RegExp(escComma, "g");
-    var escPeriodPattern = new RegExp(escPeriod, "g");
-    var escRewrittenClosePattern = new RegExp(escRewrittenClose, "g");
-    var slashPattern = /\\\\/g;
-    var openPattern = /\\{/g;
-    var closePattern = /\\}/g;
-    var commaPattern = /\\,/g;
-    var periodPattern = /\\\./g;
-    exports2.EXPANSION_MAX = 1e5;
-    exports2.EXPANSION_MAX_LENGTH = 4e6;
-    exports2.EXPANSION_MAX_DEPTH = 1e3;
-    exports2.EXPANSION_MAX_REWRITES = 1e3;
-    exports2.EXPANSION_MAX_STEPS = 2e7;
-    var CALL_STEPS = 16;
-    function numeric(str) {
-      return !isNaN(str) ? parseInt(str, 10) : str.charCodeAt(0);
-    }
-    function escapeBraces(str) {
-      if (str.indexOf("\\") === -1) {
-        return str;
-      }
-      return str.replace(slashPattern, escSlash).replace(openPattern, escOpen).replace(closePattern, escClose).replace(commaPattern, escComma).replace(periodPattern, escPeriod);
-    }
-    function unescapeBraces(str) {
-      if (str.indexOf("\0") === -1) {
-        return str;
-      }
-      return str.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escRewrittenClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
-    }
-    function pushAll(target, items) {
-      for (let i = 0; i < items.length; i++) {
-        target.push(items[i]);
-      }
-    }
-    function balancedWithBudget(str, masked, budget) {
-      if (budget.remaining < 0) {
-        return void 0;
-      }
-      const r = (0, balanced_match_1.range)("{", "}", masked);
-      const unmatched = r !== void 0 && masked.indexOf("{") < r[0];
-      budget.remaining -= r && !unmatched ? r[1] + 1 : str.length;
-      if (!r || budget.remaining < 0) {
-        return void 0;
-      }
-      return {
-        end: r[1],
-        pre: str.slice(0, r[0]),
-        body: str.slice(r[0] + 1, r[1]),
-        post: str.slice(r[1] + 1),
-        unmatched
-      };
-    }
-    function maskUnmatchedOpens(masked, budget) {
-      budget.remaining -= masked.length;
-      const open = [];
-      for (let i = 0; i < masked.length; i++) {
-        const c = masked.charCodeAt(i);
-        if (c === 123) {
-          open.push(i);
-        } else if (c === 125 && open.length) {
-          open.pop();
-        }
-      }
-      let out = "";
-      let last = 0;
-      for (let i = 0; i < open.length; i++) {
-        const at = open[i];
-        out += masked.slice(last, at) + "\0";
-        last = at + 1;
-      }
-      return out + masked.slice(last);
-    }
-    function commaSetFollows(str, budget) {
-      budget.remaining -= str.length;
-      if (budget.remaining < 0) {
-        return false;
-      }
-      let close = false;
-      for (let i = str.length - 1; i >= 0; i--) {
-        const c = str.charCodeAt(i);
-        if (c === 125) {
-          close = true;
-        } else if (c === 10 || c === 13 || c === 8232 || c === 8233) {
-          close = false;
-        } else if (c === 44 && close && str.charCodeAt(i + 1) !== 44) {
-          return true;
-        }
-      }
-      return false;
-    }
-    var numericSequencePattern = /^-?\d+\.\.-?\d+(?:\.\.-?\d+)?$/;
-    var alphaSequencePattern = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.-?\d+)?$/;
-    function scanLiteralBody(body, maxInnerDepth, budget) {
-      if (body.indexOf("..") === -1) {
-        return "none";
-      }
-      budget.remaining -= body.length;
-      if (budget.remaining < 0) {
-        return "none";
-      }
-      const frames = [];
-      let hasNested = false;
-      for (let i = 0; i < body.length; i++) {
-        const c = body.charCodeAt(i);
-        if (c === 123) {
-          const top = frames[frames.length - 1];
-          if (top) {
-            top.hasChild = true;
-          }
-          frames.push({
-            start: i,
-            dollar: i > 0 && body.charCodeAt(i - 1) === 36,
-            hasChild: false,
-            hasSeqDots: false,
-            hasValid: false
-          });
-        } else if (c === 125) {
-          const frame = frames.pop();
-          if (!frame) {
-            continue;
-          }
-          const frameDepth = frames.length + 1;
-          let expands = false;
-          if (!frame.dollar) {
-            if (frame.hasChild) {
-              expands = !frame.hasSeqDots && frame.hasValid;
-            } else if (frame.hasSeqDots && frameDepth <= maxInnerDepth) {
-              const inner = body.slice(frame.start + 1, i);
-              expands = numericSequencePattern.test(inner) || alphaSequencePattern.test(inner);
-            }
-          }
-          if (expands) {
-            const parent = frames[frames.length - 1];
-            if (parent) {
-              parent.hasValid = true;
-            } else {
-              hasNested = true;
-            }
-          }
-        } else if (c === 46 && body.charCodeAt(i + 1) === 46) {
-          const top = frames[frames.length - 1];
-          if (!top) {
-            if (i + 2 < body.length && !body.startsWith(escRewrittenClose, i + 2)) {
-              return "topLevelSeq";
-            }
-          } else if (body.charCodeAt(i + 2) !== 125 && !body.startsWith(escRewrittenClose, i + 2)) {
-            top.hasSeqDots = true;
-          }
-        }
-      }
-      return hasNested ? "nestedSeq" : "none";
-    }
-    function runsPast(str, budget) {
-      const limit = Math.min(str.length, budget.remaining + 1);
-      let depth = 0;
-      let separated = false;
-      for (let i = 0; i < limit; i++) {
-        const c = str.charCodeAt(i);
-        if (c === 123) {
-          depth++;
-        } else if (c === 125) {
-          if (depth > 0) {
-            depth--;
-          } else if (separated) {
-            budget.remaining -= i + 1;
-            return i;
-          }
-        } else if (depth === 0) {
-          if (c === 44 || c === 46 && str.charCodeAt(i + 1) === 46 && str.charCodeAt(i + 2) !== 125 && !str.startsWith(escRewrittenClose, i + 2)) {
-            separated = true;
-          }
-        }
-      }
-      budget.remaining -= str.length;
-      return -1;
-    }
-    function parseCommaParts(str, budget) {
-      const parts = [];
-      let carry = "";
-      for (; ; ) {
-        const m = balancedWithBudget(str, str, budget);
-        if (budget.remaining < 0) {
-          return void 0;
-        }
-        if (!m) {
-          const tail = str.split(",");
-          tail[0] = carry + tail[0];
-          pushAll(parts, tail);
-          return parts;
-        }
-        const { pre, body, post } = m;
-        const p = pre.split(",");
-        p[0] = carry + p[0];
-        p[p.length - 1] += "{" + body + "}";
-        if (!post.length) {
-          pushAll(parts, p);
-          return parts;
-        }
-        carry = p.pop();
-        pushAll(parts, p);
-        str = post;
-      }
-    }
-    function bound(value, fallback) {
-      return value === void 0 || isNaN(value) ? fallback : value;
-    }
-    function expand(str, options = {}) {
-      if (!str) {
-        return [];
-      }
-      const max = bound(options.max, exports2.EXPANSION_MAX);
-      const maxLength = bound(options.maxLength, exports2.EXPANSION_MAX_LENGTH);
-      const maxDepth = bound(options.maxDepth, exports2.EXPANSION_MAX_DEPTH);
-      const maxRewrites = bound(options.maxRewrites, exports2.EXPANSION_MAX_REWRITES);
-      const maxSteps = bound(options.maxSteps, exports2.EXPANSION_MAX_STEPS);
-      if (str.slice(0, 2) === "{}") {
-        str = "\\{\\}" + str.slice(2);
-      }
-      const escaped = escapeBraces(str);
-      const budget = { remaining: maxSteps, rewrote: false };
-      const out = expand_(escaped, max, maxLength, maxDepth, 0, maxRewrites, budget, true);
-      if (escaped === str && !budget.rewrote) {
-        return out;
-      }
-      return out.map(unescapeBraces);
-    }
-    function embrace(str) {
-      return "{" + str + "}";
-    }
-    function isPadded(el) {
-      return /^-?0\d/.test(el);
-    }
-    function lte(i, y) {
-      return i <= y;
-    }
-    function gte(i, y) {
-      return i >= y;
-    }
-    function combine(acc, pre, values, max, maxLength, dropEmpties, budget) {
-      const out = [];
-      let length = 0;
-      let nonEmpty;
-      outer: for (let a = 0; a < acc.length; a++) {
-        const prefix = acc[a] + pre;
-        let vs = values;
-        if (dropEmpties && !prefix) {
-          if (!nonEmpty)
-            nonEmpty = values.filter((v) => v);
-          vs = nonEmpty;
-        }
-        for (let v = 0; v < vs.length; v++) {
-          if (out.length >= max)
-            break outer;
-          const expansion = prefix + vs[v];
-          if (length + expansion.length > maxLength)
-            break outer;
-          out.push(expansion);
-          length += expansion.length;
-        }
-      }
-      budget.remaining -= out.length;
-      return out;
-    }
-    function expandSequence(body, isAlphaSequence, max, maxLength, budget) {
-      const n = body.split(/\.\./);
-      const N = [];
-      if (n[0] === void 0 || n[1] === void 0) {
-        return N;
-      }
-      const x = numeric(n[0]);
-      const y = numeric(n[1]);
-      const width = Math.max(n[0].length, n[1].length);
-      let incr = n.length === 3 && n[2] !== void 0 ? Math.max(Math.abs(numeric(n[2])), 1) : 1;
-      let test = lte;
-      const reverse = y < x;
-      if (reverse) {
-        incr *= -1;
-        test = gte;
-      }
-      const pad = isPadded(n[0]) || isPadded(n[1]);
-      const cost = pad ? width : 1;
-      let length = 0;
-      for (let i = x; test(i, y) && N.length < max; i += incr) {
-        budget.remaining -= cost;
-        if (budget.remaining < 0) {
-          return void 0;
-        }
-        let c;
-        if (isAlphaSequence) {
-          c = String.fromCharCode(i);
-          if (c === "\\") {
-            c = "";
-          }
-        } else {
-          c = String(i);
-          if (pad) {
-            const need = width - c.length;
-            if (need > 0) {
-              const z = new Array(need + 1).join("0");
-              if (i < 0) {
-                c = "-" + z + c.slice(1);
-              } else {
-                c = z + c;
-              }
-            }
-          }
-        }
-        if (length + c.length > maxLength)
-          break;
-        N.push(c);
-        length += c.length;
-      }
-      return N;
-    }
-    function expand_(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTop) {
-      budget.remaining -= CALL_STEPS;
-      if (depth > maxDepth) {
-        return [str];
-      }
-      let acc = [""];
-      let rewrites = 0;
-      let dropEmpties = false;
-      let firstGroup = true;
-      let masked = str;
-      let noCommaSet = false;
-      let noRunsPast = false;
-      let pending = "";
-      for (; ; ) {
-        const m = balancedWithBudget(str, masked, budget);
-        if (!m) {
-          const tail = pending + str;
-          return combine(acc, tail, [""], max, maxLength, dropEmpties, budget);
-        }
-        if (m.unmatched) {
-          masked = maskUnmatchedOpens(masked, budget);
-        }
-        const pre = pending + m.pre;
-        const literal = () => combine(acc, pre + "{" + m.body + "}" + m.post, [""], max, maxLength, dropEmpties, budget);
-        if (/\$$/.test(m.pre)) {
-          pending = "";
-          acc = combine(acc, pre + "{" + m.body + "}", [""], max, maxLength, dropEmpties && !m.post.length, budget);
-          firstGroup = false;
-          if (!m.post.length)
-            break;
-          str = m.post;
-          masked = masked.slice(m.end + 1);
-          continue;
-        }
-        const isNumericSequence = numericSequencePattern.test(m.body);
-        const isAlphaSequence = alphaSequencePattern.test(m.body);
-        const isSequence = isNumericSequence || isAlphaSequence;
-        const isOptions = m.body.indexOf(",") >= 0;
-        if (!isSequence && !isOptions) {
-          const bodyInfo = scanLiteralBody(m.body, maxDepth - depth, budget);
-          if (budget.remaining < 0) {
-            return literal();
-          }
-          if (m.post.length && bodyInfo !== "topLevelSeq") {
-            if (!noCommaSet && rewrites < maxRewrites) {
-              if (commaSetFollows(m.post, budget)) {
-                rewrites++;
-                budget.rewrote = true;
-                str = m.pre + "{" + m.body + escRewrittenClose + m.post;
-                masked = masked.slice(0, m.end) + escRewrittenClose + masked.slice(m.end + 1);
-                isTop = true;
+            let s4 = j2(v6.body, o3);
+            if (!s4) return b3();
+            if (s4.length === 1 && s4[0] !== void 0) {
+              if (s4 = B2(s4[0], t2, n3, r3, i3 + 1, a3, o3, false).map(P2), o3.remaining < 0) return b3();
+              if (s4.length === 1) {
+                let r4 = [], i4 = R2(l3, u3, y3 + s4[0], [``], t2, n3, f3 && !v6.post.length, o3, r4);
+                if (o3.remaining < 0) return b3();
+                if (l3 = i4, u3 = r4, !v6.post.length) break;
+                e3 = v6.post, m3 = m3.slice(v6.end + 1);
                 continue;
               }
-              if (budget.remaining < 0) {
-                return literal();
+            }
+            let c3 = f3 && !v6.post.length && !y3;
+            for (let e4 = 0; c3 && e4 < l3.length; e4++) l3[e4] && (c3 = false);
+            F4 = [];
+            let d4 = 0;
+            e: for (let e4 = 0; e4 < s4.length; e4++) {
+              let l4 = B2(s4[e4], t2, n3, r3, i3 + 1, a3, o3, false);
+              if (o3.remaining < 0) return b3();
+              for (let e5 = 0; e5 < l4.length; e5++) {
+                let r4 = l4[e5];
+                if (c3 && !r4) continue;
+                let i4 = C2(r4, o3);
+                if (F4.length >= t2 || d4 + i4 > n3) break e;
+                F4.push(r4), d4 += i4;
               }
-              noCommaSet = true;
-            }
-            if (!noRunsPast) {
-              const past = runsPast(m.post, budget);
-              if (budget.remaining < 0) {
-                return literal();
-              }
-              if (past >= 0) {
-                firstGroup = false;
-                pending = pre + "{" + m.body + "}" + m.post.slice(0, past + 1);
-                str = m.post.slice(past + 1);
-                masked = masked.slice(m.end + 1 + past + 1);
-                continue;
-              }
-              noRunsPast = true;
             }
           }
-          if (bodyInfo === "nestedSeq") {
-            const inner = expand_(m.body, max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false);
-            if (budget.remaining < 0) {
-              return literal();
-            }
-            pending = "";
-            firstGroup = false;
-            const next2 = combine(acc, pre, inner.map(embrace), max, maxLength, dropEmpties && !m.post.length, budget);
-            if (budget.remaining < 0) {
-              return literal();
-            }
-            acc = next2;
-            if (!m.post.length)
-              break;
-            str = m.post;
-            masked = masked.slice(m.end + 1);
-            continue;
+          let I4 = [], L3 = R2(l3, u3, y3, F4, t2, n3, f3 && !v6.post.length, o3, I4);
+          if (o3.remaining < 0) return b3();
+          if (l3 = L3, u3 = I4, !v6.post.length) break;
+          e3 = v6.post, m3 = m3.slice(v6.end + 1);
+        }
+        return l3;
+      }
+    }));
+    var r = /* @__PURE__ */ e(((e2) => {
+      var t2 = (e3, t3) => () => (t3 || (e3((t3 = { exports: {} }).exports, t3, t3.exports), e3 = null), t3.exports), n2 = /* @__PURE__ */ t2(((e3) => {
+        Object.defineProperty(e3, "__esModule", { value: true }), e3.numericRange = void 0;
+        let t3 = (e4, t4) => e4 === t4 ? { t: `lit`, ch: String(e4) } : { t: `class`, re: RegExp(`^[${e4}-${t4}]$`) }, n3 = (e4, n4) => n4.map((n5) => [t3(e4, e4), ...n5]), r3 = (e4, i4) => {
+          let a3 = 0;
+          for (; a3 < e4.length && e4[a3] === i4[a3]; ) a3++;
+          if (a3) {
+            let n4 = Array.from(e4.slice(0, a3), (e5) => t3(+e5, +e5));
+            return r3(e4.slice(a3), i4.slice(a3)).map((e5) => [...n4, ...e5]);
           }
-          firstGroup = false;
-          pending = pre + "{" + m.body + "}";
-          str = m.post;
-          masked = masked.slice(m.end + 1);
-          continue;
-        }
-        pending = "";
-        if (firstGroup) {
-          dropEmpties = isTop && !isSequence;
-          firstGroup = false;
-        }
-        let values;
-        if (isSequence) {
-          values = expandSequence(m.body, isAlphaSequence, max, maxLength, budget);
-          if (!values) {
-            return literal();
+          if (!e4) return [[]];
+          let o3 = +e4[0], s3 = +i4[0], c3 = e4.slice(1), l3 = i4.slice(1), u3 = `0`.repeat(c3.length), d3 = `9`.repeat(c3.length), f3 = [];
+          c3 !== u3 && f3.push(...n3(o3++, r3(c3, d3)));
+          let p3 = l3 === d3 ? [] : n3(s3--, r3(u3, l3));
+          return o3 <= s3 && f3.push([t3(o3, s3), ...Array.from(c3, () => t3(0, 9))]), f3.push(...p3), f3;
+        }, i3 = (e4, t4, n4) => {
+          if (n4) return r3(String(e4).padStart(n4, `0`), String(t4).padStart(n4, `0`));
+          let i4 = [];
+          for (let n5 = String(e4).length; n5 <= String(t4).length; n5++) {
+            let a3 = Math.max(e4, n5 === 1 ? 0 : 10 ** (n5 - 1)), o3 = Math.min(t4, 10 ** n5 - 1);
+            i4.push(...r3(String(a3), String(o3)));
           }
-        } else {
-          let n = parseCommaParts(m.body, budget);
-          if (!n) {
-            return literal();
-          }
-          if (n.length === 1 && n[0] !== void 0) {
-            n = expand_(n[0], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false).map(embrace);
-            if (budget.remaining < 0) {
-              return literal();
-            }
-            if (n.length === 1) {
-              const next2 = combine(acc, pre + n[0], [""], max, maxLength, dropEmpties && !m.post.length, budget);
-              if (budget.remaining < 0) {
-                return literal();
-              }
-              acc = next2;
-              if (!m.post.length)
-                break;
-              str = m.post;
-              masked = masked.slice(m.end + 1);
-              continue;
-            }
-          }
-          let dropsEmpties = dropEmpties && !m.post.length && !pre;
-          for (let d = 0; dropsEmpties && d < acc.length; d++) {
-            if (acc[d]) {
-              dropsEmpties = false;
-            }
-          }
-          values = [];
-          let valuesLength = 0;
-          outer: for (let j = 0; j < n.length; j++) {
-            const expanded = expand_(n[j], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false);
-            if (budget.remaining < 0) {
-              return literal();
-            }
-            for (let k = 0; k < expanded.length; k++) {
-              const v = expanded[k];
-              if (dropsEmpties && !v)
-                continue;
-              if (values.length >= max || valuesLength + v.length > maxLength) {
-                break outer;
-              }
-              values.push(v);
-              valuesLength += v.length;
-            }
-          }
-        }
-        const next = combine(acc, pre, values, max, maxLength, dropEmpties && !m.post.length, budget);
-        if (budget.remaining < 0) {
-          return literal();
-        }
-        acc = next;
-        if (!m.post.length)
-          break;
-        str = m.post;
-        masked = masked.slice(m.end + 1);
-      }
-      return acc;
-    }
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js
-var require_numeric_range = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.numericRange = void 0;
-    var digit = (a, b) => a === b ? { t: "lit", ch: String(a) } : { t: "class", re: new RegExp(`^[${a}-${b}]$`) };
-    var prefix = (d, alts) => alts.map((s) => [digit(d, d), ...s]);
-    var fixed = (a, b) => {
-      if (!a)
-        return [[]];
-      let lo = +a[0];
-      let hi = +b[0];
-      const ra = a.slice(1);
-      const rb = b.slice(1);
-      if (lo === hi)
-        return prefix(lo, fixed(ra, rb));
-      const zeros = "0".repeat(ra.length);
-      const nines = "9".repeat(ra.length);
-      const out = [];
-      if (ra !== zeros)
-        out.push(...prefix(lo++, fixed(ra, nines)));
-      const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
-      if (lo <= hi) {
-        out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
-      }
-      out.push(...last);
-      return out;
-    };
-    var nonneg = (a, b, width) => {
-      if (width) {
-        return fixed(String(a).padStart(width, "0"), String(b).padStart(width, "0"));
-      }
-      const out = [];
-      for (let len = String(a).length; len <= String(b).length; len++) {
-        const lo = Math.max(a, len === 1 ? 0 : 10 ** (len - 1));
-        const hi = Math.min(b, 10 ** len - 1);
-        out.push(...fixed(String(lo), String(hi)));
-      }
-      return out;
-    };
-    var numericRange = (loStr, hiStr) => {
-      let lo = Number(loStr);
-      let hi = Number(hiStr);
-      if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi))
-        return;
-      if (lo > hi)
-        [lo, hi] = [hi, lo];
-      const padded = /^-?0\d/.test(loStr) || /^-?0\d/.test(hiStr);
-      const width = padded ? Math.max(loStr.length, hiStr.length) : 0;
-      const out = [];
-      if (lo < 0) {
-        const neg = nonneg(Math.max(-hi, 1), -lo, width && width - 1);
-        out.push(...neg.map((s) => [{ t: "lit", ch: "-" }, ...s]));
-      }
-      if (hi >= 0)
-        out.push(...nonneg(Math.max(lo, 0), hi, width));
-      return out;
-    };
-    exports2.numericRange = numericRange;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js
-var require_parse_class = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.parseClass = void 0;
-    var posixClasses = {
-      "[:alnum:]": ["\\p{L}\\p{Nl}\\p{Nd}"],
-      "[:alpha:]": ["\\p{L}\\p{Nl}"],
-      "[:ascii:]": ["\\x00-\\x7f"],
-      "[:blank:]": ["\\p{Zs}\\t"],
-      "[:cntrl:]": ["\\p{Cc}"],
-      "[:digit:]": ["\\p{Nd}"],
-      "[:graph:]": ["\\p{Z}\\p{C}", true],
-      "[:lower:]": ["\\p{Ll}"],
-      "[:print:]": ["\\p{C}", true],
-      "[:punct:]": ["\\p{P}\\p{S}"],
-      "[:space:]": ["\\p{Z}\\t\\r\\n\\v\\f"],
-      "[:upper:]": ["\\p{Lu}"],
-      "[:word:]": ["\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}"],
-      "[:xdigit:]": ["A-Fa-f0-9"]
-    };
-    var braceEscape = (s) => s.replace(/[[\]\\-]/g, "\\$&");
-    var noMatch = /$./;
-    var parseClass = (glob2, position, nocase = false, form) => {
-      const norm = (c) => {
-        const n = form ? c.normalize(form) : c;
-        return [...n].length === 1 ? n : c;
-      };
-      const pos = position;
-      if (glob2.charAt(pos) !== "[") {
-        throw new Error("not in a brace expression");
-      }
-      const ranges = [];
-      const negs = [];
-      let i = pos + 1;
-      let sawStart = false;
-      let escaping = false;
-      let negate = false;
-      let endPos = pos;
-      let rangeStart = "";
-      WHILE: while (i < glob2.length) {
-        const c = String.fromCodePoint(glob2.codePointAt(i));
-        if ((c === "!" || c === "^") && i === pos + 1) {
-          negate = true;
-          i++;
-          continue;
-        }
-        if (c === "]" && sawStart && !escaping) {
-          endPos = i + 1;
-          break;
-        }
-        sawStart = true;
-        if (c === "\\") {
-          if (!escaping) {
-            escaping = true;
-            i++;
-            continue;
-          }
-        }
-        if (c === "[" && !escaping) {
-          for (const [cls, [unip, neg]] of Object.entries(posixClasses)) {
-            if (glob2.startsWith(cls, i)) {
-              if (rangeStart) {
-                return [noMatch, glob2.length - pos];
-              }
-              i += cls.length;
-              if (neg)
-                negs.push(unip);
-              else
-                ranges.push(unip);
-              continue WHILE;
-            }
-          }
-        }
-        escaping = false;
-        const n = norm(c);
-        if (rangeStart) {
-          if (n.codePointAt(0) > rangeStart.codePointAt(0)) {
-            ranges.push(braceEscape(rangeStart) + "-" + braceEscape(n));
-          } else if (n === rangeStart) {
-            ranges.push(braceEscape(n));
-          }
-          rangeStart = "";
-          i += c.length;
-          continue;
-        }
-        if (glob2.startsWith("-]", i + c.length)) {
-          ranges.push(braceEscape(n + "-"));
-          i += c.length + 1;
-          continue;
-        }
-        if (glob2.startsWith("-", i + c.length)) {
-          rangeStart = n;
-          i += c.length + 1;
-          continue;
-        }
-        ranges.push(braceEscape(n));
-        i += c.length;
-      }
-      if (endPos < i) {
-        return [noMatch, 0];
-      }
-      if (!ranges.length && !negs.length) {
-        return [noMatch, glob2.length - pos];
-      }
-      const sranges = "[" + (negate ? "^" : "") + ranges.join("") + "]";
-      const snegs = "[" + (negate ? "" : "^") + negs.join("") + "]";
-      const comb = "^" + (ranges.length && negs.length ? "(" + sranges + "|" + snegs + ")" : ranges.length ? sranges : snegs);
-      return [new RegExp(comb, nocase ? "iu" : "u"), endPos - pos];
-    };
-    exports2.parseClass = parseClass;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js
-var require_commonjs3 = __commonJS({
-  "../../aws-cdk-lib/node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Matcher = void 0;
-    var numeric_range_js_1 = require_numeric_range();
-    var parse_class_js_1 = require_parse_class();
-    var MATCH = { t: "match", id: 0 };
-    var extTypes = "!?+*@";
-    var lit2 = (ch) => ({ t: "lit", ch });
-    var reEscape = (s) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
-    var newFoldRe = (s) => new RegExp(`^${reEscape(s)}$`, "iu");
-    var foldCache = /* @__PURE__ */ new Map();
-    var foldRe = (ch) => {
-      let re = foldCache.get(ch);
-      if (!re) {
-        re = newFoldRe(ch);
-        if (foldCache.size >= 1e3)
-          foldCache.clear();
-        foldCache.set(ch, re);
-      }
-      return re;
-    };
-    var litMatch = (l, c) => {
-      if (c === l.ch)
-        return true;
-      if (!l.re)
-        return false;
-      const code = c.charCodeAt(0);
-      if (code >= 128)
-        return l.re.test(c);
-      const ascii = l.ascii ??= new Uint8Array(128);
-      ascii[code] ||= l.re.test(c) ? 1 : 2;
-      return ascii[code] === 1;
-    };
-    var tokenize = (p, nocase, noext, form, mark) => {
-      const toks = [];
-      for (let i = 0; i < p.length; ) {
-        const c = String.fromCodePoint(p.codePointAt(i));
-        if (mark) {
-          const m = c === "\\" && p.startsWith(mark, i + 1) ? 1 : 0;
-          if (m || c === mark) {
-            const start = i + m + mark.length;
-            const end = p.indexOf(mark, start);
-            const r = /^(-?\d+)\.\.(-?\d+)$/.exec(p.slice(start, end));
-            const alts = end !== -1 && r && (0, numeric_range_js_1.numericRange)(r[1], r[2]);
-            if (alts) {
-              toks.push({ t: "ext", type: "@", alts });
-              i = end + mark.length;
-              continue;
-            }
-          }
-        }
-        if (c === "\\") {
-          const e = p.codePointAt(i + 1);
-          const ch = e === void 0 ? c : String.fromCodePoint(e);
-          toks.push(lit2(ch));
-          i += 1 + ch.length;
-          continue;
-        }
-        if (c === "[") {
-          const [re, consumed] = (0, parse_class_js_1.parseClass)(p, i, nocase, form);
-          if (consumed) {
-            toks.push({ t: "class", re });
-            i += consumed;
-            continue;
-          }
-        }
-        if (!noext && extTypes.includes(c) && p[i + 1] === "(") {
-          toks.push({ t: "open", type: c });
-          i += 2;
-          continue;
-        }
-        toks.push(!noext && c === "|" ? { t: "bar" } : !noext && c === ")" ? { t: "close" } : c === "*" ? { t: "star" } : c === "?" ? { t: "any" } : lit2(c));
-        i += c.length;
-      }
-      return toks;
-    };
-    var pair = (toks) => {
-      const pairs = /* @__PURE__ */ new Map();
-      const stack = [];
-      toks.forEach((tok, i) => {
-        if (tok.t === "open")
-          stack.push(i);
-        else if (tok.t === "close" && stack.length)
-          pairs.set(stack.pop(), i);
-      });
-      return pairs;
-    };
-    var build = (toks, pairs, start, end, top) => {
-      let seq = [];
-      const alts = [seq];
-      for (let i = start; i < end; i++) {
-        const tok = toks[i];
-        const close = pairs.get(i);
-        if (tok.t === "open" && close !== void 0) {
-          const sub = build(toks, pairs, i + 1, close, false);
-          seq.push({ t: "ext", type: tok.type, alts: sub });
-          i = close;
-        } else if (tok.t === "bar" && !top) {
-          alts.push(seq = []);
-        } else if (tok.t === "open") {
-          seq.push(lit2(tok.type), lit2("("));
-        } else if (tok.t === "bar") {
-          seq.push(lit2("|"));
-        } else if (tok.t === "close") {
-          seq.push(lit2(")"));
-        } else {
-          seq.push(tok);
-        }
-      }
-      return alts;
-    };
-    var normalize = (items, form) => {
-      const out = [];
-      let run = "";
-      const flush = () => {
-        for (const ch of run.normalize(form))
-          out.push(lit2(ch));
-        run = "";
-      };
-      for (const it of items) {
-        if (it.t === "lit") {
-          run += it.ch;
-          continue;
-        }
-        flush();
-        out.push(it.t === "ext" ? { ...it, alts: it.alts.map((a) => normalize(a, form)) } : it);
-      }
-      flush();
-      return out;
-    };
-    var compile = (items, nocase) => {
-      let id = 1;
-      const split = (out) => ({ t: "split", id: id++, out });
-      const seq = (items2, next) => items2.reduceRight((next2, it) => item(it, next2), next);
-      const item = (it, next) => {
-        switch (it.t) {
-          case "lit":
-            const re = nocase ? foldRe(it.ch) : void 0;
-            return { t: "lit", id: id++, ch: it.ch, re, next };
-          case "any":
-          case "star":
-            return { t: it.t, id: id++, next };
-          case "class":
-            return { t: "class", id: id++, re: it.re, next };
-        }
-        const alts = (next2) => it.alts.map((a) => seq(a, next2));
-        switch (it.type) {
-          case "@":
-            return split(alts(next));
-          case "?":
-            return split([next, ...alts(next)]);
-          case "!":
-            return { t: "neg", id: id++, sub: split(alts(MATCH)), next };
-        }
-        const after = split([]);
-        const entry = split(alts(after));
-        after.out.push(next, entry);
-        return it.type === "*" ? after : entry;
-      };
-      const start = seq(items, MATCH);
-      return [start, id];
-    };
-    var show = (start) => {
-      const lines = [];
-      const seen = /* @__PURE__ */ new Set();
-      const ref = (n) => n.t === "match" ? "match" : String(n.id);
-      const walk = (n, indent) => {
-        if (n.t === "match" || seen.has(n))
-          return;
-        seen.add(n);
-        const line = (desc) => lines.push(`${indent}${n.id}: ${desc}`);
-        switch (n.t) {
-          case "split":
-            line(`split -> ${n.out.map(ref).join(", ")}`);
-            for (const o of n.out)
-              walk(o, indent);
-            return;
-          case "neg":
-            line(`!(${ref(n.sub)}) -> ${ref(n.next)}`);
-            walk(n.sub, indent + "  ");
-            return walk(n.next, indent);
-          case "lit":
-            line(`${JSON.stringify(n.ch)} -> ${ref(n.next)}`);
-            break;
-          case "class":
-            line(`${n.re} -> ${ref(n.next)}`);
-            break;
-          default:
-            line(`${n.t === "any" ? "?" : "*"} -> ${ref(n.next)}`);
-        }
-        walk(n.next, indent);
-      };
-      walk(start, "");
-      return [`start -> ${ref(start)}`, ...lines].join("\n");
-    };
-    var State2 = class {
-      // set by the Sim, to mark the nodes that this state has
-      gen;
-      threads = [];
-      match = false;
-      runs = [];
-      // the sorted ids of the threads, with 0 for a match, once the
-      // state is done
-      ids = [];
-      constructor(gen) {
-        this.gen = gen;
-      }
-      // no threads, so nothing more can match
-      get dead() {
-        return !this.threads.length && !this.match && !this.runs.length;
-      }
-    };
-    var sameState = (a, b) => {
-      if (a.ids.length !== b.ids.length)
-        return false;
-      if (a.runs.length !== b.runs.length)
-        return false;
-      if (a.ids.some((id, i) => id !== b.ids[i]))
-        return false;
-      return a.runs.every((r) => b.runs.some((o) => o.neg === r.neg && sameState(o.state, r.state)));
-    };
-    var marks = (size) => ({
-      has: new Float64Array(size),
-      seen: new Float64Array(size),
-      gen: 0
-    });
-    var Sim = class {
-      // `.` and `..` only match literal dots, even with `dot:true`
-      dots;
-      // the string starts with `.`, and `dot:true` is not set
-      dotStart;
-      #marks;
-      constructor(dots, dotStart, marks2) {
-        this.dots = dots;
-        this.dotStart = dotStart;
-        this.#marks = marks2;
-      }
-      state() {
-        return new State2(++this.#marks.gen);
-      }
-      // sort the ids of a state, once it has all of its threads
-      done(state) {
-        state.ids = state.threads.map((n) => n.id).sort((a, b) => a - b);
-        if (state.match)
-          state.ids.unshift(MATCH.id);
-        return state;
-      }
-      // true the first time that the state walks through the node, so
-      // that loops in the graph stop
-      #visit(state, node) {
-        const { seen } = this.#marks;
-        if (seen[node.id] === state.gen)
-          return false;
-        seen[node.id] = state.gen;
-        return true;
-      }
-      #addThread(state, node) {
-        const { has } = this.#marks;
-        if (has[node.id] === state.gen)
-          return false;
-        has[node.id] = state.gen;
-        state.threads.push(node);
-        return true;
-      }
-      // wildcards only match a leading dot if `dot:true`. In a negated
-      // sub-pattern, this does not apply, because the negation itself
-      // can not match a leading dot.
-      restricted(i, top) {
-        return top && (this.dots || this.dotStart && i === 0);
-      }
-      add(state, node, i, top) {
-        switch (node.t) {
-          case "split":
-            if (!this.#visit(state, node))
-              return;
-            for (const o of node.out)
-              this.add(state, o, i, top);
-            return;
-          case "neg":
-            if (!this.#visit(state, node))
-              return;
-            const sub = this.state();
-            this.add(sub, node.sub, i, false);
-            this.done(sub);
-            return this.addRun(state, { t: "run", neg: node, state: sub }, i, top);
-          case "star":
-            if (this.restricted(i, top))
-              return;
-            if (this.#addThread(state, node))
-              this.add(state, node.next, i, top);
-            return;
-          case "match":
-            state.match = true;
-            return;
-          default:
-            this.#addThread(state, node);
-        }
-      }
-      addRun(state, run, i, top) {
-        for (const r of state.runs) {
-          if (r.neg === run.neg && sameState(r.state, run.state))
-            return;
-        }
-        state.runs.push(run);
-        if (!run.state.match) {
-          this.add(state, run.neg.next, i, top);
-        }
-      }
-      // the threads after char `c`, at index `i`
-      step(state, c, i, top) {
-        const next = this.state();
-        for (const th of state.threads) {
-          switch (th.t) {
-            case "lit":
-              if (litMatch(th, c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "any":
-              if (!this.restricted(i, top))
-                this.add(next, th.next, i + 1, top);
-              break;
-            case "class":
-              if (!this.restricted(i, top) && th.re.test(c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "star":
-              if (!this.restricted(i, top))
-                this.add(next, th, i + 1, top);
-          }
-        }
-        if (!this.restricted(i, top)) {
-          for (const run of state.runs) {
-            if (run.state.dead) {
-              this.addRun(next, run, i + 1, top);
-              continue;
-            }
-            const sub = this.step(run.state, c, i, false);
-            this.addRun(next, { t: "run", neg: run.neg, state: sub }, i + 1, top);
-          }
-        }
-        return this.done(next);
-      }
-    };
-    var stateKey = (state) => {
-      const ids = state.ids.join();
-      if (!state.runs.length)
-        return ids;
-      const runs = state.runs.map((r) => `${r.neg.id}(${stateKey(r.state)})`);
-      return `${ids}|${runs.sort().join("|")}`;
-    };
-    var DFA_BUDGET = 1 << 18;
-    var Dfa = class {
-      #start;
-      #states = /* @__PURE__ */ new Map();
-      #size = 0;
-      #plain;
-      #dotStart;
-      #sim;
-      #dotSim;
-      constructor(start, marks2) {
-        this.#start = start;
-        this.#sim = new Sim(false, false, marks2);
-        this.#dotSim = new Sim(false, true, marks2);
-      }
-      #make(state) {
-        return {
-          state,
-          match: state.match,
-          dead: state.dead,
-          next: /* @__PURE__ */ new Map()
+          return i4;
         };
-      }
-      #intern(state) {
-        const key = stateKey(state);
-        const found = this.#states.get(key);
-        if (found)
-          return found;
-        if (this.#size > DFA_BUDGET)
-          this.#clear();
-        const d = this.#make(state);
-        this.#states.set(key, d);
-        this.#size += key.length + 1;
-        return d;
-      }
-      #clear() {
-        this.#states.clear();
-        this.#size = 0;
-        this.#plain = void 0;
-        this.#dotStart = void 0;
-      }
-      start(dotStart) {
-        if (dotStart) {
-          if (this.#dotStart)
-            return this.#dotStart;
-          const state2 = this.#dotSim.state();
-          this.#dotSim.add(state2, this.#start, 0, true);
-          return this.#dotStart = this.#make(this.#dotSim.done(state2));
-        }
-        if (this.#plain)
-          return this.#plain;
-        const state = this.#sim.state();
-        this.#sim.add(state, this.#start, 0, true);
-        return this.#plain = this.#intern(this.#sim.done(state));
-      }
-      // the next state, after a miss in `d.ascii`
-      next(d, c) {
-        const code = c.charCodeAt(0);
-        const found = code < 128 ? void 0 : d.next.get(c);
-        if (found)
-          return found;
-        const n = d === this.#dotStart ? this.#intern(this.#dotSim.step(d.state, c, 0, true)) : this.#intern(this.#sim.step(d.state, c, 1, true));
-        if (code < 128) {
-          if (!d.ascii) {
-            d.ascii = new Array(128);
-            this.#size += 128;
+        e3.numericRange = (e4, t4) => {
+          let n4 = Number(e4), r4 = Number(t4);
+          if (!Number.isSafeInteger(n4) || !Number.isSafeInteger(r4)) return;
+          n4 > r4 && ([n4, r4] = [r4, n4]);
+          let a3 = /^-?0\d/.test(e4) || /^-?0\d/.test(t4) ? Math.max(e4.length, t4.length) : 0, o3 = [];
+          if (n4 < 0) {
+            let e5 = i3(Math.max(-r4, 1), -n4, a3 && a3 - 1);
+            o3.push(...e5.map((e6) => [{ t: `lit`, ch: `-` }, ...e6]));
           }
-          d.ascii[code] = n;
-        } else {
-          d.next.set(c, n);
-        }
-        this.#size++;
-        return n;
-      }
-    };
-    var linear = (start) => {
-      const nodes = [];
-      for (let n = start; n.t !== "match"; n = n.next) {
-        if (n.t === "split" || n.t === "neg")
-          return void 0;
-        nodes.push(n);
-      }
-      return nodes;
-    };
-    var testLinear = (nodes, chars, start, end) => {
-      let ni = 0;
-      let ci = start;
-      let starNi = -1;
-      let starCi = 0;
-      while (ci < end) {
-        const n = nodes[ni];
-        if (n?.t === "star") {
-          starNi = ni++;
-          starCi = ci;
-          continue;
-        }
-        const c = chars[ci];
-        if (n && (n.t === "any" || n.t === "lit" && litMatch(n, c) || n.t === "class" && n.re.test(c))) {
-          ni++;
-          ci++;
-          continue;
-        }
-        if (starNi === -1)
-          return false;
-        ni = starNi + 1;
-        ci = ++starCi;
-      }
-      while (nodes[ni]?.t === "star")
-        ni++;
-      return ni === nodes.length;
-    };
-    var lengths = (items) => {
-      let min = 0;
-      let max = 0;
-      for (const it of items) {
-        const [lo, hi] = itemLengths(it);
-        min += lo;
-        max += hi;
-      }
-      return [min, max];
-    };
-    var itemLengths = (it) => {
-      if (it.t === "star")
-        return [0, Infinity];
-      if (it.t !== "ext")
-        return [1, 1];
-      if (it.type === "!")
-        return [0, Infinity];
-      const alts = it.alts.map(lengths);
-      const min = Math.min(...alts.map((a) => a[0]));
-      const max = Math.max(...alts.map((a) => a[1]));
-      const loop = max === 0 ? 0 : Infinity;
-      return it.type === "@" ? [min, max] : it.type === "?" ? [0, max] : it.type === "*" ? [0, loop] : [min, loop];
-    };
-    var hasAffix = (lits, chars, start) => {
-      for (let j = 0; j < lits.length; j++) {
-        if (!litMatch(lits[j], chars[start + j]))
-          return false;
-      }
-      return true;
-    };
-    var slashOrSurrogate = /[/\ud800-\udfff]/;
-    var surrogate = /[\ud800-\udfff]/;
-    var codePoints = (s) => surrogate.test(s) ? [...s] : s;
-    var noSlash = (s) => {
-      if (s.includes("/")) {
-        throw new Error("can only match a single path portion, got: " + s);
-      }
-    };
-    var Matcher3 = class {
-      pattern;
-      options;
-      #start;
-      // the number of node ids
-      #size;
-      #marks;
-      // the Sim for strings that are only `.` or `..`
-      #dotsSim;
-      // the string to compare, if the pattern has no magic. With
-      // `nocase:true`, the RegExp that folds case is made when it is
-      // first used.
-      #literal;
-      #literalFold = false;
-      #literalRe;
-      // the nodes between the prefix and suffix, if the graph is a
-      // single chain
-      #linear;
-      // the linear nodes are only `*` and `?`, so the length bounds and
-      // the prefix and suffix decide the match
-      #wild = false;
-      // the least and most chars that a match can have
-      #min = 0;
-      #max = Infinity;
-      // the literals that a match must start and end with. Each one
-      // matches exactly one char, and they are distinct items in the
-      // pattern, so a string that does not have them can not match.
-      #prefix = [];
-      #suffix = [];
-      // the prefix and suffix as strings, if they do not fold case
-      #prefixStr;
-      #suffixStr;
-      // there is a prefix or suffix to check
-      #affix = false;
-      #dfa;
-      #form;
-      constructor(pattern, options = {}) {
-        if (pattern.includes("/")) {
-          throw new Error("can only match a single path portion, got pattern: " + pattern);
-        }
-        this.pattern = pattern;
-        this.options = options;
-        const { nocase = false, noext = false, normalize: n } = options;
-        this.#form = n === true ? "NFC" : n || void 0;
-        const literal = /^[?*+@]\(\)$/.test(pattern);
-        const toks = tokenize(pattern, nocase, noext || literal, this.#form, options.rangeMark);
-        let [items] = build(toks, pair(toks), 0, toks.length, true);
-        if (this.#form)
-          items = normalize(items, this.#form);
-        const [start, size] = compile(items, nocase);
-        this.#start = start;
-        this.#size = size;
-        if (items.every((it) => it.t === "lit")) {
-          this.#literal = items.map((it) => it.ch).join("");
-          this.#literalFold = nocase;
-        } else {
-          const lit3 = (it) => it.t !== "lit" ? void 0 : nocase ? { ch: it.ch, re: foldRe(it.ch) } : { ch: it.ch };
-          for (const it of items) {
-            const l = lit3(it);
-            if (!l)
-              break;
-            this.#prefix.push(l);
-          }
-          for (let j = items.length - 1; j >= 0; j--) {
-            const l = lit3(items[j]);
-            if (!l)
-              break;
-            this.#suffix.unshift(l);
-          }
-          this.#affix = !!(this.#prefix.length || this.#suffix.length);
-          if (!nocase) {
-            this.#prefixStr = this.#prefix.map((l) => l.ch).join("");
-            this.#suffixStr = this.#suffix.map((l) => l.ch).join("");
-          }
-          this.#linear = linear(this.#start)?.slice(this.#prefix.length, -this.#suffix.length || void 0);
-          this.#wild = !!this.#linear?.every((n2) => n2.t === "star" || n2.t === "any");
-          const [min, max] = lengths(items);
-          this.#min = min;
-          this.#max = max;
-        }
-      }
-      test(s) {
-        if (this.#form) {
-          noSlash(s);
-          return this.#test(s.normalize(this.#form));
-        }
-        if (slashOrSurrogate.test(s)) {
-          noSlash(s);
-          return this.#test(s, [...s]);
-        }
-        return this.#test(s, s);
-      }
-      /**
-       * The same as {@link Matcher#test}, but the string is not checked
-       * for `/` chars, so the result for a string that has one is not
-       * defined. Only use it for a string that is known to be one path
-       * portion, such as a part of a path that was split on `/`. It can
-       * be faster, because some patterns do not need to look at each char
-       * of the string.
-       */
-      testUnchecked(s) {
-        return this.#test(this.#form ? s.normalize(this.#form) : s);
-      }
-      // Test a string that has no `/`. `chars` indexes it by code point.
-      // If it is not given, it is only found if a step needs it.
-      #test(s, chars) {
-        if (this.#literal !== void 0) {
-          return this.#literalFold ? (this.#literalRe ??= newFoldRe(this.#literal)).test(s) : s === this.#literal;
-        }
-        const min = this.#min;
-        const max = this.#max;
-        if (chars === void 0) {
-          const most = s.length;
-          const least = most + 1 >> 1;
-          if (most < min || least > max)
-            return false;
-          if (least < min || most > max)
-            chars = codePoints(s);
-        }
-        if (chars !== void 0 && (chars.length < min || chars.length > max)) {
-          return false;
-        }
-        const prefix = this.#prefix.length;
-        if (this.#affix) {
-          if (this.#prefixStr !== void 0 && this.#suffixStr !== void 0) {
-            if (!s.startsWith(this.#prefixStr) || !s.endsWith(this.#suffixStr)) {
-              return false;
+          return r4 >= 0 && o3.push(...i3(Math.max(n4, 0), r4, a3)), o3;
+        };
+      })), r2 = /* @__PURE__ */ t2(((e3) => {
+        Object.defineProperty(e3, "__esModule", { value: true }), e3.parseClass = void 0;
+        let t3 = { "[:alnum:]": [`\\p{L}\\p{Nl}\\p{Nd}`], "[:alpha:]": [`\\p{L}\\p{Nl}`], "[:ascii:]": [`\\x00-\\x7f`], "[:blank:]": [`\\p{Zs}\\t`], "[:cntrl:]": [`\\p{Cc}`], "[:digit:]": [`\\p{Nd}`], "[:graph:]": [`\\p{Z}\\p{C}`, true], "[:lower:]": [`\\p{Ll}`], "[:print:]": [`\\p{C}`, true], "[:punct:]": [`\\p{P}\\p{S}`], "[:space:]": [`\\p{Z}\\t\\r\\n\\v\\f`], "[:upper:]": [`\\p{Lu}`], "[:word:]": [`\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}`], "[:xdigit:]": [`A-Fa-f0-9`] }, n3 = (e4) => e4.replace(/[[\]\\^-]/g, `\\$&`), r3 = /$./;
+        e3.parseClass = (e4, i3, a3 = false, o3) => {
+          let s3 = (e5) => {
+            let t4 = o3 ? e5.normalize(o3) : e5;
+            return [...t4].length === 1 ? t4 : e5;
+          }, c3 = i3;
+          if (e4.charAt(c3) !== `[`) throw Error(`not in a brace expression`);
+          let l3 = [], u3 = [], d3 = c3 + 1, f3 = false, p3 = false, m3 = false, h3 = c3, g3 = ``;
+          e: for (; d3 < e4.length; ) {
+            let i4 = String.fromCodePoint(e4.codePointAt(d3));
+            if ((i4 === `!` || i4 === `^`) && d3 === c3 + 1) {
+              m3 = true, d3++;
+              continue;
             }
+            if (i4 === `]` && f3 && !p3) {
+              h3 = d3 + 1;
+              break;
+            }
+            if (f3 = true, i4 === `\\` && !p3) {
+              p3 = true, d3++;
+              continue;
+            }
+            if (i4 === `[` && !p3) {
+              for (let [n4, [i5, a5]] of Object.entries(t3)) if (e4.startsWith(n4, d3)) {
+                if (g3) return [r3, e4.length - c3];
+                d3 += n4.length, a5 ? u3.push(i5) : l3.push(i5);
+                continue e;
+              }
+            }
+            p3 = false;
+            let a4 = s3(i4);
+            g3 ? (a4.codePointAt(0) > g3.codePointAt(0) ? l3.push(n3(g3) + `-` + n3(a4)) : a4 === g3 && l3.push(n3(a4)), g3 = ``, d3 += i4.length) : e4.startsWith(`-]`, d3 + i4.length) ? (l3.push(n3(a4 + `-`)), d3 += i4.length + 1) : e4.startsWith(`-`, d3 + i4.length) ? (g3 = a4, d3 += i4.length + 1) : (l3.push(n3(a4)), d3 += i4.length);
+          }
+          if (h3 < d3) return [r3, 0];
+          if (!l3.length && !u3.length) return [r3, e4.length - c3];
+          let _3 = `[` + (m3 ? `^` : ``) + l3.join(``) + `]`, v6 = `[` + (m3 ? `` : `^`) + u3.join(``) + `]`, y3 = `^` + (l3.length && u3.length ? `(` + _3 + `|` + v6 + `)` : l3.length ? _3 : v6);
+          return [new RegExp(y3, a3 ? `iu` : `u`), h3 - c3];
+        };
+      }));
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.Matcher = void 0;
+      let i2 = n2(), a2 = r2(), o2 = { t: `match`, id: 0 }, s2 = (e3) => ({ t: `lit`, ch: e3 }), c2 = (e3) => e3.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`), l2 = (e3) => RegExp(`^${c2(e3)}$`, `iu`), u2 = /* @__PURE__ */ new Map(), d2 = (e3) => {
+        let t3 = u2.get(e3);
+        return t3 || (t3 = l2(e3), u2.size >= 1e3 && u2.clear(), u2.set(e3, t3)), t3;
+      }, f2 = (e3, t3) => {
+        if (t3 === e3.ch) return true;
+        if (!e3.re) return false;
+        let n3 = t3.charCodeAt(0);
+        if (n3 >= 128) return e3.re.test(t3);
+        let r3 = e3.ascii ??= /* @__PURE__ */ new Uint8Array(128);
+        return r3[n3] ||= e3.re.test(t3) ? 1 : 2, r3[n3] === 1;
+      }, p2 = (e3, t3, n3, r3, o3) => {
+        let c3 = [];
+        for (let l3 = 0; l3 < e3.length; ) {
+          let u3 = String.fromCodePoint(e3.codePointAt(l3));
+          if (o3) {
+            let t4 = u3 === `\\` && e3.startsWith(o3, l3 + 1) ? 1 : 0;
+            if (t4 || u3 === o3) {
+              let n4 = l3 + t4 + o3.length, r4 = e3.indexOf(o3, n4), a3 = /^(-?\d+)\.\.(-?\d+)$/.exec(e3.slice(n4, r4)), s3 = r4 !== -1 && a3 && (0, i2.numericRange)(a3[1], a3[2]);
+              if (s3) {
+                c3.push({ t: `ext`, type: `@`, alts: s3 }), l3 = r4 + o3.length;
+                continue;
+              }
+            }
+          }
+          if (u3 === `\\`) {
+            let t4 = e3.codePointAt(l3 + 1), n4 = t4 === void 0 ? u3 : String.fromCodePoint(t4);
+            c3.push(s2(n4)), l3 += 1 + n4.length;
           } else {
-            chars ??= codePoints(s);
-            const end = chars.length - this.#suffix.length;
-            if (!hasAffix(this.#prefix, chars, 0) || !hasAffix(this.#suffix, chars, end)) {
-              return false;
+            if (u3 === `[`) {
+              let [n4, i3] = (0, a2.parseClass)(e3, l3, t3, r3);
+              if (i3) {
+                c3.push({ t: `class`, re: n4 }), l3 += i3;
+                continue;
+              }
             }
+            !n3 && `!?+*@`.includes(u3) && e3[l3 + 1] === `(` ? (c3.push({ t: `open`, type: u3 }), l3 += 2) : (c3.push(!n3 && u3 === `|` ? { t: `bar` } : !n3 && u3 === `)` ? { t: `close` } : u3 === `*` ? { t: `star` } : u3 === `?` ? { t: `any` } : s2(u3)), l3 += u3.length);
           }
         }
-        const dotStart = !this.options.dot && s.startsWith(".");
-        if (this.#linear) {
-          if (s === "." || s === "..")
-            return false;
-          if (dotStart && !prefix)
-            return false;
-          if (this.#wild)
-            return true;
-          chars ??= codePoints(s);
-          const end = chars.length - this.#suffix.length;
-          return testLinear(this.#linear, chars, prefix, end);
+        return c3;
+      }, m2 = (e3) => {
+        let t3 = /* @__PURE__ */ new Map(), n3 = [];
+        return e3.forEach((e4, r3) => {
+          e4.t === `open` ? n3.push(r3) : e4.t === `close` && n3.length && t3.set(n3.pop(), r3);
+        }), t3;
+      }, h2 = (e3, t3, n3, r3, i3) => {
+        let a3 = [], o3 = [a3];
+        for (let c3 = n3; c3 < r3; c3++) {
+          let n4 = e3[c3], r4 = t3.get(c3);
+          if (n4.t === `open` && r4 !== void 0) {
+            let i4 = h2(e3, t3, c3 + 1, r4, false);
+            a3.push({ t: `ext`, type: n4.type, alts: i4 }), c3 = r4;
+          } else n4.t === `bar` && !i3 ? o3.push(a3 = []) : n4.t === `open` ? a3.push(s2(n4.type), s2(`(`)) : n4.t === `bar` ? a3.push(s2(`|`)) : n4.t === `close` ? a3.push(s2(`)`)) : a3.push(n4);
         }
-        chars ??= codePoints(s);
-        if (s === "." || s === "..") {
-          this.#marks ??= marks(this.#size);
-          const sim = this.#dotsSim ??= new Sim(true, false, this.#marks);
-          const start = sim.state();
-          sim.add(start, this.#start, 0, true);
-          let state = sim.done(start);
-          for (let i = 0; i < chars.length; i++) {
-            state = sim.step(state, chars[i], i, true);
+        return o3;
+      }, g2 = (e3, t3) => {
+        let n3 = [], r3 = ``, i3 = () => {
+          for (let e4 of r3.normalize(t3)) n3.push(s2(e4));
+          r3 = ``;
+        };
+        for (let a3 of e3) a3.t === `lit` ? r3 += a3.ch : (i3(), n3.push(a3.t === `ext` ? { ...a3, alts: a3.alts.map((e4) => g2(e4, t3)) } : a3));
+        return i3(), n3;
+      }, _2 = (e3, t3) => {
+        let n3 = 1, r3 = (e4) => ({ t: `split`, id: n3++, out: e4 }), i3 = (e4, t4) => e4.reduceRight((e5, t5) => a3(t5, e5), t4), a3 = (e4, a4) => {
+          switch (e4.t) {
+            case `lit`:
+              let r4 = t3 ? d2(e4.ch) : void 0;
+              return { t: `lit`, id: n3++, ch: e4.ch, re: r4, next: a4 };
+            case `any`:
+            case `star`:
+              return { t: e4.t, id: n3++, next: a4 };
+            case `class`:
+              return { t: `class`, id: n3++, re: e4.re, next: a4 };
           }
-          return state.match;
-        }
-        this.#marks ??= marks(this.#size);
-        const dfa = this.#dfa ??= new Dfa(this.#start, this.#marks);
-        let d = dfa.start(dotStart);
-        const str = chars === s;
-        for (let i = 0; i < chars.length; i++) {
-          if (d.dead)
-            return false;
-          const code = str ? s.charCodeAt(i) : chars[i].charCodeAt(0);
-          d = d.ascii?.[code] ?? dfa.next(d, chars[i]);
-        }
-        return d.match;
-      }
-      /** a readable listing of the state machine */
-      toString() {
-        return show(this.#start);
-      }
-    };
-    exports2.Matcher = Matcher3;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/assert-valid-pattern.js
-var require_assert_valid_pattern = __commonJS({
-  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/assert-valid-pattern.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.assertValidPattern = void 0;
-    var MAX_PATTERN_LENGTH = 1024 * 64;
-    var assertValidPattern = (pattern) => {
-      if (typeof pattern !== "string") {
-        throw new TypeError("invalid pattern");
-      }
-      if (pattern.length > MAX_PATTERN_LENGTH) {
-        throw new TypeError("pattern is too long");
-      }
-    };
-    exports2.assertValidPattern = assertValidPattern;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js
-var require_escape = __commonJS({
-  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/escape.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.escape = void 0;
-    var escape = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {}) => {
-      const e = magicalBraces ? windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, "[$&]") : s.replace(/[?*()[\]\\{}]/g, "\\$&") : windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, "[$&]") : s.replace(/[?*()[\]\\]/g, "\\$&");
-      const c = e.charAt(0);
-      if (c === "#") {
-        return (windowsPathsNoEscape ? "[#]" : "\\#") + e.slice(1);
-      }
-      if (c === "!") {
-        return (windowsPathsNoEscape ? "@(!)" : "\\!") + e.slice(1);
-      }
-      return e;
-    };
-    exports2.escape = escape;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/unescape.js
-var require_unescape = __commonJS({
-  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/unescape.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.unescape = void 0;
-    var unescape2 = (s, { windowsPathsNoEscape = false, magicalBraces = true } = {}) => {
-      if (windowsPathsNoEscape && s.startsWith("@(!)")) {
-        return "!" + (0, exports2.unescape)(s.slice(4), { windowsPathsNoEscape, magicalBraces });
-      }
-      if (magicalBraces) {
-        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
-      }
-      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
-    };
-    exports2.unescape = unescape2;
-  }
-});
-
-// ../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.js
-var require_commonjs4 = __commonJS({
-  "../../aws-cdk-lib/node_modules/minimatch/dist/commonjs/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.unescape = exports2.escape = exports2.Minimatch = exports2.match = exports2.braceExpand = exports2.defaults = exports2.filter = exports2.GLOBSTAR = exports2.sep = exports2.minimatch = void 0;
-    var brace_expansion_1 = require_commonjs2();
-    var nonrecursive_glob_match_1 = require_commonjs3();
-    var assert_valid_pattern_js_1 = require_assert_valid_pattern();
-    var escape_js_1 = require_escape();
-    var unescape_js_1 = require_unescape();
-    var DEFAULT_BRACE_EXPAND_MAX = 1e5;
-    var DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
-    var limit = (v) => Number.isFinite(v) ? v : void 0;
-    var AWE_KEY = "allowWindowsEscape";
-    var minimatch4 = (p, pattern, options) => {
-      (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
-      if (!options?.nocomment && pattern.charAt(0) === "#") {
-        return false;
-      }
-      return cachedMinimatch(pattern, options).match(p);
-    };
-    exports2.minimatch = minimatch4;
-    var cache = /* @__PURE__ */ new Map();
-    var oldCache = /* @__PURE__ */ new Map();
-    var cacheSize = 0;
-    var cacheTotalWeight = 0;
-    var cacheMax = 256;
-    var cacheMaxWeight = 1 << 15;
-    var cacheMaxEntryWeight = 1 << 12;
-    var cacheWeight = (mm) => {
-      let w = mm.pattern.length;
-      for (const s of mm.globSet) {
-        w += s.length + 1;
-        if (w > cacheMaxEntryWeight)
-          break;
-      }
-      return w;
-    };
-    var tri = (v) => v === void 0 ? 0 : v ? 2 : 1;
-    var booleanWeights = new Map(Object.keys({
-      nobrace: 0,
-      nocomment: 0,
-      nonegate: 0,
-      noglobstar: 0,
-      noext: 0,
-      nonull: 0,
-      partial: 0,
-      dot: 0,
-      nocase: 0,
-      nocaseMagicOnly: 0,
-      magicalBraces: 0,
-      matchBase: 0,
-      flipNegate: 0,
-      preserveMultipleSlashes: 0,
-      windowsNoMagicRoot: 0
-    }).map((k, i) => [k, 24 * 3 ** i]));
-    var jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
-    var optionsKey = (o) => {
-      let n = 0;
-      let wpe = false;
-      for (const k in o) {
-        const v = o[k];
-        switch (k) {
-          // the same test as the Minimatch constructor
-          case "windowsPathsNoEscape":
-            if (v)
-              wpe = true;
-            break;
-          case AWE_KEY:
-            if (v === false)
-              wpe = true;
-            break;
-          case "platform": {
-            const p = v || defaultPlatform;
-            if (p === defaultPlatform)
+          let s3 = (t4) => e4.alts.map((e5) => i3(e5, t4));
+          switch (e4.type) {
+            case `@`:
+              return r3(s3(a4));
+            case `?`:
+              return r3([a4, ...s3(a4)]);
+            case `!`:
+              return { t: `neg`, id: n3++, sub: r3(s3(o2)), next: a4 };
+          }
+          let c3 = r3([]), l3 = r3(s3(c3));
+          return c3.out.push(a4, l3), e4.type === `*` ? c3 : l3;
+        };
+        return [i3(e3, o2), n3];
+      }, v2 = (e3) => {
+        let t3 = [], n3 = /* @__PURE__ */ new Set(), r3 = (e4) => e4.t === `match` ? `match` : String(e4.id), i3 = (e4, a3) => {
+          if (e4.t === `match` || n3.has(e4)) return;
+          n3.add(e4);
+          let o3 = (n4) => t3.push(`${a3}${e4.id}: ${n4}`);
+          switch (e4.t) {
+            case `split`:
+              o3(`split -> ${e4.out.map(r3).join(`, `)}`);
+              for (let t4 of e4.out) i3(t4, a3);
+              return;
+            case `neg`:
+              return o3(`!(${r3(e4.sub)}) -> ${r3(e4.next)}`), i3(e4.sub, a3 + `  `), i3(e4.next, a3);
+            case `lit`:
+              o3(`${JSON.stringify(e4.ch)} -> ${r3(e4.next)}`);
               break;
-            if (p === "darwin")
-              n += 3;
-            else if (p === "win32")
-              n += 6;
-            else if (p === "linux")
-              n += 9;
-            else
-              return jsonKey(o);
+            case `class`:
+              o3(`${e4.re} -> ${r3(e4.next)}`);
+              break;
+            default:
+              o3(`${e4.t === `any` ? `?` : `*`} -> ${r3(e4.next)}`);
+          }
+          i3(e4.next, a3);
+        };
+        return i3(e3, ``), [`start -> ${r3(e3)}`, ...t3].join(`
+`);
+      };
+      var y2 = class {
+        gen;
+        threads = [];
+        match = false;
+        runs = [];
+        ids = [];
+        constructor(e3) {
+          this.gen = e3;
+        }
+        get dead() {
+          return !this.threads.length && !this.match && !this.runs.length;
+        }
+      };
+      let b2 = 0, x2 = 0, S2 = (e3 = 1) => {
+        if ((b2 += e3) > x2) throw RangeError(`pattern is too complex to match`);
+      }, C2 = (e3, t3) => (S2(), e3.ids.length !== t3.ids.length || e3.runs.length !== t3.runs.length || e3.ids.some((e4, n3) => e4 !== t3.ids[n3]) ? false : e3.runs.every((e4) => t3.runs.some((t4) => t4.neg === e4.neg && C2(t4.state, e4.state)))), w2 = (e3) => ({ has: new Float64Array(e3), seen: new Float64Array(e3), gen: 0 });
+      var T2 = class {
+        dots;
+        dotStart;
+        #e;
+        constructor(e3, t3, n3) {
+          this.dots = e3, this.dotStart = t3, this.#e = n3;
+        }
+        state() {
+          return new y2(++this.#e.gen);
+        }
+        done(e3) {
+          return S2(e3.threads.length + 1), e3.ids = e3.threads.map((e4) => e4.id).sort((e4, t3) => e4 - t3), e3.match && e3.ids.unshift(o2.id), e3;
+        }
+        #t(e3, t3) {
+          let { seen: n3 } = this.#e;
+          return n3[t3.id] !== e3.gen && (n3[t3.id] = e3.gen, true);
+        }
+        #n(e3, t3) {
+          let { has: n3 } = this.#e;
+          return n3[t3.id] !== e3.gen && (n3[t3.id] = e3.gen, e3.threads.push(t3), true);
+        }
+        restricted(e3, t3) {
+          return t3 && (this.dots || this.dotStart && e3 === 0);
+        }
+        add(e3, t3, n3, r3) {
+          switch (S2(), t3.t) {
+            case `split`:
+              if (!this.#t(e3, t3)) return;
+              for (let i4 of t3.out) this.add(e3, i4, n3, r3);
+              return;
+            case `neg`:
+              if (!this.#t(e3, t3)) return;
+              let i3 = this.state();
+              return this.add(i3, t3.sub, n3, false), this.done(i3), this.addRun(e3, { t: `run`, neg: t3, state: i3 }, n3, r3);
+            case `star`:
+              if (this.restricted(n3, r3)) return;
+              this.#n(e3, t3) && this.add(e3, t3.next, n3, r3);
+              return;
+            case `match`:
+              e3.match = true;
+              return;
+            default:
+              this.#n(e3, t3);
+          }
+        }
+        addRun(e3, t3, n3, r3) {
+          for (let n4 of e3.runs) if (n4.neg === t3.neg && C2(n4.state, t3.state)) return;
+          e3.runs.push(t3), t3.state.match || this.add(e3, t3.neg.next, n3, r3);
+        }
+        step(e3, t3, n3, r3) {
+          let i3 = this.state();
+          for (let a3 of e3.threads) switch (a3.t) {
+            case `lit`:
+              f2(a3, t3) && this.add(i3, a3.next, n3 + 1, r3);
+              break;
+            case `any`:
+              this.restricted(n3, r3) || this.add(i3, a3.next, n3 + 1, r3);
+              break;
+            case `class`:
+              !this.restricted(n3, r3) && a3.re.test(t3) && this.add(i3, a3.next, n3 + 1, r3);
+              break;
+            case `star`:
+              this.restricted(n3, r3) || this.add(i3, a3, n3 + 1, r3);
+          }
+          if (!this.restricted(n3, r3)) for (let a3 of e3.runs) {
+            if (a3.state.dead) {
+              this.addRun(i3, a3, n3 + 1, r3);
+              continue;
+            }
+            let e4 = this.step(a3.state, t3, n3, false);
+            this.addRun(i3, { t: `run`, neg: a3.neg, state: e4 }, n3 + 1, r3);
+          }
+          return this.done(i3);
+        }
+      };
+      let E2 = (e3) => {
+        S2(e3.ids.length + 1);
+        let t3 = e3.ids.join();
+        return e3.runs.length ? `${t3}|${e3.runs.map((e4) => `${e4.neg.id}(${E2(e4.state)})`).sort().join(`|`)}` : t3;
+      };
+      var D2 = class {
+        #e;
+        #t = /* @__PURE__ */ new Map();
+        #n = 0;
+        #r;
+        #i;
+        #a;
+        #o;
+        constructor(e3, t3) {
+          this.#e = e3, this.#a = new T2(false, false, t3), this.#o = new T2(false, true, t3);
+        }
+        #s(e3) {
+          return { state: e3, match: e3.match, dead: e3.dead, next: /* @__PURE__ */ new Map() };
+        }
+        #c(e3) {
+          let t3 = E2(e3), n3 = this.#t.get(t3);
+          if (n3) return n3;
+          this.#n > 262144 && this.#l();
+          let r3 = this.#s(e3);
+          return this.#t.set(t3, r3), this.#n += t3.length + 1, r3;
+        }
+        #l() {
+          this.#t.clear(), this.#n = 0, this.#r = void 0, this.#i = void 0;
+        }
+        start(e3) {
+          if (e3) {
+            if (this.#i) return this.#i;
+            let e4 = this.#o.state();
+            return this.#o.add(e4, this.#e, 0, true), this.#i = this.#s(this.#o.done(e4));
+          }
+          if (this.#r) return this.#r;
+          let t3 = this.#a.state();
+          return this.#a.add(t3, this.#e, 0, true), this.#r = this.#c(this.#a.done(t3));
+        }
+        next(e3, t3) {
+          let n3 = t3.charCodeAt(0), r3 = n3 < 128 ? void 0 : e3.next.get(t3);
+          if (r3) return r3;
+          let i3 = e3 === this.#i ? this.#c(this.#o.step(e3.state, t3, 0, true)) : this.#c(this.#a.step(e3.state, t3, 1, true));
+          return n3 < 128 ? (e3.ascii || (e3.ascii = Array(128), this.#n += 128), e3.ascii[n3] = i3) : e3.next.set(t3, i3), this.#n++, i3;
+        }
+      };
+      let O2 = (e3) => {
+        let t3 = [];
+        for (let n3 = e3; n3.t !== `match`; n3 = n3.next) {
+          if (n3.t === `split` || n3.t === `neg`) return;
+          t3.push(n3);
+        }
+        return t3;
+      }, k2 = (e3, t3, n3, r3) => {
+        let i3 = e3.length - 1;
+        for (; i3 >= 0 && e3[i3].t !== `star`; ) i3--;
+        let a3 = 0, o3 = n3, s3 = -1, c3 = 0;
+        for (; o3 < r3; ) {
+          let n4 = e3[a3];
+          if (n4?.t === `star`) {
+            if (a3 === i3) {
+              let t4 = r3 - (e3.length - ++a3);
+              if (t4 < o3) return false;
+              o3 = t4, s3 = -1;
+              continue;
+            }
+            s3 = a3++, c3 = o3;
+            continue;
+          }
+          let l3 = t3[o3];
+          if (n4 && (n4.t === `any` || n4.t === `lit` && f2(n4, l3) || n4.t === `class` && n4.re.test(l3))) a3++, o3++;
+          else {
+            if (s3 === -1) return false;
+            a3 = s3 + 1, o3 = ++c3;
+          }
+        }
+        for (; e3[a3]?.t === `star`; ) a3++;
+        return a3 === e3.length;
+      }, A2 = (e3) => {
+        let t3 = 0, n3 = 0;
+        for (let r3 of e3) {
+          let [e4, i3] = j2(r3);
+          t3 += e4, n3 += i3;
+        }
+        return [t3, n3];
+      }, j2 = (e3) => {
+        if (e3.t === `star`) return [0, 1 / 0];
+        if (e3.t !== `ext`) return [1, 1];
+        if (e3.type === `!`) return [0, 1 / 0];
+        let t3 = e3.alts.map(A2), n3 = Math.min(...t3.map((e4) => e4[0])), r3 = Math.max(...t3.map((e4) => e4[1])), i3 = r3 === 0 ? 0 : 1 / 0;
+        return e3.type === `@` ? [n3, r3] : e3.type === `?` ? [0, r3] : e3.type === `*` ? [0, i3] : [n3, i3];
+      }, M2 = (e3, t3, n3) => {
+        for (let r3 = 0; r3 < e3.length; r3++) if (!f2(e3[r3], t3[n3 + r3])) return false;
+        return true;
+      }, N2 = /[/\ud800-\udfff]/, P2 = /[\ud800-\udfff]/, F3 = (e3) => P2.test(e3) ? [...e3] : e3, I3 = (e3) => {
+        if (e3.includes(`/`)) throw Error(`can only match a single path portion, got: ` + e3);
+      };
+      e2.Matcher = class {
+        pattern;
+        options;
+        #e;
+        #t;
+        #n;
+        #r;
+        #i;
+        #a = false;
+        #o;
+        #s;
+        #c = false;
+        #l = 0;
+        #u = 1 / 0;
+        #d = [];
+        #f = [];
+        #p;
+        #m;
+        #h = false;
+        #g;
+        #_;
+        constructor(e3, t3 = {}) {
+          if (e3.includes(`/`)) throw Error(`can only match a single path portion, got pattern: ` + e3);
+          this.pattern = e3, this.options = t3;
+          let { nocase: n3 = false, noext: r3 = false, normalize: i3 } = t3;
+          this.#_ = i3 === true ? `NFC` : i3 || void 0;
+          let a3 = /^[?*+@]\(\)$/.test(e3), o3 = p2(e3, n3, r3 || a3, this.#_, t3.rangeMark), [s3] = h2(o3, m2(o3), 0, o3.length, true);
+          this.#_ && (s3 = g2(s3, this.#_));
+          let [c3, l3] = _2(s3, n3);
+          if (this.#e = c3, this.#t = l3, s3.every((e4) => e4.t === `lit`)) this.#i = s3.map((e4) => e4.ch).join(``), this.#a = n3;
+          else {
+            let e4 = (e5) => e5.t === `lit` ? n3 ? { ch: e5.ch, re: d2(e5.ch) } : { ch: e5.ch } : void 0;
+            for (let t5 of s3) {
+              let n4 = e4(t5);
+              if (!n4) break;
+              this.#d.push(n4);
+            }
+            for (let t5 = s3.length - 1; t5 >= 0; t5--) {
+              let n4 = e4(s3[t5]);
+              if (!n4) break;
+              this.#f.unshift(n4);
+            }
+            this.#h = !!(this.#d.length || this.#f.length), n3 || (this.#p = this.#d.map((e5) => e5.ch).join(``), this.#m = this.#f.map((e5) => e5.ch).join(``)), this.#s = O2(this.#e)?.slice(this.#d.length, -this.#f.length || void 0), this.#c = !!this.#s?.every((e5) => e5.t === `star` || e5.t === `any`);
+            let [t4, r4] = A2(s3);
+            this.#l = t4, this.#u = r4;
+          }
+        }
+        test(e3) {
+          return this.#_ ? (I3(e3), this.#v(e3.normalize(this.#_))) : N2.test(e3) ? (I3(e3), this.#v(e3, [...e3])) : this.#v(e3, e3);
+        }
+        testUnchecked(e3) {
+          return this.#v(this.#_ ? e3.normalize(this.#_) : e3);
+        }
+        #v(e3, t3) {
+          if (this.#i !== void 0) return this.#a ? (this.#o ??= l2(this.#i)).test(e3) : e3 === this.#i;
+          let n3 = this.#l, r3 = this.#u;
+          if (t3 === void 0) {
+            let i4 = e3.length, a4 = i4 + 1 >> 1;
+            if (i4 < n3 || a4 > r3) return false;
+            (a4 < n3 || i4 > r3) && (t3 = F3(e3));
+          }
+          if (t3 !== void 0 && (t3.length < n3 || t3.length > r3)) return false;
+          let i3 = this.#d.length;
+          if (this.#h) {
+            if (this.#p !== void 0 && this.#m !== void 0) {
+              if (!e3.startsWith(this.#p) || !e3.endsWith(this.#m)) return false;
+            } else {
+              t3 ??= F3(e3);
+              let n4 = t3.length - this.#f.length;
+              if (!M2(this.#d, t3, 0) || !M2(this.#f, t3, n4)) return false;
+            }
+          }
+          let a3 = !this.options.dot && e3.startsWith(`.`);
+          if (this.#s) {
+            if (e3 === `.` || e3 === `..` || a3 && !i3) return false;
+            if (this.#c) return true;
+            t3 ??= F3(e3);
+            let n4 = t3.length - this.#f.length;
+            return k2(this.#s, t3, i3, n4);
+          }
+          if (t3 ??= F3(e3), b2 = 0, x2 = Math.min(16 * (t3.length + 1) * this.#t, 4194304), e3 === `.` || e3 === `..`) {
+            this.#n ??= w2(this.#t);
+            let e4 = this.#r ??= new T2(true, false, this.#n), n4 = e4.state();
+            e4.add(n4, this.#e, 0, true);
+            let r4 = e4.done(n4);
+            for (let n5 = 0; n5 < t3.length; n5++) r4 = e4.step(r4, t3[n5], n5, true);
+            return r4.match;
+          }
+          this.#n ??= w2(this.#t);
+          let o3 = this.#g ??= new D2(this.#e, this.#n), s3 = o3.start(a3), c3 = t3 === e3;
+          for (let n4 = 0; n4 < t3.length; n4++) {
+            if (s3.dead) return false;
+            let r4 = c3 ? e3.charCodeAt(n4) : t3[n4].charCodeAt(0);
+            s3 = s3.ascii?.[r4] ?? o3.next(s3, t3[n4]);
+          }
+          return s3.match;
+        }
+        toString() {
+          return v2(this.#e);
+        }
+      };
+    }));
+    var i = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.assertValidPattern = e2.MAX_PATTERN_LENGTH = void 0, e2.MAX_PATTERN_LENGTH = 65536, e2.assertValidPattern = (t2) => {
+        if (typeof t2 != `string`) throw TypeError(`invalid pattern`);
+        if (t2.length > e2.MAX_PATTERN_LENGTH) throw TypeError(`pattern is too long`);
+      };
+    }));
+    var a = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.escape = void 0, e2.escape = (e3, { windowsPathsNoEscape: t2 = false, allowWindowsEscape: n2, magicalBraces: r2 = false } = {}) => {
+        let i2 = t2 || n2 === false, a2 = r2 ? i2 ? e3.replace(/[?*()[\]{}]/g, `[$&]`) : e3.replace(/[?*()[\]\\{}]/g, `\\$&`) : i2 ? e3.replace(/[?*()[\]]/g, `[$&]`) : e3.replace(/[?*()[\]\\]/g, `\\$&`), o2 = a2.charAt(0);
+        return o2 === `#` ? (i2 ? `[#]` : `\\#`) + a2.slice(1) : o2 === `!` ? (i2 ? `@(!)` : `\\!`) + a2.slice(1) : a2;
+      };
+    }));
+    var o = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.unescape = void 0, e2.unescape = (t2, { windowsPathsNoEscape: n2 = false, allowWindowsEscape: r2, magicalBraces: i2 = true } = {}) => {
+        let a2 = n2 || r2 === false;
+        return a2 && t2.startsWith(`@(!)`) ? `!` + (0, e2.unescape)(t2.slice(4), { windowsPathsNoEscape: a2, magicalBraces: i2 }) : i2 ? a2 ? t2.replace(/\[([^/\\])\]/gu, `$1`) : t2.replace(/\\.|\[([^/\\])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/])/g, `$1`) : a2 ? t2.replace(/\[([^/\\{}])\]/gu, `$1`) : t2.replace(/\\.|\[([^/\\{}])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/{}])/g, `$1`);
+      };
+    }));
+    Object.defineProperty(exports2, "__esModule", { value: true }), exports2.unescape = exports2.escape = exports2.Minimatch = exports2.match = exports2.braceExpand = exports2.defaults = exports2.filter = exports2.GLOBSTAR = exports2.sep = exports2.minimatch = void 0;
+    var s = n();
+    var c = r();
+    var l = i();
+    var u = a();
+    var d = o();
+    var f = 1e5;
+    var p = (e2) => Number.isFinite(e2) ? e2 : void 0;
+    var m = `allowWindowsEscape`;
+    var h = (e2, t2, n2) => ((0, l.assertValidPattern)(t2), !n2?.nocomment && t2.charAt(0) === `#` ? false : O(t2, n2).match(e2));
+    exports2.minimatch = h;
+    var g = /* @__PURE__ */ new Map();
+    var _ = /* @__PURE__ */ new Map();
+    var v = 0;
+    var y = 0;
+    var b = 4096;
+    var x = (e2) => {
+      let t2 = 0;
+      for (let n3 of e2.globSet) if ((t2 += n3.length + 1) > b) return t2;
+      let n2 = 0;
+      for (let t3 of e2.globParts) {
+        for (let e3 of t3) n2 += e3.length + 1;
+        if (n2 > b) return n2;
+      }
+      return e2.pattern.length + Math.max(t2, n2);
+    };
+    var S = (e2) => e2 === void 0 ? 0 : e2 ? 2 : 1;
+    var C = new Map(Object.keys({ nobrace: 0, nocomment: 0, nonegate: 0, noglobstar: 0, noext: 0, nonull: 0, partial: 0, dot: 0, nocase: 0, nocaseMagicOnly: 0, magicalBraces: 0, matchBase: 0, flipNegate: 0, preserveMultipleSlashes: 0, windowsNoMagicRoot: 0 }).map((e2, t2) => [e2, 24 * 3 ** t2]));
+    var w = (e2) => JSON.stringify(E(e2), (e3, t2) => typeof t2 == `string` ? `s` + t2 : typeof t2 == `number` && !Number.isFinite(t2) ? `n` + t2 : t2);
+    var T = (e2) => {
+      let t2 = 0, n2 = false;
+      for (let r2 in e2) {
+        let i2 = e2[r2];
+        switch (r2) {
+          case `windowsPathsNoEscape`:
+            i2 && (n2 = true);
+            break;
+          case m:
+            i2 === false && (n2 = true);
+            break;
+          case `platform`: {
+            let n3 = i2 || k;
+            if (n3 === k) break;
+            if (n3 === `darwin`) t2 += 3;
+            else if (n3 === `win32`) t2 += 6;
+            else if (n3 === `linux`) t2 += 9;
+            else return w(e2);
             break;
           }
-          case "optimizationLevel":
-            if (v === void 0)
-              break;
-            n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
+          case `optimizationLevel`:
+            if (i2 === void 0) break;
+            t2 += i2 >= 2 ? 1 : i2 >= 1 ? 0 : 2;
             break;
-          // the same test as Minimatch: only a finite number is a limit
-          case "braceExpandMax":
-            if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) {
-              return jsonKey(o);
-            }
+          case `braceExpandMax`:
+            if ((p(i2) ?? f) !== f) return w(e2);
             break;
-          case "maxGlobstarRecursion":
-            if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-              return jsonKey(o);
-            }
+          case `maxGlobstarRecursion`:
+            if ((p(i2) ?? 200) !== 200) return w(e2);
             break;
-          case "normalize":
-            if (v !== void 0)
-              return jsonKey(o);
+          case `normalize`:
+            if (i2 !== void 0) return w(e2);
             break;
           default:
-            n += (booleanWeights.get(k) ?? 0) * tri(v);
+            t2 += (C.get(r2) ?? 0) * S(i2);
         }
       }
-      return wpe ? n + 12 : n;
+      return n2 ? t2 + 12 : t2;
     };
-    var copyOptions = (o) => {
-      const copy = /* @__PURE__ */ Object.create(null);
-      for (const k in o)
-        copy[k] = o[k];
-      return copy;
+    var E = (e2) => {
+      let t2 = /* @__PURE__ */ Object.create(null);
+      for (let n2 in e2) t2[n2] = e2[n2];
+      return t2;
     };
-    var noOptions = {};
-    var cachedMinimatch = (pattern, options) => {
-      options ||= noOptions;
-      const key = optionsKey(options);
-      let mm = cache.get(key)?.get(pattern);
-      if (mm)
-        return mm;
-      mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
-      const weight = cacheWeight(mm);
-      if (weight > cacheMaxEntryWeight)
-        return mm;
-      if (cacheSize >= cacheMax || cacheTotalWeight + weight > cacheMaxWeight) {
-        oldCache = cache;
-        cache = /* @__PURE__ */ new Map();
-        cacheSize = 0;
-        cacheTotalWeight = 0;
+    var D = {};
+    var O = (e2, t2) => {
+      t2 ||= D;
+      let n2 = T(t2), r2 = g.get(n2)?.get(e2);
+      if (r2) return r2;
+      r2 = _.get(n2)?.get(e2) ?? new $(e2, E(t2));
+      let i2 = x(r2);
+      if (i2 > b) return r2;
+      (v >= 256 || y + i2 > 32768) && (_ = g, g = /* @__PURE__ */ new Map(), v = 0, y = 0);
+      let a2 = g.get(n2);
+      return a2 || g.set(n2, a2 = /* @__PURE__ */ new Map()), a2.set(e2, r2), v++, y += i2, r2;
+    };
+    var k = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`;
+    var A = { win32: { sep: `\\` }, posix: { sep: `/` } };
+    exports2.sep = k === `win32` ? A.win32.sep : A.posix.sep, exports2.minimatch.sep = exports2.sep, exports2.GLOBSTAR = /* @__PURE__ */ Symbol(`globstar **`), exports2.minimatch.GLOBSTAR = exports2.GLOBSTAR;
+    var j = (e2, t2) => {
+      let n2;
+      return (r2) => (n2 ??= O(e2, t2)).match(r2);
+    };
+    exports2.filter = j, exports2.minimatch.filter = exports2.filter;
+    var M = (e2, t2 = {}) => {
+      let n2 = {};
+      for (let r2 of [e2, t2]) for (let e3 in r2) {
+        let t3 = r2[e3];
+        e3 === `__proto__` ? Object.assign(n2, { [e3]: t3 }) : n2[e3] = t3;
       }
-      let byPattern = cache.get(key);
-      if (!byPattern)
-        cache.set(key, byPattern = /* @__PURE__ */ new Map());
-      byPattern.set(pattern, mm);
-      cacheSize++;
-      cacheTotalWeight += weight;
-      return mm;
+      return n2;
     };
-    var defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-    var path22 = {
-      win32: { sep: "\\" },
-      posix: { sep: "/" }
-    };
-    exports2.sep = defaultPlatform === "win32" ? path22.win32.sep : path22.posix.sep;
-    exports2.minimatch.sep = exports2.sep;
-    exports2.GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
-    exports2.minimatch.GLOBSTAR = exports2.GLOBSTAR;
-    var filter = (pattern, options) => {
-      let mm;
-      return (p) => (mm ??= cachedMinimatch(pattern, options)).match(p);
-    };
-    exports2.filter = filter;
-    exports2.minimatch.filter = exports2.filter;
-    var ext = (a, b = {}) => Object.assign({}, a, b);
-    var defaults = (def) => {
-      if (!def || typeof def !== "object" || !Object.keys(def).length) {
-        return exports2.minimatch;
+    var N = (e2) => {
+      let t2 = true;
+      if (e2 && typeof e2 == `object`) for (let n3 in e2) {
+        t2 = false;
+        break;
       }
-      const orig = exports2.minimatch;
-      const m = (p, pattern, options = {}) => orig(p, pattern, ext(def, options));
-      return Object.assign(m, {
-        Minimatch: class Minimatch extends orig.Minimatch {
-          constructor(pattern, options = {}) {
-            super(pattern, ext(def, options));
-          }
-          static defaults(options) {
-            return orig.defaults(ext(def, options)).Minimatch;
-          }
-        },
-        unescape: (s, options = {}) => orig.unescape(s, ext(def, options)),
-        escape: (s, options = {}) => orig.escape(s, ext(def, options)),
-        filter: (pattern, options = {}) => orig.filter(pattern, ext(def, options)),
-        defaults: (options) => orig.defaults(ext(def, options)),
-        braceExpand: (pattern, options = {}) => orig.braceExpand(pattern, ext(def, options)),
-        match: (list, pattern, options = {}) => orig.match(list, pattern, ext(def, options)),
-        sep: orig.sep,
-        GLOBSTAR: exports2.GLOBSTAR
-      });
-    };
-    exports2.defaults = defaults;
-    exports2.minimatch.defaults = exports2.defaults;
-    var braceExpand = (pattern, options = {}) => {
-      (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
-      if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
-        return [pattern];
-      }
-      let p = pattern.replace(/\\\\/g, "\\\\\\\\");
-      if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
-        p = p.replace(/\[([{}])\]/g, "[\\$1]");
-      }
-      return (0, brace_expansion_1.expand)(p, { max: limit(options.braceExpandMax) });
-    };
-    exports2.braceExpand = braceExpand;
-    exports2.minimatch.braceExpand = exports2.braceExpand;
-    var RANGE_MIN = 100;
-    var rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
-    var inRepeatOrNegExt = (portion, mark) => {
-      const stack = [];
-      for (let i = 0; i < portion.length; i++) {
-        const c = portion.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if (c === mark) {
-          if (stack.some((t) => t !== "@" && t !== "?"))
-            return true;
-        } else if (portion.charAt(i + 1) === "(" && "!?+*@".includes(c)) {
-          stack.push(c);
-          i++;
-        } else if (c === ")") {
-          stack.pop();
+      if (t2) return exports2.minimatch;
+      let n2 = exports2.minimatch;
+      return Object.assign((t3, r2, i2 = {}) => n2(t3, r2, M(e2, i2)), { Minimatch: class extends n2.Minimatch {
+        constructor(t3, n3 = {}) {
+          super(t3, M(e2, n3));
         }
+        static defaults(t3) {
+          return n2.defaults(M(e2, t3)).Minimatch;
+        }
+      }, unescape: (t3, r2 = {}) => n2.unescape(t3, M(e2, r2)), escape: (t3, r2 = {}) => n2.escape(t3, M(e2, r2)), filter: (t3, r2 = {}) => n2.filter(t3, M(e2, r2)), defaults: (t3) => n2.defaults(M(e2, t3)), braceExpand: (t3, r2 = {}) => n2.braceExpand(t3, M(e2, r2)), match: (t3, r2, i2 = {}) => n2.match(t3, r2, M(e2, i2)), sep: n2.sep, GLOBSTAR: exports2.GLOBSTAR });
+    };
+    exports2.defaults = N, exports2.minimatch.defaults = exports2.defaults;
+    var P = (e2, t2 = {}) => {
+      if ((0, l.assertValidPattern)(e2), t2.nobrace || !/\{(?:(?!\{).)*\}/.test(e2)) return [e2];
+      let n2 = e2.replace(/\\\\/g, `\\\\\\\\`);
+      return (t2.windowsPathsNoEscape || t2[m] === false) && (n2 = n2.replace(/\[([{}])\]/g, `[\\$1]`)), (0, s.expand)(n2, { max: p(t2.braceExpandMax) });
+    };
+    exports2.braceExpand = P, exports2.minimatch.braceExpand = exports2.braceExpand;
+    var F2 = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+    var I2 = (e2, t2) => {
+      let n2 = [];
+      for (let r2 = 0; r2 < e2.length; r2++) {
+        let i2 = e2.charAt(r2);
+        if (i2 === `\\`) r2++;
+        else if (i2 === t2) {
+          if (n2.some((e3) => e3 !== `@` && e3 !== `?`)) return true;
+        } else e2.charAt(r2 + 1) === `(` && `!?+*@`.includes(i2) ? (n2.push(i2), r2++) : i2 === `)` && n2.pop();
       }
       return false;
     };
-    var match = (list, pattern, options = {}) => {
-      const mm = new Minimatch(pattern, options);
-      list = list.filter((f) => mm.match(f));
-      if (mm.options.nonull && !list.length) {
-        list.push(pattern);
-      }
-      return list;
+    var L = (e2, t2, n2 = {}) => {
+      let r2 = new $(t2, n2);
+      return e2 = e2.filter((e3) => r2.match(e3)), r2.options.nonull && !e2.length && e2.push(t2), e2;
     };
-    exports2.match = match;
-    exports2.minimatch.match = exports2.match;
-    var globMagic = /[?*]|[+@!]\(.*?\)|\[|\]/;
-    var classEnd = (pattern, start) => {
-      let i = start + 1;
-      if (pattern.charAt(i) === "!" || pattern.charAt(i) === "^")
-        i++;
-      let sawStart = false;
-      for (; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "]" && sawStart)
-          return i;
-        sawStart = true;
-        if (c === "\\")
-          i++;
+    exports2.match = L, exports2.minimatch.match = exports2.match;
+    var R = /[?*]|[+@!]\(.*?\)|\[|\]/;
+    var z = (e2, t2) => {
+      let n2 = t2 + 1;
+      (e2.charAt(n2) === `!` || e2.charAt(n2) === `^`) && n2++;
+      let r2 = false;
+      for (; n2 < e2.length; n2++) {
+        let t3 = e2.charAt(n2);
+        if (t3 === `]` && r2) return n2;
+        r2 = true, t3 === `\\` && n2++;
       }
       return -1;
     };
-    var literal = (pattern, noext) => {
-      if (!noext && (pattern === "+()" || pattern === "@()"))
-        return pattern;
-      let lit2 = "";
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          lit2 += pattern.charAt(++i) || c;
-        } else if (c === "*" || c === "?") {
-          return void 0;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close === -1) {
-            lit2 += c;
+    var B = (e2, t2) => {
+      if (!t2 && /^[?*+@]\(\)$/.test(e2)) return e2;
+      let n2 = ``;
+      for (let r2 = 0; r2 < e2.length; r2++) {
+        let i2 = e2.charAt(r2);
+        if (i2 === `\\`) n2 += e2.charAt(++r2) || i2;
+        else if (i2 === `*` || i2 === `?`) return;
+        else if (i2 === `[`) {
+          let t3 = z(e2, r2);
+          if (t3 === -1) {
+            n2 += i2;
             continue;
           }
-          let body = pattern.slice(i + 1, close);
-          if (body.startsWith("\\"))
-            body = body.slice(1);
-          if ([...body].length !== 1 || "!^".includes(pattern.charAt(i + 1))) {
-            return void 0;
-          }
-          lit2 += body;
-          i = close;
-        } else if (!noext && "+@!".includes(c) && pattern.charAt(i + 1) === "(" && pattern.includes(")", i + 2)) {
-          return void 0;
-        } else {
-          lit2 += c;
-        }
+          let a2 = e2.slice(r2 + 1, t3);
+          if (a2.startsWith(`\\`) && (a2 = a2.slice(1)), [...a2].length !== 1 || `!^`.includes(e2.charAt(r2 + 1))) return;
+          n2 += a2, r2 = t3;
+        } else if (!t2 && `+@!`.includes(i2) && e2.charAt(r2 + 1) === `(` && e2.includes(`)`, r2 + 2)) return;
+        else n2 += i2;
       }
-      return lit2;
+      return n2;
     };
-    var MAX_EXTGLOBS = 256;
-    var extglobCount = (pattern) => {
-      let n = 0;
-      for (let i = 0; i < pattern.length - 1; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          n++;
-          i++;
-        }
+    var V = (e2) => {
+      let t2 = 0;
+      for (let n2 = 0; n2 < e2.length - 1; n2++) {
+        let r2 = e2.charAt(n2);
+        r2 === `\\` ? n2++ : `+@!?*`.includes(r2) && e2.charAt(n2 + 1) === `(` && (t2++, n2++);
       }
-      return n;
+      return t2;
     };
-    var assertValidExtglobs = (pattern) => {
-      if (extglobCount(pattern) > MAX_EXTGLOBS) {
-        throw new TypeError("pattern has too many extglobs");
+    var ee = (e2) => {
+      if (V(e2) > 256) throw TypeError(`pattern has too many extglobs`);
+    };
+    var te = (e2) => {
+      if (/^[?*+@]\(\)$/.test(e2) || e2.includes(`[:`)) return false;
+      let t2 = 0;
+      for (let n2 = 0; n2 < e2.length; n2++) {
+        let r2 = e2.charAt(n2);
+        if (r2 === `\\`) {
+          if (++n2 === e2.length) return false;
+        } else if (r2 === `[`) {
+          let t3 = z(e2, n2);
+          if (t3 === -1) return false;
+          n2 = t3;
+        } else if (`+@!?*`.includes(r2) && e2.charAt(n2 + 1) === `(`) t2++, n2++;
+        else if (r2 === `)`) {
+          if (!t2--) return false;
+        } else if (r2 === `|` && !t2) return false;
       }
+      return !t2;
     };
-    var extSafe = (pattern) => {
-      if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes("[:"))
-        return false;
-      let depth = 0;
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          if (++i === pattern.length)
-            return false;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close === -1)
-            return false;
-          i = close;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          depth++;
-          i++;
-        } else if (c === ")") {
-          if (!depth--)
-            return false;
-        } else if (c === "|" && !depth) {
-          return false;
+    var H2;
+    var ne;
+    var U = (e2, t2) => typeof e2 == `string` ? t2 === e2 : t2 !== `` && e2.testUnchecked(t2);
+    var re = (e2, t2, n2, r2, i2) => U(e2, t2) ? n2 : r2 !== void 0 && U(e2, r2) ? i2 : -1;
+    var W = (e2) => e2 === `.` || e2 === `..`;
+    var G2 = (e2) => typeof e2 == `string` && /^[a-z]:$/i.test(e2);
+    var K = (e2) => typeof e2 == `string` && /^unc$/i.test(e2);
+    var q = (e2) => {
+      if (e2[0] !== `` || e2[1] !== ``) return -1;
+      let t2 = e2[2] === `?` ? K(e2[3]) ? 4 : -1 : 2, n2 = e2[t2], r2 = e2[t2 + 1];
+      return t2 !== -1 && n2 !== void 0 && n2 !== `` && n2 !== exports2.GLOBSTAR && r2 !== void 0 && r2 !== `` && r2 !== exports2.GLOBSTAR ? t2 : -1;
+    };
+    var J = (e2, t2) => !W(e2) && (t2 || !e2.startsWith(`.`));
+    var Y = (e2, t2, n2, r2, i2) => {
+      for (let a2 = t2; a2 < n2; ) {
+        if (e2.charCodeAt(a2) === 46) {
+          if (!r2) return true;
+          let t4 = e2.charCodeAt(a2 + 1) === 46 ? a2 + 2 : a2 + 1;
+          if (t4 >= n2 || X(e2.charCodeAt(t4), i2)) return true;
         }
-      }
-      return !depth;
-    };
-    var lastSplit;
-    var lastChecked;
-    var portionMatch = (p, f) => typeof p === "string" ? f === p : f !== "" && p.testUnchecked(f);
-    var endIndex = (p, last, lastStart, prev, prevStart) => portionMatch(p, last) ? lastStart : prev !== void 0 && portionMatch(p, prev) ? prevStart : -1;
-    var isDots = (p) => p === "." || p === "..";
-    var isDrive = (p) => typeof p === "string" && /^[a-z]:$/i.test(p);
-    var isLongUNC = (p) => typeof p === "string" && /^unc$/i.test(p);
-    var uncHost = (p) => {
-      if (p[0] !== "" || p[1] !== "")
-        return -1;
-      const h = p[2] !== "?" ? 2 : isLongUNC(p[3]) ? 4 : -1;
-      const host = p[h];
-      const share = p[h + 1];
-      return h !== -1 && host !== void 0 && host !== "" && host !== exports2.GLOBSTAR && share !== void 0 && share !== "" && share !== exports2.GLOBSTAR ? h : -1;
-    };
-    var walkable = (p, dot) => !isDots(p) && (dot || !p.startsWith("."));
-    var dotPortion = (f, start, end, dot, sep3) => {
-      for (let k = start; k < end; ) {
-        if (f.charCodeAt(k) === 46) {
-          if (!dot)
-            return true;
-          const n = f.charCodeAt(k + 1) === 46 ? k + 2 : k + 1;
-          if (n >= end || isSep(f.charCodeAt(n), sep3))
-            return true;
-        }
-        const s = nextSep(f, k, sep3);
-        if (s === -1)
-          return false;
-        k = s + 1;
-        while (k < end && isSep(f.charCodeAt(k), sep3))
-          k++;
+        let t3 = Z(e2, a2, i2);
+        if (t3 === -1) return false;
+        for (a2 = t3 + 1; a2 < n2 && X(e2.charCodeAt(a2), i2); ) a2++;
       }
       return false;
     };
-    var isSep = (c, sep3) => sep3 === "/" ? c === 47 : sep3 === "\\" ? c === 92 : c === 47 || c === 92;
-    var nextSep = (f, from, sep3) => {
-      if (sep3 !== "both")
-        return f.indexOf(sep3, from);
-      const s = f.indexOf("/", from);
-      const b = f.indexOf("\\", from);
-      return s === -1 ? b : b === -1 ? s : Math.min(s, b);
+    var X = (e2, t2) => t2 === `/` ? e2 === 47 : t2 === `\\` ? e2 === 92 : e2 === 47 || e2 === 92;
+    var Z = (e2, t2, n2) => {
+      if (n2 !== `both`) return e2.indexOf(n2, t2);
+      let r2 = e2.indexOf(`/`, t2), i2 = e2.indexOf(`\\`, t2);
+      return r2 === -1 ? i2 : i2 === -1 ? r2 : Math.min(r2, i2);
     };
-    var lastSep = (f, from, sep3) => sep3 !== "both" ? f.lastIndexOf(sep3, from) : Math.max(f.lastIndexOf("/", from), f.lastIndexOf("\\", from));
-    var PENDING = {};
-    var Minimatch = class {
+    var ie = (e2, t2, n2) => n2 === `both` ? Math.max(e2.lastIndexOf(`/`, t2), e2.lastIndexOf(`\\`, t2)) : e2.lastIndexOf(n2, t2);
+    var Q = {};
+    var $ = class {
       options;
       set;
       pattern;
@@ -58790,1039 +57179,486 @@ var require_commonjs4 = __commonJS({
       platform;
       windowsNoMagicRoot;
       maxGlobstarRecursion;
-      // the path can be checked against the last portion, and the string
-      // portions, of each row before it is split. See #canMatch.
-      #endCheck;
-      #literalCheck;
-      // level 2 resolves `.` and `..` portions in the path
-      #level2;
-      // the unicode normalization form, if any
-      #form;
-      // the string portions of each row in the set
-      #literals = [];
-      // the rows that #canMatch can match without splitting the path
-      #shapes = [];
-      // the rows whose last portion can be checked against the path's
-      #endRows = [];
-      // brace expansion can make the same portion in many rows, so they
-      // share one Matcher, and the states that it caches
-      #matchers = /* @__PURE__ */ new Map();
-      // parse() returns PENDING in place of a Matcher
-      #pending = false;
-      // the char that marks numeric ranges in globSet, if any
-      #rangeMark;
-      // the GlobstarParts of each pattern row, by start index and partial
-      #globstarParts = /* @__PURE__ */ new WeakMap();
-      constructor(pattern, options = {}) {
-        (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
-        options = options || {};
-        this.options = options;
-        this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
-        this.pattern = pattern;
-        this.platform = options.platform || defaultPlatform;
-        this.isWindows = this.platform === "win32";
-        this.windowsPathsNoEscape = !!options.windowsPathsNoEscape || options[AWE_KEY] === false;
-        if (this.windowsPathsNoEscape) {
-          this.pattern = this.pattern.replace(/\\/g, "/");
-        }
-        this.preserveMultipleSlashes = !!options.preserveMultipleSlashes;
-        this.negate = false;
-        this.nonegate = !!options.nonegate;
-        this.comment = false;
-        this.empty = false;
-        this.partial = !!options.partial;
-        this.nocase = !!this.options.nocase;
-        this.windowsNoMagicRoot = options.windowsNoMagicRoot !== void 0 ? options.windowsNoMagicRoot : !!(this.isWindows && this.nocase);
-        this.globSet = [];
-        this.globParts = [];
-        this.set = [];
-        this.#endCheck = !this.preserveMultipleSlashes;
-        this.#level2 = (options.optimizationLevel ?? 1) >= 2;
-        const n = options.normalize;
-        this.#form = n === true ? "NFC" : n || void 0;
-        this.make();
-        const drives = this.set.map((row) => this.#rootIndex(row));
-        this.#endRows = this.set.map((row, r) => this.#endCheck && row.length - 1 > drives[r]);
-        this.#literals = this.set.map((row, r) => {
-          const end = this.#endRows[r] ? row.length - 1 : row.length;
-          const lits = row.slice(drives[r] + 1, end).filter((p) => typeof p === "string" && !!p);
-          return [...new Set(lits)];
-        });
-        this.#literalCheck = this.#literals.some((l) => l.length);
-        this.#shapes = this.set.map((row, r) => {
-          const [p0, p1, p2] = row;
-          if (this.#endRows[r] && row.length === 2) {
-            if (p0 === exports2.GLOBSTAR && p1 !== exports2.GLOBSTAR)
-              return "tail";
+      #e;
+      #t;
+      #n;
+      #r;
+      #i = [];
+      #a = [];
+      #o = [];
+      #s = /* @__PURE__ */ new Map();
+      #c = false;
+      #l;
+      #u = /* @__PURE__ */ new WeakMap();
+      constructor(e2, t2 = {}) {
+        (0, l.assertValidPattern)(e2), t2 ||= {}, this.options = t2, this.maxGlobstarRecursion = p(t2.maxGlobstarRecursion) ?? 200, this.pattern = e2, this.platform = t2.platform || k, this.isWindows = this.platform === `win32`, this.windowsPathsNoEscape = !!t2.windowsPathsNoEscape || t2[m] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, `/`)), this.preserveMultipleSlashes = !!t2.preserveMultipleSlashes, this.negate = false, this.nonegate = !!t2.nonegate, this.comment = false, this.empty = false, this.partial = !!t2.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = t2.windowsNoMagicRoot === void 0 ? !!(this.isWindows && this.nocase) : t2.windowsNoMagicRoot, this.globSet = [], this.globParts = [], this.set = [], this.#e = !this.preserveMultipleSlashes, this.#n = (t2.optimizationLevel ?? 1) >= 2;
+        let n2 = t2.normalize;
+        this.#r = n2 === true ? `NFC` : n2 || void 0, this.make();
+        let r2 = this.set.map((e3) => this.#f(e3));
+        this.#o = this.set.map((e3, t3) => this.#e && e3.length - 1 > r2[t3]), this.#i = this.set.map((e3, t3) => {
+          let n3 = this.#o[t3] ? e3.length - 1 : e3.length, i2 = e3.slice(r2[t3] + 1, n3).filter((e4) => typeof e4 == `string` && !!e4);
+          return [...new Set(i2)];
+        }), this.#t = this.#i.some((e3) => e3.length), this.#a = this.set.map((e3, n3) => {
+          let [i2, a2, o2] = e3;
+          if (this.#o[n3] && e3.length === 2 && i2 === exports2.GLOBSTAR && a2 !== exports2.GLOBSTAR) return `tail`;
+          if (this.#o[n3] && t2.matchBase && e3.length === 1 && i2 !== exports2.GLOBSTAR && i2 !== ``) return `base`;
+          if (this.#e && r2[n3] === -1) {
+            if (e3.length === 3 && i2 === exports2.GLOBSTAR && o2 === exports2.GLOBSTAR && a2 !== exports2.GLOBSTAR && a2 !== `` && this.maxGlobstarRecursion > 0) return `mid`;
+            if (e3.length === 2 && a2 === exports2.GLOBSTAR && i2 !== exports2.GLOBSTAR && i2 !== ``) return `head`;
           }
-          if (this.#endRows[r] && options.matchBase && row.length === 1 && p0 !== exports2.GLOBSTAR && p0 !== "") {
-            return "base";
-          }
-          if (!this.#endCheck || drives[r] !== -1)
-            return void 0;
-          if (row.length === 3 && p0 === exports2.GLOBSTAR && p2 === exports2.GLOBSTAR && p1 !== exports2.GLOBSTAR && p1 !== "" && // the portion between is only matched below this limit
-          this.maxGlobstarRecursion > 0) {
-            return "mid";
-          }
-          if (row.length === 2 && p1 === exports2.GLOBSTAR && p0 !== exports2.GLOBSTAR && p0 !== "") {
-            return "head";
-          }
-          return void 0;
         });
       }
-      // a string portion of a pattern, normalized if the option is set
-      #norm(p) {
-        return this.#form ? p.normalize(this.#form) : p;
+      #d(e2) {
+        return this.#r ? e2.normalize(this.#r) : e2;
       }
-      // On Windows, the index of the last root portion of a row, as
-      // #matchRow finds it: 0 for `c:/...`, 3 for `//?/c:/...` and
-      // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. Otherwise
-      // -1.
-      #rootIndex(row) {
-        if (!this.isWindows)
-          return -1;
-        if (isDrive(row[0]))
-          return 0;
-        const uncDrive = row[0] === "" && row[1] === "" && row[2] === "?" && isDrive(row[3]);
-        if (uncDrive)
-          return 3;
-        const h = uncHost(row);
-        return h === -1 ? -1 : h + 1;
+      #f(e2) {
+        if (!this.isWindows) return -1;
+        if (G2(e2[0])) return 0;
+        if (e2[0] === `` && e2[1] === `` && e2[2] === `?` && G2(e2[3])) return 3;
+        let t2 = q(e2);
+        return t2 === -1 ? -1 : t2 + 1;
       }
       hasMagic() {
-        if (this.options.magicalBraces && this.set.length > 1) {
-          return true;
-        }
-        for (const pattern of this.set) {
-          for (const part of pattern) {
-            if (typeof part !== "string")
-              return true;
-          }
-        }
+        if (this.options.magicalBraces && this.set.length > 1) return true;
+        for (let e2 of this.set) for (let t2 of e2) if (typeof t2 != `string`) return true;
         return false;
       }
       make() {
-        const pattern = this.pattern;
-        const options = this.options;
-        if (!options.nocomment && pattern.charAt(0) === "#") {
+        let e2 = this.pattern, t2 = this.options;
+        if (!t2.nocomment && e2.charAt(0) === `#`) {
           this.comment = true;
           return;
         }
-        if (!pattern) {
+        if (!e2) {
           this.empty = true;
           return;
         }
-        this.parseNegate();
-        this.globSet = [...new Set(this.#expandBraces())];
-        const rawGlobParts = this.globSet.map((s) => this.#slashSplit(s));
-        this.globParts = this.preprocess(rawGlobParts);
-        this.#pending = true;
-        let set = this.globParts.map((s, _, __) => {
+        this.parseNegate(), this.globSet = [...new Set(this.#E())];
+        let n2 = this.globSet.map((e3) => this.#D(e3));
+        this.globParts = this.preprocess(n2), this.#c = true;
+        let r2 = this.globParts.map((e3, t3, n3) => {
           if (this.isWindows && this.windowsNoMagicRoot) {
-            const n = s[2] === "?" && isLongUNC(s[3]) ? 6 : 4;
-            const isUNC = s[0] === "" && s[1] === "" && (s[2] === "?" || !globMagic.test(s[2])) && s.slice(3, n).every((p) => !globMagic.test(p));
-            const isDrive2 = /^[a-z]:/i.test(s[0]);
-            if (isUNC) {
-              return [
-                ...s.slice(0, n).map((p) => this.#norm(p)),
-                ...s.slice(n).map((ss) => this.parse(ss))
-              ];
-            } else if (isDrive2) {
-              return [
-                this.#norm(s[0]),
-                ...s.slice(1).map((ss) => this.parse(ss))
-              ];
-            }
+            let t4 = e3[2] === `?` && K(e3[3]) ? 6 : 4, n4 = e3[0] === `` && e3[1] === `` && (e3[2] === `?` || !R.test(e3[2])) && e3.slice(3, t4).every((e4) => !R.test(e4)), r3 = /^[a-z]:/i.test(e3[0]);
+            if (n4) return [...e3.slice(0, t4).map((e4) => this.#d(e4)), ...e3.slice(t4).map((e4) => this.parse(e4))];
+            if (r3) return [this.#d(e3[0]), ...e3.slice(1).map((e4) => this.parse(e4))];
           }
-          return s.map((ss) => this.parse(ss));
+          return e3.map((e4) => this.parse(e4));
         });
-        this.set = set.filter((s) => s.indexOf(false) === -1);
-        if (this.isWindows) {
-          for (let i = 0; i < this.set.length; i++) {
-            const p = this.set[i];
-            if (p[0] === "" && p[1] === "" && this.globParts[i][2] === "?" && (isDrive(p[3]) || isLongUNC(this.globParts[i][3]))) {
-              if (isLongUNC(this.globParts[i][3]))
-                p[3] = "UNC";
-              p[2] = "?";
-            }
-          }
+        if (this.set = r2.filter((e3) => e3.indexOf(false) === -1), this.isWindows) for (let e3 = 0; e3 < this.set.length; e3++) {
+          let t3 = this.set[e3];
+          t3[0] === `` && t3[1] === `` && this.globParts[e3][2] === `?` && (G2(t3[3]) || K(this.globParts[e3][3])) && (K(this.globParts[e3][3]) && (t3[3] = `UNC`), t3[2] = `?`);
         }
-        if (!options.noext)
-          this.mergeRows();
-        this.#pending = false;
-        this.set.forEach((row, i) => {
-          for (let k = 0; k < row.length; k++) {
-            if (row[k] === PENDING) {
-              row[k] = this.parse(this.globParts[i][k]);
-            }
-          }
+        t2.noext || this.mergeRows(), this.#c = false, this.set.forEach((e3, t3) => {
+          for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === Q && (e3[n3] = this.parse(this.globParts[t3][n3]));
         });
       }
-      // Merge rows that only differ in one portion, where each of them
-      // is a Matcher, into one row that matches any of them with
-      // `@(a|b|...)`. Then a path is only walked once for all of them,
-      // for example with `**/*.{js,ts}`.
       mergeRows() {
-        let merged = true;
-        while (merged) {
-          merged = false;
-          if (this.set.length < 2)
-            return;
-          let keys = this.#mergeKeys();
-          const len = Math.max(0, ...this.set.map((r) => r.length));
-          for (let k = 0; k < len; k++) {
-            const groups = /* @__PURE__ */ new Map();
-            const R = this.set.length + 1;
-            this.set.forEach((row, i) => {
-              if (!(row[k] instanceof nonrecursive_glob_match_1.Matcher || row[k] === PENDING) || !extSafe(this.globParts[i][k])) {
-                return;
-              }
-              const { pre, suf } = keys[i];
-              const key = pre[k] * R + suf[k + 1];
-              const g = groups.get(key);
-              if (g)
-                g.push(i);
-              else
-                groups.set(key, [i]);
+        let e2 = true;
+        for (; e2; ) {
+          if (e2 = false, this.set.length < 2) return;
+          let t2 = this.#p(), n2 = Math.max(0, ...this.set.map((e3) => e3.length));
+          for (let r2 = 0; r2 < n2; r2++) {
+            let n3 = /* @__PURE__ */ new Map(), i2 = this.set.length + 1;
+            this.set.forEach((e3, a3) => {
+              if (!(e3[r2] instanceof c.Matcher || e3[r2] === Q) || !te(this.globParts[a3][r2])) return;
+              let { pre: o2, suf: s2 } = t2[a3], l2 = o2[r2] * i2 + s2[r2 + 1], u2 = n3.get(l2);
+              u2 ? u2.push(a3) : n3.set(l2, [a3]);
             });
-            const drop = /* @__PURE__ */ new Set();
-            for (const g of groups.values()) {
-              if (g.length < 2)
-                continue;
-              const [first, ...rest] = g;
-              const alts = g.map((i) => this.globParts[i][k]);
-              const glob2 = `@(${alts.join("|")})`;
-              if (extglobCount(glob2) > MAX_EXTGLOBS)
-                continue;
-              this.globParts[first][k] = glob2;
-              this.set[first][k] = this.parse(glob2);
-              for (const i of rest)
-                drop.add(i);
-            }
-            if (drop.size) {
-              merged = true;
-              this.set = this.set.filter((_, i) => !drop.has(i));
-              this.globParts = this.globParts.filter((_, i) => !drop.has(i));
-              if (this.set.length < 2)
-                return;
-              keys = this.#mergeKeys();
-            }
-          }
-        }
-      }
-      // For each row, number ids for its prefixes and suffixes, such that
-      // pre[k] identifies parts[0..k) and suf[k] identifies parts[k..n).
-      // Two rows are the same other than at portion k exactly when they
-      // have the same pre[k] and suf[k + 1]. This is linear in the size of
-      // the rows, where joining the whole row for every k was quadratic.
-      #mergeKeys() {
-        const partIds = /* @__PURE__ */ new Map();
-        const ids = this.globParts.map((parts) => parts.map((s) => {
-          let id = partIds.get(s);
-          if (id === void 0)
-            partIds.set(s, id = partIds.size);
-          return id;
-        }));
-        const P = partIds.size;
-        const len = Math.max(0, ...ids.map((r) => r.length));
-        const keys = ids.map((r) => ({
-          pre: [0],
-          suf: new Array(r.length + 1).fill(0)
-        }));
-        for (let k = 0; k < len; k++) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { pre } = keys[i];
-            const key = pre[k] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            pre.push(id);
-          });
-        }
-        for (let k = len - 1; k >= 0; k--) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { suf } = keys[i];
-            const key = suf[k + 1] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            suf[k] = id;
-          });
-        }
-        return keys;
-      }
-      // various transforms to equivalent pattern sets that are
-      // faster to process in a filesystem walk.  The goal is to
-      // eliminate what we can, and push all ** patterns as far
-      // to the right as possible, even if it increases the number
-      // of patterns that we have to process.
-      preprocess(globParts) {
-        if (this.options.noglobstar) {
-          for (const partset of globParts) {
-            for (let j = 0; j < partset.length; j++) {
-              if (partset[j] === "**") {
-                partset[j] = "*";
+            let a2 = /* @__PURE__ */ new Set();
+            for (let e3 of n3.values()) {
+              if (e3.length < 2) continue;
+              let [t3, ...n4] = e3, i3 = `@(${e3.map((e4) => this.globParts[e4][r2]).join(`|`)})`;
+              if (!(i3.length > l.MAX_PATTERN_LENGTH || V(i3) > 256)) {
+                this.globParts[t3][r2] = i3, this.set[t3][r2] = this.parse(i3);
+                for (let e4 of n4) a2.add(e4);
               }
             }
+            if (a2.size) {
+              if (e2 = true, this.set = this.set.filter((e3, t3) => !a2.has(t3)), this.globParts = this.globParts.filter((e3, t3) => !a2.has(t3)), this.set.length < 2) return;
+              t2 = this.#p();
+            }
           }
         }
-        const { optimizationLevel = 1 } = this.options;
-        if (optimizationLevel >= 2) {
-          globParts = this.firstPhasePreProcess(globParts);
-          globParts = this.secondPhasePreProcess(globParts);
-        } else if (optimizationLevel >= 1) {
-          globParts = this.levelOneOptimize(globParts);
-        } else {
-          globParts = this.adjascentGlobstarOptimize(globParts);
-        }
-        return globParts;
       }
-      // just get rid of adjascent ** portions
-      adjascentGlobstarOptimize(globParts) {
-        return globParts.map((parts) => {
-          let gs = -1;
-          while (-1 !== (gs = parts.indexOf("**", gs + 1))) {
-            let i = gs;
-            while (parts[i + 1] === "**") {
-              i++;
-            }
-            if (i !== gs) {
-              parts.splice(gs, i - gs);
-            }
+      #p() {
+        let e2 = /* @__PURE__ */ new Map(), t2 = this.globParts.map((t3) => t3.map((t4) => {
+          let n3 = e2.get(t4);
+          return n3 === void 0 && e2.set(t4, n3 = e2.size), n3;
+        })), n2 = e2.size, r2 = Math.max(0, ...t2.map((e3) => e3.length)), i2 = t2.map((e3) => ({ pre: [0], suf: Array(e3.length + 1).fill(0) }));
+        for (let e3 = 0; e3 < r2; e3++) {
+          let r3 = /* @__PURE__ */ new Map();
+          t2.forEach((t3, a2) => {
+            if (e3 >= t3.length) return;
+            let { pre: o2 } = i2[a2], s2 = o2[e3] * n2 + t3[e3], c2 = r3.get(s2);
+            c2 === void 0 && r3.set(s2, c2 = r3.size + 1), o2.push(c2);
+          });
+        }
+        for (let e3 = r2 - 1; e3 >= 0; e3--) {
+          let r3 = /* @__PURE__ */ new Map();
+          t2.forEach((t3, a2) => {
+            if (e3 >= t3.length) return;
+            let { suf: o2 } = i2[a2], s2 = o2[e3 + 1] * n2 + t3[e3], c2 = r3.get(s2);
+            c2 === void 0 && r3.set(s2, c2 = r3.size + 1), o2[e3] = c2;
+          });
+        }
+        return i2;
+      }
+      preprocess(e2) {
+        if (this.options.noglobstar) for (let t3 of e2) for (let e3 = 0; e3 < t3.length; e3++) t3[e3] === `**` && (t3[e3] = `*`);
+        let { optimizationLevel: t2 = 1 } = this.options;
+        return t2 >= 2 ? (e2 = this.firstPhasePreProcess(e2), e2 = this.secondPhasePreProcess(e2)) : e2 = t2 >= 1 ? this.levelOneOptimize(e2) : this.adjascentGlobstarOptimize(e2), e2;
+      }
+      adjascentGlobstarOptimize(e2) {
+        return e2.map((e3) => {
+          let t2 = -1;
+          for (; (t2 = e3.indexOf(`**`, t2 + 1)) !== -1; ) {
+            let n2 = t2;
+            for (; e3[n2 + 1] === `**`; ) n2++;
+            n2 !== t2 && e3.splice(t2, n2 - t2);
           }
-          return parts;
+          return e3;
         });
       }
-      // get rid of adjascent ** and resolve .. portions
-      levelOneOptimize(globParts) {
-        return globParts.map((parts) => {
-          const root = this.#rootIndex(parts) + 1;
-          parts = parts.reduce((set, part) => {
-            const prev = set[set.length - 1];
-            if (part === "**" && prev === "**") {
-              return set;
-            }
-            if (part === "..") {
-              if (set.length > root && prev && prev !== ".." && prev !== "." && prev !== "**") {
-                set.pop();
-                return set;
-              }
-            }
-            set.push(part);
-            return set;
-          }, []);
-          return parts.length === 0 ? [""] : parts;
+      levelOneOptimize(e2) {
+        return e2.map((e3) => {
+          let t2 = this.#f(e3) + 1;
+          return (e3 = e3.reduce((e4, n2) => {
+            let r2 = e4[e4.length - 1];
+            return n2 === `**` && r2 === `**` ? e4 : n2 === `..` && e4.length > t2 && r2 && r2 !== `..` && r2 !== `.` && r2 !== `**` ? (e4.pop(), e4) : (e4.push(n2), e4);
+          }, [])).length === 0 ? [``] : e3;
         });
       }
-      // Check the path against each row before it is split. 'no' if no
-      // row can match, so it does not need to be split. 'yes' if a row of
-      // `**` and one more portion matches. 'maybe' if it must be split to
-      // know. None of this applies with partial, where the path can end
-      // before the row does.
-      //
-      // On Windows, `\` is a separator in the path too, and the portions of
-      // a row up to its drive letter or UNC share are not checked (see
-      // #rootIndex).
-      //
-      // Each string portion of a row must be a portion of the path, so the
-      // path must contain it. Level 2 can only take portions out of the
-      // path, so this is still true then.
-      //
-      // The last portion of a row must match the last portion of the path,
-      // or the one before a trailing `/` (as a/* and a/**/* match a/b/).
-      // This does not apply to rows that end in **, rows that end in a
-      // root, or preserveMultipleSlashes (which can leave more
-      // than one '' at the end). At level 2, it does not apply if that
-      // portion is `.` or `..`, which can be
-      // resolved away. Level 2 only takes other portions out of the
-      // middle of the path.
-      //
-      // A row of `**/x` then matches if the ** can walk the portions
-      // before the one that x matches, the same as #matchGlobstar. At
-      // level 2, this is only known if none of them are `.` or `..`, so
-      // that the path does not change when it is resolved.
-      #canMatch(f) {
-        const sep3 = !this.isWindows || !f.includes("\\") ? "/" : f.includes("/") ? "both" : "\\";
-        let ends = this.#endCheck ? 0 : -1;
-        let last = "";
-        let lastStart = 0;
-        let prev;
-        let prevStart = 0;
-        const dot = !!this.options.dot;
-        ROWS: for (let r = 0; r < this.set.length; r++) {
-          const row = this.set[r];
-          const p = row[row.length - 1];
-          let end = ends !== -1 && this.#endRows[r] && p !== exports2.GLOBSTAR;
-          if (end && ends === 0) {
-            const i = lastSep(f, f.length, sep3);
-            lastStart = i + 1;
-            last = f.slice(lastStart);
-            if (last === "" && i >= 0) {
-              let j = i;
-              while (j > 0 && isSep(f.charCodeAt(j - 1), sep3))
-                j--;
-              prevStart = j === 0 ? 0 : lastSep(f, j - 1, sep3) + 1;
-              prev = f.slice(prevStart, j);
+      #m(e2) {
+        let t2 = !this.isWindows || !e2.includes(`\\`) ? `/` : e2.includes(`/`) ? `both` : `\\`, n2 = this.#e ? 0 : -1, r2 = ``, i2 = 0, a2, o2 = 0, s2 = !!this.options.dot;
+        e: for (let c2 = 0; c2 < this.set.length; c2++) {
+          let l2 = this.set[c2], u2 = l2[l2.length - 1], d2 = n2 !== -1 && this.#o[c2] && u2 !== exports2.GLOBSTAR;
+          if (d2 && n2 === 0) {
+            let s3 = ie(e2, e2.length, t2);
+            if (i2 = s3 + 1, (r2 = e2.slice(i2)) === `` && s3 >= 0) {
+              let n3 = s3;
+              for (; n3 > 0 && X(e2.charCodeAt(n3 - 1), t2); ) n3--;
+              o2 = n3 === 0 ? 0 : ie(e2, n3 - 1, t2) + 1, a2 = e2.slice(o2, n3);
             }
-            const resolves = this.#level2 && (isDots(last) || last === "" && prev !== void 0 && isDots(prev));
-            ends = resolves ? -1 : 1;
-            end = !resolves;
+            let c3 = this.#n && (W(r2) || r2 === `` && a2 !== void 0 && W(a2));
+            n2 = c3 ? -1 : 1, d2 = !c3;
           }
-          let tailStart = -1;
-          if (end && typeof p === "string") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
+          let f2 = -1;
+          if (d2 && typeof u2 == `string` && (f2 = re(u2, r2, i2, a2, o2)) === -1) continue;
+          if (this.#t) {
+            for (let t3 of this.#i[c2]) if (!e2.includes(t3)) continue e;
           }
-          if (this.#literalCheck) {
-            for (const l of this.#literals[r]) {
-              if (!f.includes(l))
-                continue ROWS;
-            }
-          }
-          if (end && typeof p === "object") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
-          }
-          const shape = this.#shapes[r];
-          if (shape === "base" && end)
-            return "yes";
-          if (shape === "tail" && end) {
-            if (this.#level2 && dotPortion(f, 0, tailStart, true, sep3)) {
-              return "maybe";
-            }
-            if (!dotPortion(f, 0, tailStart, dot, sep3))
-              return "yes";
-            continue;
-          }
-          if (shape === "mid" || shape === "head") {
-            const m = this.#walk(f, row, shape === "head", dot, sep3);
-            if (m !== "no")
-              return m;
-            continue;
-          }
-          return "maybe";
+          if (d2 && typeof u2 == `object` && (f2 = re(u2, r2, i2, a2, o2)) === -1) continue;
+          let p2 = this.#a[c2];
+          if (p2 === `base` && d2) return `yes`;
+          if (p2 === `tail` && d2) {
+            if (this.#n && Y(e2, 0, f2, true, t2)) return `maybe`;
+            if (!Y(e2, 0, f2, s2, t2)) return `yes`;
+          } else if (p2 === `mid` || p2 === `head`) {
+            let n3 = this.#g(e2, l2, p2 === `head`, s2, t2);
+            if (n3 !== `no`) return n3;
+          } else return `maybe`;
         }
-        return "no";
+        return `no`;
       }
-      // Match a row of a known shape against the split path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do. None of these
-      // rows have a drive letter, so they start at the first portion.
-      #matchShape(file, row, shape) {
-        const dot = !!this.options.dot;
-        const n = file.length;
-        if (shape === "head") {
-          if (n < 2 || !portionMatch(row[0], file[0])) {
-            return false;
-          }
-          for (let i = 1; i < n; i++)
-            if (!walkable(file[i], dot))
-              return false;
+      #h(e2, t2, n2) {
+        let r2 = !!this.options.dot, i2 = e2.length;
+        if (n2 === `head`) {
+          if (i2 < 2 || !U(t2[0], e2[0])) return false;
+          for (let t3 = 1; t3 < i2; t3++) if (!J(e2[t3], r2)) return false;
           return true;
         }
-        const x = row[1];
-        if (shape === "tail") {
-          let t = n - 1;
-          if (!portionMatch(x, file[t])) {
-            if (file[t] !== "" || n === 1 || !portionMatch(x, file[--t])) {
-              return false;
-            }
-          }
-          for (let i = 0; i < t; i++)
-            if (!walkable(file[i], dot))
-              return false;
+        let a2 = t2[1];
+        if (n2 === `tail`) {
+          let t3 = i2 - 1;
+          if (!U(a2, e2[t3]) && (e2[t3] !== `` || i2 === 1 || !U(a2, e2[--t3]))) return false;
+          for (let n3 = 0; n3 < t3; n3++) if (!J(e2[n3], r2)) return false;
           return true;
         }
-        for (let k = 0; k < n; k++) {
-          if (portionMatch(x, file[k]) && k + 1 < n) {
-            let i = k + 1;
-            while (i < n && walkable(file[i], dot))
-              i++;
-            if (i === n)
-              return true;
+        for (let t3 = 0; t3 < i2; t3++) {
+          if (U(a2, e2[t3]) && t3 + 1 < i2) {
+            let n3 = t3 + 1;
+            for (; n3 < i2 && J(e2[n3], r2); ) n3++;
+            if (n3 === i2) return true;
           }
-          if (!walkable(file[k], dot))
-            return false;
+          if (!J(e2[t3], r2)) return false;
         }
         return false;
       }
-      // Match a row of `**/x/**` or `x/**` against the path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do once it is split.
-      // x must match a portion (the first one, for `x/**`), the ** before
-      // it must be able to walk the portions before that one, and there
-      // must be a portion after it, which the ** after it can walk. At
-      // level 2, this is only known if no portion is `.` or `..`.
-      #walk(f, row, head, dot, sep3) {
-        if (this.#level2 && dotPortion(f, 0, f.length, true, sep3))
-          return "maybe";
-        const x = row[head ? 0 : 1];
-        let s = 0;
-        for (let e = nextSep(f, s, sep3); e !== -1; e = nextSep(f, s, sep3)) {
-          let next = e + 1;
-          while (next < f.length && isSep(f.charCodeAt(next), sep3))
-            next++;
-          const hit = typeof x === "string" ? e - s === x.length && f.startsWith(x, s) : e > s && x.testUnchecked(f.slice(s, e));
-          if (hit && !dotPortion(f, next, f.length, dot, sep3))
-            return "yes";
-          if (head || dotPortion(f, s, next, dot, sep3))
-            return "no";
-          s = next;
+      #g(e2, t2, n2, r2, i2) {
+        if (this.#n && Y(e2, 0, e2.length, true, i2)) return `maybe`;
+        let a2 = t2[+!n2], o2 = 0;
+        for (let t3 = Z(e2, o2, i2); t3 !== -1; t3 = Z(e2, o2, i2)) {
+          let s2 = t3 + 1;
+          for (; s2 < e2.length && X(e2.charCodeAt(s2), i2); ) s2++;
+          if ((typeof a2 == `string` ? t3 - o2 === a2.length && e2.startsWith(a2, o2) : t3 > o2 && a2.testUnchecked(e2.slice(o2, t3))) && !Y(e2, s2, e2.length, r2, i2)) return `yes`;
+          if (n2 || Y(e2, o2, s2, r2, i2)) return `no`;
+          o2 = s2;
         }
-        return "no";
+        return `no`;
       }
-      // the last split, if it was the same path with the same split
-      // settings
-      #cachedSplit(f) {
-        const last = lastSplit;
-        return last?.f === f && last.isWindows === this.isWindows && last.preserveMultipleSlashes === this.preserveMultipleSlashes && last.normalize === this.#form ? last : void 0;
+      #_(e2) {
+        let t2 = H2;
+        return t2?.f === e2 && t2.isWindows === this.isWindows && t2.preserveMultipleSlashes === this.preserveMultipleSlashes && t2.normalize === this.#r ? t2 : void 0;
       }
-      // split a path for match(), and keep the parts for the next call
-      #split(f) {
-        const { isWindows, preserveMultipleSlashes } = this;
-        let parts = this.#slashSplit(isWindows ? f.split("\\").join("/") : f);
-        const normalize = this.#form;
-        if (normalize)
-          parts = parts.map((p) => p.normalize(normalize));
-        lastSplit = {
-          f,
-          isWindows,
-          preserveMultipleSlashes,
-          normalize,
-          parts
-        };
-        return lastSplit;
+      #v(e2) {
+        let { isWindows: t2, preserveMultipleSlashes: n2 } = this, r2 = this.#D(t2 ? e2.split(`\\`).join(`/`) : e2), i2 = this.#r;
+        return i2 && (r2 = r2.map((e3) => e3.normalize(i2))), H2 = { f: e2, isWindows: t2, preserveMultipleSlashes: n2, normalize: i2, parts: r2 };
       }
-      // resolve `.` and `..` portions of a path, for level 2
-      #levelTwoFileOptimize(file) {
-        const parts = [...file];
-        let didSomething = false;
+      #y(e2, t2) {
+        return this.isWindows && t2 === 2 && e2[t2] === `.` && e2[0] === `` && e2[1] === ``;
+      }
+      #b(e2) {
+        let t2 = [...e2], n2 = false;
         do {
-          didSomething = false;
-          if (!this.preserveMultipleSlashes) {
-            for (let i = 1; i < parts.length - 1; i++) {
-              const p = parts[i];
-              if (i === 1 && p === "" && parts[0] === "")
-                continue;
-              if (p === "." || p === "") {
-                didSomething = true;
-                parts.splice(i, 1);
-                i--;
-              }
+          if (n2 = false, !this.preserveMultipleSlashes) {
+            for (let e4 = 1; e4 < t2.length - 1; e4++) {
+              let r3 = t2[e4];
+              e4 === 1 && r3 === `` && t2[0] === `` || this.#y(t2, e4) || (r3 === `.` || r3 === ``) && (n2 = true, t2.splice(e4, 1), e4--);
             }
-            if (parts[0] === "." && parts.length === 2 && (parts[1] === "." || parts[1] === "")) {
-              didSomething = true;
-              parts.pop();
-            }
+            t2[0] === `.` && t2.length === 2 && (t2[1] === `.` || t2[1] === ``) && (n2 = true, t2.pop());
           }
-          const root = this.#rootIndex(parts) + 1;
-          let dd = root;
-          while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
-            const p = parts[dd - 1];
-            if (p && p !== "." && p !== ".." && p !== "**") {
-              didSomething = true;
-              parts.splice(dd - 1, 2);
-              dd = Math.max(dd - 2, root);
-            }
+          let e3 = this.#f(t2) + 1, r2 = e3;
+          for (; (r2 = t2.indexOf(`..`, r2 + 1)) !== -1; ) {
+            let i2 = t2[r2 - 1];
+            i2 && i2 !== `.` && i2 !== `..` && (n2 = true, t2.splice(r2 - 1, 2), r2 = Math.max(r2 - 2, e3));
           }
-        } while (didSomething);
-        return parts.length === 0 ? [""] : parts;
+        } while (n2);
+        return t2.length === 0 ? [``] : t2;
       }
-      // First phase: single-pattern processing
-      // <pre> is 1 or more portions
-      // <rest> is 1 or more portions
-      // <p> is any portion other than ., .., '', or **
-      // <e> is . or ''
-      //
-      // **/.. is *brutal* for filesystem walking performance, because
-      // it effectively resets the recursive walk each time it occurs,
-      // and ** cannot be reduced out by a .. pattern part like a regexp
-      // or most strings (other than .., ., and '') can be.
-      //
-      // <pre>/**/../<p>/<p>/<rest> -> {<pre>/../<p>/<p>/<rest>,<pre>/**/<p>/<p>/<rest>}
-      // <pre>/<e>/<rest> -> <pre>/<rest>
-      // <pre>/<p>/../<rest> -> <pre>/<rest>
-      // **/**/<rest> -> **/<rest>
-      //
-      // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
-      // this WOULD be allowed if ** did follow symlinks, or * didn't
-      firstPhasePreProcess(globParts) {
-        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
-        let splitCells = 0;
-        const maxSplitCells = 1e6;
-        let didSomething = false;
+      firstPhasePreProcess(e2) {
+        let t2 = p(this.options.braceExpandMax) ?? f, n2 = 0, r2 = false;
         do {
-          didSomething = false;
-          for (let parts of globParts) {
-            let gs = -1;
-            while (-1 !== (gs = parts.indexOf("**", gs + 1))) {
-              let gss = gs;
-              while (parts[gss + 1] === "**") {
-                gss++;
-              }
-              if (gss > gs) {
-                parts.splice(gs + 1, gss - gs);
-              }
-              let next = parts[gs + 1];
-              const p = parts[gs + 2];
-              const p2 = parts[gs + 3];
-              if (next !== "..")
-                continue;
-              if (!p || p === "." || p === ".." || !p2 || p2 === "." || p2 === "..") {
-                continue;
-              }
-              const addedCells = parts.length - 1;
-              if (globParts.length >= braceExpandMax || splitCells + addedCells > maxSplitCells) {
-                throw new RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
-              }
-              didSomething = true;
-              parts.splice(gs, 1);
-              const other = parts.slice(0);
-              other[gs] = "**";
-              splitCells += addedCells;
-              globParts.push(other);
-              gs--;
+          r2 = false;
+          for (let i2 of e2) {
+            let a2 = -1;
+            for (; (a2 = i2.indexOf(`**`, a2 + 1)) !== -1; ) {
+              let o3 = a2;
+              for (; i2[o3 + 1] === `**`; ) o3++;
+              o3 > a2 && i2.splice(a2 + 1, o3 - a2);
+              let s3 = i2[a2 + 1], c2 = i2[a2 + 2], l2 = i2[a2 + 3];
+              if (s3 !== `..` || !c2 || c2 === `.` || c2 === `..` || !l2 || l2 === `.` || l2 === `..`) continue;
+              let u2 = i2.length - 1;
+              if (e2.length >= t2 || n2 + u2 > 1e6) throw RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
+              r2 = true, i2.splice(a2, 1);
+              let d2 = i2.slice(0);
+              d2[a2] = `**`, n2 += u2, e2.push(d2), a2--;
             }
             if (!this.preserveMultipleSlashes) {
-              for (let i = 1; i < parts.length - 1; i++) {
-                const p = parts[i];
-                if (i === 1 && p === "" && parts[0] === "")
-                  continue;
-                if (p === "." || p === "") {
-                  didSomething = true;
-                  parts.splice(i, 1);
-                  i--;
-                }
+              for (let e3 = 1; e3 < i2.length - 1; e3++) {
+                let t3 = i2[e3];
+                e3 === 1 && t3 === `` && i2[0] === `` || this.#y(i2, e3) || (t3 === `.` || t3 === ``) && (r2 = true, i2.splice(e3, 1), e3--);
               }
-              if (parts[0] === "." && parts.length === 2 && (parts[1] === "." || parts[1] === "")) {
-                didSomething = true;
-                parts.pop();
-              }
+              i2[0] === `.` && i2.length === 2 && (i2[1] === `.` || i2[1] === ``) && (r2 = true, i2.pop());
             }
-            const root = this.#rootIndex(parts) + 1;
-            let dd = root;
-            while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
-              const p = parts[dd - 1];
-              if (p && p !== "." && p !== ".." && p !== "**") {
-                didSomething = true;
-                const needDot = dd === 1 && parts[dd + 1] === "**";
-                const splin = needDot ? ["."] : [];
-                parts.splice(dd - 1, 2, ...splin);
-                if (parts.length === 0)
-                  parts.push("");
-                dd = Math.max(dd - 2, root);
+            let o2 = this.#f(i2) + 1, s2 = o2;
+            for (; (s2 = i2.indexOf(`..`, s2 + 1)) !== -1; ) {
+              let e3 = i2[s2 - 1];
+              if (e3 && e3 !== `.` && e3 !== `..` && e3 !== `**`) {
+                r2 = true;
+                let e4 = s2 === 1 && i2[s2 + 1] === `**` ? [`.`] : [];
+                i2.splice(s2 - 1, 2, ...e4), i2.length === 0 && i2.push(``), s2 = Math.max(s2 - 2, o2);
               }
             }
           }
-        } while (didSomething);
-        return globParts;
+        } while (r2);
+        return e2;
       }
-      // second phase: multi-pattern dedupes
-      // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
-      // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
-      secondPhasePreProcess(globParts) {
-        const keys = /* @__PURE__ */ new Set();
-        const rows = globParts.filter((parts) => {
-          const key = parts.join("/");
-          if (keys.has(key))
-            return false;
-          keys.add(key);
-          return true;
-        });
-        const stars = /* @__PURE__ */ new Map();
-        for (const parts of rows) {
-          const s = [];
-          for (let i = 0; i < parts.length; i++) {
-            if (parts[i] === "*")
-              s.push(i);
-          }
-          if (s.length)
-            stars.set(s.join(","), s);
+      secondPhasePreProcess(e2) {
+        let t2 = /* @__PURE__ */ new Set(), n2 = e2.filter((e3) => {
+          let n3 = e3.join(`/`);
+          return !t2.has(n3) && (t2.add(n3), true);
+        }), r2 = /* @__PURE__ */ new Map();
+        for (let e3 of n2) {
+          let t3 = [];
+          for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === `*` && t3.push(n3);
+          t3.length && r2.set(t3.join(`,`), t3);
         }
-        if (!stars.size || rows.length * stars.size > 1e5)
-          return rows;
-        const { dot } = this.options;
-        return rows.filter((parts) => {
-          for (const s of stars.values()) {
-            if (s[s.length - 1] >= parts.length)
-              continue;
-            const c = [...parts];
-            let ok = true;
-            let changed = false;
-            for (const i of s) {
-              const p = parts[i];
-              if (p === "*")
-                continue;
-              if (!p || p === "**" || !dot && p.startsWith(".")) {
-                ok = false;
-                break;
+        if (!r2.size || n2.length * r2.size > 1e5) return n2;
+        let { dot: i2 } = this.options;
+        return n2.filter((e3) => {
+          for (let n3 of r2.values()) {
+            if (n3[n3.length - 1] >= e3.length) continue;
+            let r3 = [...e3], a2 = true, o2 = false;
+            for (let t3 of n3) {
+              let n4 = e3[t3];
+              if (n4 !== `*`) {
+                if (!n4 || n4 === `**` || n4 === `.` || n4 === `..` || !i2 && n4.startsWith(`.`)) {
+                  a2 = false;
+                  break;
+                }
+                r3[t3] = `*`, o2 = true;
               }
-              c[i] = "*";
-              changed = true;
             }
-            if (ok && changed && keys.has(c.join("/")))
-              return false;
+            if (a2 && o2 && t2.has(r3.join(`/`))) return false;
           }
           return true;
         });
       }
       parseNegate() {
-        if (this.nonegate)
-          return;
-        const pattern = this.pattern;
-        let negate = false;
-        let negateOffset = 0;
-        for (let i = 0; i < pattern.length && pattern.charAt(i) === "!"; i++) {
-          negate = !negate;
-          negateOffset++;
-        }
-        if (negateOffset)
-          this.pattern = pattern.slice(negateOffset);
-        this.negate = negate;
+        if (this.nonegate) return;
+        let e2 = this.pattern, t2 = false, n2 = 0;
+        for (let r2 = 0; r2 < e2.length && e2.charAt(r2) === `!`; r2++) t2 = !t2, n2++;
+        n2 && (this.pattern = e2.slice(n2)), this.negate = t2;
       }
-      // Match the parts of a path against one row of the set. `resolved`
-      // is the parts after level 2 resolves `.` and `..` in them, or the
-      // same parts below level 2. Set partial to true to test if, for
-      // example, "/a/b" matches the start of "/*/b/*/d". Partial means, if
-      // you run out of file before you run out of pattern, then that's
-      // fine, as long as all the parts match.
-      #matchRow(file, resolved, pattern, partial) {
-        let fileStartIndex = 0;
-        let patternStartIndex = 0;
-        const fh = this.isWindows ? uncHost(resolved) : -1;
-        const ph = fh === -1 ? -1 : uncHost(pattern);
-        if (ph !== -1) {
-          const host = pattern[ph];
-          const share = pattern[ph + 1];
-          if (typeof host !== "string" || typeof share !== "string") {
-            fileStartIndex = fh;
-            patternStartIndex = ph;
-          } else if (resolved[fh].toLowerCase() === host.toLowerCase() && resolved[fh + 1].toLowerCase() === share.toLowerCase()) {
-            fileStartIndex = fh + 2;
-            patternStartIndex = ph + 2;
-          }
+      #x(e2, t2, n2, r2) {
+        let i2 = 0, a2 = 0, o2 = this.isWindows ? q(t2) : -1, s2 = o2 === -1 ? -1 : q(n2);
+        if (s2 !== -1) {
+          let e3 = n2[s2], r3 = n2[s2 + 1];
+          typeof e3 != `string` || typeof r3 != `string` ? (i2 = o2, a2 = s2) : t2[o2].toLowerCase() === e3.toLowerCase() && t2[o2 + 1].toLowerCase() === r3.toLowerCase() && (i2 = o2 + 2, a2 = s2 + 2);
         } else if (this.isWindows) {
-          const fileDrive = typeof file[0] === "string" && /^[a-z]:$/i.test(file[0]);
-          const fileUNC = !fileDrive && file[0] === "" && file[1] === "" && file[2] === "?" && /^[a-z]:$/i.test(file[3]);
-          const patternDrive = typeof pattern[0] === "string" && /^[a-z]:$/i.test(pattern[0]);
-          const patternUNC = !patternDrive && pattern[0] === "" && pattern[1] === "" && pattern[2] === "?" && typeof pattern[3] === "string" && /^[a-z]:$/i.test(pattern[3]);
-          const fdi = fileUNC ? 3 : fileDrive ? 0 : void 0;
-          const pdi = patternUNC ? 3 : patternDrive ? 0 : void 0;
-          if (typeof fdi === "number" && typeof pdi === "number") {
-            const [fd, pd] = [
-              file[fdi],
-              pattern[pdi]
-            ];
-            if (fd.toLowerCase() === pd.toLowerCase()) {
-              patternStartIndex = pdi + 1;
-              fileStartIndex = fdi + 1;
-            }
+          let t3 = typeof e2[0] == `string` && /^[a-z]:$/i.test(e2[0]), r3 = !t3 && e2[0] === `` && e2[1] === `` && e2[2] === `?` && /^[a-z]:$/i.test(e2[3]), o3 = typeof n2[0] == `string` && /^[a-z]:$/i.test(n2[0]), s3 = !o3 && n2[0] === `` && n2[1] === `` && n2[2] === `?` && typeof n2[3] == `string` && /^[a-z]:$/i.test(n2[3]), c2 = r3 ? 3 : t3 ? 0 : void 0, l2 = s3 ? 3 : o3 ? 0 : void 0;
+          if (typeof c2 == `number` && typeof l2 == `number`) {
+            let [t4, r4] = [e2[c2], n2[l2]];
+            t4.toLowerCase() === r4.toLowerCase() && (a2 = l2 + 1, i2 = c2 + 1);
           }
         }
-        file = resolved;
-        if (pattern.includes(exports2.GLOBSTAR)) {
-          return this.#matchGlobstar(file, pattern, partial, fileStartIndex, patternStartIndex);
-        }
-        return this.#matchOne(file, pattern, partial, fileStartIndex, patternStartIndex);
+        return e2 = t2, n2.includes(exports2.GLOBSTAR) ? this.#S(e2, n2, r2, i2, a2) : this.#T(e2, n2, r2, i2, a2);
       }
-      #matchGlobstar(file, pattern, partial, fileIndex, patternIndex) {
-        const { head, body, tail, segments } = this.#getGlobstarParts(pattern, partial, patternIndex);
-        if (head.length) {
-          const headEnd = fileIndex + head.length;
-          if (!this.#matchOne(file, head, partial, fileIndex, 0, headEnd)) {
-            return false;
-          }
-          fileIndex += head.length;
-          patternIndex += head.length;
+      #S(e2, t2, n2, r2, i2) {
+        let { head: a2, body: o2, tail: s2, segments: c2 } = this.#C(t2, n2, i2);
+        if (a2.length) {
+          let t3 = r2 + a2.length;
+          if (!this.#T(e2, a2, n2, r2, 0, t3)) return false;
+          r2 += a2.length, i2 += a2.length;
         }
-        let fileTailMatch = 0;
-        if (tail.length) {
-          if (tail.length + fileIndex > file.length)
-            return false;
-          let tailStart = file.length - tail.length;
-          if (this.#matchOne(file, tail, partial, tailStart, 0)) {
-            fileTailMatch = tail.length;
-          } else {
-            if (file[file.length - 1] !== "" || fileIndex + tail.length === file.length) {
-              return false;
-            }
-            tailStart--;
-            if (!this.#matchOne(file, tail, partial, tailStart, 0)) {
-              return false;
-            }
-            fileTailMatch = tail.length + 1;
+        let l2 = 0;
+        if (s2.length) {
+          if (s2.length + r2 > e2.length) return false;
+          let t3 = e2.length - s2.length;
+          if (this.#T(e2, s2, n2, t3, 0)) l2 = s2.length;
+          else {
+            if (e2[e2.length - 1] !== `` || r2 + s2.length === e2.length || (t3--, !this.#T(e2, s2, n2, t3, 0))) return false;
+            l2 = s2.length + 1;
           }
         }
-        if (!body.length) {
-          let sawSome = !!fileTailMatch;
-          for (let i = fileIndex; i < file.length - fileTailMatch; i++) {
-            const f = String(file[i]);
-            sawSome = true;
-            if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-              return false;
-            }
+        if (!o2.length) {
+          let t3 = !!l2;
+          for (let n3 = r2; n3 < e2.length - l2; n3++) {
+            let r3 = String(e2[n3]);
+            if (t3 = true, r3 === `.` || r3 === `..` || !this.options.dot && r3.startsWith(`.`)) return false;
           }
-          return partial || sawSome;
+          return n2 || t3;
         }
-        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
+        return !!this.#w(e2, c2, e2.length - l2, r2, 0, n2, 0, !!l2, Array(c2.length).fill(-1));
       }
-      // Split the pattern into head, tail, and middle of ** delimited
-      // parts. The tail has to be at the end, and the others just have to
-      // be found in order from the head. These only depend on the pattern
-      // row, so they are kept for the next path.
-      #getGlobstarParts(pattern, partial, patternIndex) {
-        let byStart = this.#globstarParts.get(pattern);
-        if (!byStart) {
-          byStart = [];
-          this.#globstarParts.set(pattern, byStart);
-        }
-        const key = patternIndex * 2 + (partial ? 1 : 0);
-        const found = byStart[key];
-        if (found)
-          return found;
-        const firstgs = pattern.indexOf(exports2.GLOBSTAR, patternIndex);
-        const lastgs = pattern.lastIndexOf(exports2.GLOBSTAR);
-        const head = pattern.slice(patternIndex, firstgs);
-        const body = pattern.slice(firstgs + 1, partial ? void 0 : lastgs);
-        const tail = partial ? [] : pattern.slice(lastgs + 1);
-        const segments = [[[], 0]];
-        let current = segments[0];
-        let nonGsParts = 0;
-        const nonGsPartsSums = [0];
-        for (const b of body) {
-          if (b === exports2.GLOBSTAR) {
-            nonGsPartsSums.push(nonGsParts);
-            current = [[], 0];
-            segments.push(current);
-          } else {
-            current[0].push(b);
-            nonGsParts++;
-          }
-        }
-        segments.forEach((b, i) => {
-          b[1] = nonGsParts - nonGsPartsSums[i];
+      #C(e2, t2, n2) {
+        let r2 = this.#u.get(e2);
+        r2 || (r2 = [], this.#u.set(e2, r2));
+        let i2 = n2 * 2 + +!!t2, a2 = r2[i2];
+        if (a2) return a2;
+        let o2 = e2.indexOf(exports2.GLOBSTAR, n2), s2 = e2.lastIndexOf(exports2.GLOBSTAR), c2 = e2.slice(n2, o2), l2 = e2.slice(o2 + 1, t2 ? void 0 : s2), u2 = t2 ? [] : e2.slice(s2 + 1), d2 = [[[], 0]], f2 = d2[0], p2 = 0, m2 = [0];
+        for (let e3 of l2) e3 === exports2.GLOBSTAR ? (m2.push(p2), f2 = [[], 0], d2.push(f2)) : (f2[0].push(e3), p2++);
+        d2.forEach((e3, t3) => {
+          e3[1] = p2 - m2[t3];
         });
-        const parts = { head, body, tail, segments };
-        byStart[key] = parts;
-        return parts;
+        let h2 = { head: c2, body: l2, tail: u2, segments: d2 };
+        return r2[i2] = h2, h2;
       }
-      // return false for "nope, not matching"
-      // return null for "not matching, cannot keep trying"
-      #matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex, bodyIndex, partial, globStarDepth, sawTail, tried) {
-        const bs = bodySegments[bodyIndex];
-        if (!bs) {
-          if (partial) {
-            return fileIndex >= fileLength || fileIndex === fileLength - 1 && file[fileIndex] === "";
+      #w(e2, t2, n2, r2, i2, a2, o2, s2, c2) {
+        let l2 = t2[i2];
+        if (!l2) {
+          if (a2) return r2 >= n2 || r2 === n2 - 1 && e2[r2] === ``;
+          for (let t3 = r2; t3 < n2; t3++) {
+            s2 = true;
+            let n3 = e2[t3];
+            if (n3 === `.` || n3 === `..` || !this.options.dot && n3.startsWith(`.`)) return false;
           }
-          for (let i = fileIndex; i < fileLength; i++) {
-            sawTail = true;
-            const f = file[i];
-            if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-              return false;
-            }
-          }
-          return sawTail;
+          return s2;
         }
-        const [body, need] = bs;
-        const after = partial ? fileLength : fileLength - need;
-        while (fileIndex <= after) {
-          if (fileIndex <= tried[bodyIndex])
-            return false;
-          tried[bodyIndex] = fileIndex;
-          const m = this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length);
-          if (m && globStarDepth < this.maxGlobstarRecursion) {
-            const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
-            if (sub !== false) {
-              return sub;
-            }
+        let [u2, d2] = l2, f2 = a2 ? n2 : n2 - d2;
+        for (; r2 <= f2; ) {
+          if (r2 <= c2[i2]) return false;
+          if (c2[i2] = r2, this.#T(e2, u2, a2, r2, 0, r2 + u2.length) && o2 < this.maxGlobstarRecursion) {
+            let l4 = this.#w(e2, t2, n2, r2 + u2.length, i2 + 1, a2, o2 + 1, s2, c2);
+            if (l4 !== false) return l4;
           }
-          if (fileIndex === after)
-            break;
-          const f = file[fileIndex];
-          if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-            return false;
-          }
-          fileIndex++;
+          if (r2 === f2) break;
+          let l3 = e2[r2];
+          if (l3 === `.` || l3 === `..` || !this.options.dot && l3.startsWith(`.`)) return false;
+          r2++;
         }
-        return partial || null;
+        return a2 || null;
       }
-      #matchOne(file, pattern, partial, fileIndex, patternIndex, fileEnd = file.length) {
-        let fi;
-        let pi;
-        let pl;
-        let fl;
-        for (fi = fileIndex, pi = patternIndex, fl = Math.min(fileEnd, file.length), pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
-          let p = pattern[pi];
-          let f = file[fi];
-          if (p === false || p === exports2.GLOBSTAR) {
-            return false;
-          }
-          if (!portionMatch(p, f))
-            return false;
+      #T(e2, t2, n2, r2, i2, a2 = e2.length) {
+        let o2, s2, c2, l2;
+        for (o2 = r2, s2 = i2, l2 = Math.min(a2, e2.length), c2 = t2.length; o2 < l2 && s2 < c2; o2++, s2++) {
+          let n3 = t2[s2], r3 = e2[o2];
+          if (n3 === false || n3 === exports2.GLOBSTAR || !U(n3, r3)) return false;
         }
-        if (fi === fl && pi === pl) {
-          return true;
-        } else if (fi === fl) {
-          return partial;
-        } else if (pi === pl) {
-          return fi === fl - 1 && file[fi] === "";
-        } else {
-          throw new Error("wtf?");
-        }
+        if (o2 === l2 && s2 === c2) return true;
+        if (o2 === l2) return n2;
+        if (s2 === c2) return o2 === l2 - 1 && e2[o2] === ``;
+        throw Error(`wtf?`);
       }
       braceExpand() {
         return (0, exports2.braceExpand)(this.pattern, this.options);
       }
-      // Expand braces, except numeric ranges such as {0..999} with at
-      // least RANGE_MIN values. Each of those stays in its pattern as
-      // `<mark>0..999<mark>`, for the Matcher to test. If a range might
-      // be inside a [...] class, expand all of them instead.
-      #expandBraces() {
-        const { pattern } = this;
-        if (this.options.nobrace)
-          return this.braceExpand();
-        let code = 57344;
-        while (pattern.includes(String.fromCharCode(code))) {
-          if (++code > 63743)
-            return this.braceExpand();
-        }
-        const mark = String.fromCharCode(code);
-        let found = false;
-        const marked = pattern.replace(rangeRe, (m, lo, hi) => {
-          const a = Number(lo);
-          const b = Number(hi);
-          if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || Math.abs(a - b) + 1 < RANGE_MIN) {
-            return m;
-          }
-          found = true;
-          return `${mark}${lo}..${hi}${mark}`;
+      #E() {
+        let { pattern: e2 } = this;
+        if (this.options.nobrace) return this.braceExpand();
+        let t2 = 57344;
+        for (; e2.includes(String.fromCharCode(t2)); ) if (++t2 > 63743) return this.braceExpand();
+        let n2 = String.fromCharCode(t2), r2 = false, i2 = e2.replace(F2, (e3, t3, i3) => {
+          let a3 = Number(t3), o2 = Number(i3);
+          return !Number.isSafeInteger(a3) || !Number.isSafeInteger(o2) || Math.abs(a3 - o2) + 1 < 100 ? e3 : (r2 = true, `${n2}${t3}..${i3}${n2}`);
         });
-        if (!found)
-          return this.braceExpand();
-        const set = (0, exports2.braceExpand)(marked, this.options);
-        for (const p of set) {
-          for (const portion of p.split("/")) {
-            const c = portion.indexOf("[");
-            if (c !== -1 && c < portion.lastIndexOf(mark)) {
-              return this.braceExpand();
-            }
-            if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
-              return this.braceExpand();
-            }
-          }
+        if (!r2) return this.braceExpand();
+        let a2 = (0, exports2.braceExpand)(i2, this.options);
+        for (let e3 of a2) for (let t3 of e3.split(`/`)) {
+          let e4 = t3.indexOf(`[`);
+          if (e4 !== -1 && e4 < t3.lastIndexOf(n2) || !this.options.noext && I2(t3, n2)) return this.braceExpand();
         }
-        this.#rangeMark = mark;
-        return set;
+        return this.#l = n2, a2;
       }
-      parse(pattern) {
-        (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
-        const options = this.options;
-        if (pattern === "**")
-          return exports2.GLOBSTAR;
-        if (pattern === "")
-          return "";
-        const { nocase, nocaseMagicOnly, noext = false, dot, normalize } = options;
-        const rangeMark = this.#rangeMark;
-        const lit2 = rangeMark && pattern.includes(rangeMark) ? void 0 : literal(pattern, noext);
-        if (lit2 !== void 0 && !(nocase && !nocaseMagicOnly && pattern.toUpperCase() !== pattern.toLowerCase())) {
-          return this.#norm(lit2);
-        }
-        if (this.#pending)
-          return PENDING;
-        let m = this.#matchers.get(pattern);
-        if (!m) {
-          if (!noext)
-            assertValidExtglobs(pattern);
-          m = new nonrecursive_glob_match_1.Matcher(pattern, {
-            nocase,
-            noext,
-            dot,
-            normalize,
-            ...rangeMark && { rangeMark }
-          });
-          this.#matchers.set(pattern, m);
-        }
-        return m;
+      parse(e2) {
+        (0, l.assertValidPattern)(e2);
+        let t2 = this.options;
+        if (e2 === `**`) return exports2.GLOBSTAR;
+        if (e2 === ``) return ``;
+        let { nocase: n2, nocaseMagicOnly: r2, noext: i2 = false, dot: a2, normalize: o2 } = t2, s2 = this.#l, u2 = s2 && e2.includes(s2) ? void 0 : B(e2, i2);
+        if (u2 !== void 0 && (!n2 || r2 || e2.toUpperCase() === e2.toLowerCase())) return this.#d(u2);
+        if (this.#c) return Q;
+        let d2 = this.#s.get(e2);
+        return d2 || (i2 || ee(e2), d2 = new c.Matcher(e2, { nocase: n2, noext: i2, dot: a2, normalize: o2, ...s2 && { rangeMark: s2 } }), this.#s.set(e2, d2)), d2;
       }
-      #slashSplit(p) {
-        if (this.preserveMultipleSlashes) {
-          return p.split("/");
-        } else if (this.isWindows && /^\/\/[^/]+/.test(p)) {
-          return ["", ...p.split(/\/+/)];
-        } else {
-          return p.split(/\/+/);
-        }
+      #D(e2) {
+        return this.preserveMultipleSlashes ? e2.split(`/`) : this.isWindows && /^\/\/[^/]+/.test(e2) ? [``, ...e2.split(/\/+/)] : e2.split(/\/+/);
       }
-      match(f, partial = this.partial) {
-        if (this.comment) {
-          return false;
-        }
-        if (this.empty) {
-          return f === "";
-        }
-        if (f === "/" && partial) {
-          return true;
-        }
-        const options = this.options;
-        let split = this.#cachedSplit(f);
-        if (!split) {
-          if (!partial && !this.#form && (this.#endCheck || this.#literalCheck) && lastChecked !== f) {
-            lastChecked = f;
-            const can = this.#canMatch(f);
-            if (can === "no")
-              return options.flipNegate ? false : this.negate;
-            if (can === "yes")
-              return options.flipNegate ? true : !this.negate;
+      match(e2, t2 = this.partial) {
+        if (this.comment) return false;
+        if (this.empty) return e2 === ``;
+        if (e2 === `/` && t2) return true;
+        let n2 = this.options, r2 = this.#_(e2);
+        if (!r2) {
+          if (!t2 && !this.#r && (this.#e || this.#t) && ne !== e2) {
+            ne = e2;
+            let t3 = this.#m(e2);
+            if (t3 === `no`) return !n2.flipNegate && this.negate;
+            if (t3 === `yes`) return n2.flipNegate ? true : !this.negate;
           }
-          split = this.#split(f);
+          r2 = this.#v(e2);
         }
-        const ff = split.parts;
-        const resolved = this.#level2 ? split.resolved ??= this.#levelTwoFileOptimize(ff) : ff;
-        const set = this.set;
-        let filename = ff[ff.length - 1];
-        if (!filename) {
-          for (let i = ff.length - 2; !filename && i >= 0; i--) {
-            filename = ff[i];
-          }
+        let i2 = r2.parts, a2 = this.#n ? r2.resolved ??= this.#b(i2) : i2, o2 = this.set, s2 = i2[i2.length - 1];
+        if (!s2) for (let e3 = i2.length - 2; !s2 && e3 >= 0; e3--) s2 = i2[e3];
+        for (let e3 = 0; e3 < o2.length; e3++) {
+          let r3 = o2[e3], c2 = t2 ? void 0 : this.#a[e3];
+          if (c2 === `base` ? U(r3[0], s2) : c2 ? this.#h(a2, r3, c2) : n2.matchBase && r3.length === 1 ? this.#x([s2], [s2], r3, t2) : this.#x(i2, a2, r3, t2)) return n2.flipNegate ? true : !this.negate;
         }
-        for (let r = 0; r < set.length; r++) {
-          const pattern = set[r];
-          const shape = partial ? void 0 : this.#shapes[r];
-          const hit = shape === "base" ? portionMatch(pattern[0], filename) : shape ? this.#matchShape(resolved, pattern, shape) : options.matchBase && pattern.length === 1 ? this.#matchRow([filename], [filename], pattern, partial) : this.#matchRow(ff, resolved, pattern, partial);
-          if (hit) {
-            if (options.flipNegate) {
-              return true;
-            }
-            return !this.negate;
-          }
-        }
-        if (options.flipNegate) {
-          return false;
-        }
-        return this.negate;
+        return !n2.flipNegate && this.negate;
       }
-      static defaults(def) {
-        return exports2.minimatch.defaults(def).Minimatch;
+      static defaults(e2) {
+        return exports2.minimatch.defaults(e2).Minimatch;
       }
     };
-    exports2.Minimatch = Minimatch;
-    var escape_js_2 = require_escape();
+    exports2.Minimatch = $;
+    var ae = a();
     Object.defineProperty(exports2, "escape", { enumerable: true, get: function() {
-      return escape_js_2.escape;
+      return ae.escape;
     } });
-    var unescape_js_2 = require_unescape();
+    var oe = o();
     Object.defineProperty(exports2, "unescape", { enumerable: true, get: function() {
-      return unescape_js_2.unescape;
-    } });
-    exports2.minimatch.Minimatch = Minimatch;
-    exports2.minimatch.escape = escape_js_1.escape;
-    exports2.minimatch.unescape = unescape_js_1.unescape;
+      return oe.unescape;
+    } }), exports2.minimatch.Minimatch = $, exports2.minimatch.escape = u.escape, exports2.minimatch.unescape = d.unescape;
   }
 });
 
@@ -59837,7 +57673,7 @@ var init_ignore = __esm({
     init_options();
     init_errors();
     init_literal_string();
-    ({ minimatch } = require_commonjs4());
+    ({ minimatch } = require_index_min());
     IgnoreStrategy = class _IgnoreStrategy {
       /**
        * Ignores file paths based on simple glob patterns.
@@ -86747,7 +84583,7 @@ var init_stack = __esm({
     init_deps();
     init_validation2();
     init_cfn_intrinsics();
-    ({ minimatch: minimatch2 } = require_commonjs4());
+    ({ minimatch: minimatch2 } = require_index_min());
     STACK_RESOURCE_LIMIT_CONTEXT = "@aws-cdk/core:stackResourceLimit";
     SUPPRESS_TEMPLATE_INDENTATION_CONTEXT = "@aws-cdk/core:suppressTemplateIndentation";
     TEMPLATE_BODY_MAXIMUM_SIZE = 1e6;
@@ -89083,7 +86919,7 @@ var init_selectors = __esm({
         return result;
       }
     };
-    ({ minimatch: minimatch3 } = require_commonjs4());
+    ({ minimatch: minimatch3 } = require_index_min());
     IdPatternSelector = class {
       constructor(pattern, field) {
         this.pattern = pattern;
