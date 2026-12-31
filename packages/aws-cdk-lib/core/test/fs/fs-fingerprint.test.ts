@@ -364,6 +364,25 @@ describe('fs fingerprint', () => {
       expect(hash1).not.toEqual(hash2);
     });
 
+    test('hashes the same when the tree is reached through a parent segment after a symlink', () => {
+      // GIVEN — '<base>/hop' points at '<base>/real/sub', so '<base>/hop/../root' is
+      // '<base>/real/root', not '<base>/root' as cancelling 'hop/..' in the path would suggest
+      using dir = tempdir('fingerprint-hop');
+      const base = fs.realpathSync(dir.dir);
+      const root = path.join(base, 'real', 'root');
+      fs.mkdirSync(path.join(base, 'real', 'sub'), { recursive: true });
+      fs.mkdirSync(root);
+      fs.writeFileSync(path.join(root, 'file.txt'), 'content');
+      fs.symlinkSync(path.join(root, 'file.txt'), path.join(root, 'absolute-link'));
+      fs.symlinkSync(path.join(base, 'real', 'sub'), path.join(base, 'hop'));
+
+      // WHEN — joined by hand, because path.join would cancel out 'hop/..'
+      const throughHop = FileSystem.fingerprint([base, 'hop', '..', 'root'].join(path.sep), { follow: SymlinkFollowMode.EXTERNAL });
+
+      // THEN
+      expect(throughHop).toEqual(FileSystem.fingerprint(root, { follow: SymlinkFollowMode.EXTERNAL }));
+    });
+
     test('links inside the tree hash the same wherever the tree sits on disk', () => {
       // GIVEN — two copies of one tree, in temp directories with different names. Each holds
       // an ordinary relative link, plus one written as an absolute path that only reaches back

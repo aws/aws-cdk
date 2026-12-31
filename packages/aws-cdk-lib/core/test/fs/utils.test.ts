@@ -25,6 +25,20 @@ describe('utils', () => {
     });
   });
 
+  describe('resolveSymlinks', () => {
+    test('falls back to fs.realpathSync where the native call does not work', () => {
+      // Windows RAM and virtual disks fail the native call with EISDIR
+      const native = jest.spyOn(fs.realpathSync, 'native').mockImplementation(() => {
+        throw Object.assign(new Error('EISDIR: illegal operation on a directory'), { code: 'EISDIR' });
+      });
+      try {
+        expect(util.resolveSymlinks(os.tmpdir())).toEqual(fs.realpathSync(os.tmpdir()));
+      } finally {
+        native.mockRestore();
+      }
+    });
+  });
+
   describe('walkDirectory', () => {
     let tmp: string;
     let root: string;
@@ -231,6 +245,19 @@ describe('utils', () => {
 
         expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
           'through-missing => missing/../../outside/referent.txt (external)',
+        ]);
+      });
+
+      test('makes a link through a missing directory external when a symlink before it leaves the tree', () => {
+        // 'up/..' is the root's parent, where 'sub' does not exist. Cancelling 'up/..' as text
+        // would instead reach '<root>/sub', which does.
+        fs.symlinkSync('.', path.join(root, 'up'));
+        fs.mkdirSync(path.join(root, 'sub'));
+        fs.symlinkSync('up/../sub/file.txt', path.join(root, 'chained-missing'));
+
+        expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
+          'chained-missing => up/../sub/file.txt (external)',
+          'up => .',
         ]);
       });
 
