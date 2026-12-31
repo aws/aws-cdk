@@ -14,7 +14,8 @@
           "warningsV2": "*"
         },
         "threshold": "*",
-        "evaluationPeriods": "*"
+        "evaluationPeriods": "*",
+        "evaluationWindow": "*"
       }
     }
   ],
@@ -27,7 +28,8 @@
           "warningsV2": "*"
         },
         "threshold": "*",
-        "evaluationPeriods": "*"
+        "evaluationPeriods": "*",
+        "evaluationWindow": "*"
       }
     }
   ],
@@ -40,7 +42,8 @@
           "warningsV2": "*"
         },
         "threshold": "*",
-        "evaluationPeriods": "*"
+        "evaluationPeriods": "*",
+        "evaluationWindow": "*"
       }
     }
   ],
@@ -53,6 +56,7 @@
           "warningsV2": "*"
         },
         "evaluationPeriods": "*",
+        "evaluationWindow": "*",
         "comparisonOperator": "*"
       }
     },
@@ -63,7 +67,8 @@
           "warnings": "*",
           "warningsV2": "*"
         },
-        "evaluationPeriods": "*"
+        "evaluationPeriods": "*",
+        "evaluationWindow": "*"
       }
     }
   ],
@@ -76,7 +81,8 @@
           "warningsV2": "*"
         },
         "threshold": "*",
-        "evaluationPeriods": "*"
+        "evaluationPeriods": "*",
+        "evaluationWindow": "*"
       }
     }
   ],

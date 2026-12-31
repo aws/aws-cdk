@@ -67,6 +67,8 @@ jobs:
         run: npx nx run aws-cdk-lib:gen --outputStyle=stream --skip-nx-cache
       - name: Generate mixins
         run: npx nx run-many --targets=gen --projects=@aws-cdk/mixins-preview,@aws-cdk/cfn-property-mixins --outputStyle=stream --skip-nx-cache
+      - name: Generate metrics facades
+        run: npx nx run @aws-cdk/metrics-facade-alpha:gen --outputStyle=stream --skip-nx-cache
 
       # Next, create and upload the changes as a patch file. This will later be downloaded to create a pull request
       # Creating a pull request requires write permissions and it's best to keep write privileges isolated.

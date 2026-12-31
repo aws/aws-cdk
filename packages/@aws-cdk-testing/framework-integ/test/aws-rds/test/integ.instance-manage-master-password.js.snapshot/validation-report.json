@@ -1,26 +1,32 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "title": "Validation Report",
   "pluginReports": [
     {
-      "pluginName": "Construct Annotations",
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
       "conclusion": "success",
       "violations": [
         {
-          "ruleName": "@aws-cdk/core:crossStackReferencesDefaultStrong",
-          "description": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength)",
+          "ruleName": "W9008",
+          "description": "StorageEncrypted: RDS instance should have StorageEncrypted set to true",
+          "suggestedFix": "Set StorageEncrypted to true",
           "severity": "warning",
           "ruleMetadata": {
-            "cdk:annotation": "true"
+            "category": "Security"
           },
           "violatingConstructs": [
             {
-              "constructPath": "test-rds-instance-manage-master-password/DefaultTest/DeployAssert",
-              "constructFqn": "aws-cdk-lib.Stack",
+              "constructPath": "aws-cdk-rds-instance-manage-master-password-integ/DatabaseInstance/Resource",
+              "constructFqn": "aws-cdk-lib.aws_rds.CfnDBInstance",
               "libraryVersion": "0.0.0",
-              "stackTraces": [
-                "new IntegTest (/home/ubuntu/ghq/github.com/mazyu36/aws-cdk/packages/@aws-cdk/integ-tests-alpha/lib/test-case.js:132:33)\nnew IntegTestCase (/home/ubuntu/ghq/github.com/mazyu36/aws-cdk/packages/@aws-cdk/integ-tests-alpha/lib/test-case.js:39:24)\nnew DeployAssert (/home/ubuntu/ghq/github.com/mazyu36/aws-cdk/packages/@aws-cdk/integ-tests-alpha/lib/assertions/private/deploy-assert.js:39:38)"
-              ]
+              "cloudFormationResource": {
+                "templatePath": "aws-cdk-rds-instance-manage-master-password-integ.template.json",
+                "logicalId": "DatabaseInstance24D16791",
+                "propertyPaths": [
+                  "Properties.StorageEncrypted"
+                ]
+              }
             }
           ]
         }

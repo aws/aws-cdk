@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418": {
       "displayName": "AlbTargetGroupIpAddressTypeTestStack/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
       "source": {
         "path": "asset.0da8d406958e7c266980ca7032e410d4199fcf21c1813889f7e0b5b31f50d418",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-cf590011": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "13ee20ef131f107e05e66d07f366fd2e12d015a357ae64003996a948105a56dc": {
+    "be42c08655edb02c48470f38ac0df1a99abab0acd2d64ddd26c7dc5da1c88cff": {
       "displayName": "AlbTargetGroupIpAddressTypeTestStack Template",
       "source": {
         "path": "AlbTargetGroupIpAddressTypeTestStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-8fdb9864": {
+        "current_account-current_region-329dc2bc": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "13ee20ef131f107e05e66d07f366fd2e12d015a357ae64003996a948105a56dc.json",
+          "objectKey": "be42c08655edb02c48470f38ac0df1a99abab0acd2d64ddd26c7dc5da1c88cff.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

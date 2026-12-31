@@ -740,6 +740,208 @@ alarmMuteRule.addAlarm(alarm2);
 
 For more information on alarm mute rules, see the [AWS documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-mute-rules.html).
 
+## Log Alarms
+
+Log alarms evaluate a scheduled CloudWatch Logs query against one or more log
+groups and alarm on the aggregated results. Instead of a metric, a `LogAlarm`
+runs a query on a schedule and compares an aggregation of the results (for
+example `count(*)`) against a threshold using an M-out-of-N evaluation.
+
+### How Log Alarms Differ from Standard CloudWatch Alarms
+
+The standard `Alarm` construct is built around a metric, a comparison operator,
+a threshold, and evaluation periods. Log alarms have a different model:
+
+- Instead of a metric, a log alarm runs a scheduled query (`queryString`) against log groups.
+- Instead of `evaluationPeriods` and `datapointsToAlarm`, log alarms use `queryResultsToEvaluate` (N) and `queryResultsToAlarm` (M).
+- The alarm can optionally include matching log lines in its notifications via `actionLogLines`.
+
+### Creating a Log Alarm
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+Each run queries the window that ends at the run's scheduled time and starts `scheduleRate` before it, so consecutive runs cover adjacent windows. Set `scheduleStartTimeOffset` and `scheduleEndTimeOffset` to query a different window, for example to wait for late-arriving logs.
+
+The construct creates the scheduled query role and grants it query access to `logGroups`. Pass `scheduledQueryRole` to supply your own role instead. That role must trust `logs.amazonaws.com`.
+
+### Selecting Log Groups in the Query
+
+Omit `logGroups` when the query selects its own log groups with a `SOURCE` command. The construct cannot know those log groups at synthesis time, so it grants query access to every log group in the alarm's account and region. It emits a synthesis-time warning about that grant.
+
+```ts
+new cloudwatch.LogAlarm(this, 'SourceQueryAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  queryString: "SOURCE logGroups(namePrefix: ['/aws/lambda/']) | fields @message | filter @message like /ERROR/",
+  aggregationExpression: 'count(*)',
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+### Querying Encrypted Log Groups
+
+A log group encrypted with a KMS key can only be queried with `kms:Decrypt` on that key.
+The construct does not grant it.
+Grant it to the scheduled query role yourself:
+
+```ts
+declare const logGroupKey: kms.IKey;
+declare const logAlarm: cloudwatch.LogAlarm;
+
+logGroupKey.grantDecrypt(logAlarm.scheduledQueryRole);
+```
+
+### Including Log Lines in Notifications
+
+Set `actionLogLines` to include matching log lines in alarm notifications.
+A role that lets CloudWatch read the log lines is auto-created.
+Pass `role` to supply your own instead.
+Set `alarmName` to a literal name to scope the auto-created role's trust policy to this alarm.
+With a generated name, that trust policy matches any alarm in the account and region.
+
+The log lines are delivered verbatim to the alarm action targets.
+Those targets may reach a wider audience than the source log group.
+Shape the output with `fields` in the query.
+Mask sensitive data with CloudWatch Logs data protection.
+Restrict and encrypt the targets.
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
+  queryResultsToEvaluate: 3,
+  queryResultsToAlarm: 2,
+  actionLogLines: {
+    count: 10,
+  },
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+});
+```
+
+### Adding Actions
+
+`LogAlarm` extends `AlarmBase`, so you can add alarm, OK, and insufficient-data
+actions the same way as standard alarms:
+
+```ts
+import * as cw_actions from 'aws-cdk-lib/aws-cloudwatch-actions';
+
+declare const logAlarm: cloudwatch.LogAlarm;
+declare const topic: sns.Topic;
+
+logAlarm.addAlarmAction(new cw_actions.SnsAction(topic));
+```
+
+Log alarms dispatch a narrower set of action types than metric alarms.
+Each action list accepts at most 5 actions.
+See [PutLogAlarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutLogAlarm.html) for the action types each alarm state supports.
+Adding an action of a type log alarms do not dispatch emits a synthesis-time warning.
+The type is only checked when the action ARN is known at synthesis time.
+
+The warning's context carries the action ARN's `service` and `resource` type, and the alarm `state` that triggers the action.
+Acknowledge it with a `where` filter on those keys to suppress it only for matching actions:
+
+```ts
+import { Validations } from 'aws-cdk-lib';
+
+declare const logAlarm: cloudwatch.LogAlarm;
+
+Validations.of(logAlarm).acknowledge({
+  id: 'aws-cdk-lib/aws-cloudwatch:logAlarmUnsupportedAction',
+  reason: 'this OpsItem action is attached to the OK state intentionally',
+  where: { service: 'ssm', resource: 'opsitem', state: cloudwatch.AlarmState.OK },
+});
+```
+
+### Delaying Evaluation with a Warm-Up Period
+
+Set `warmUp` to hold the alarm in `INSUFFICIENT_DATA` for a period after
+it is created or updated. This reduces alarm noise while a new resource starts
+publishing data. Alarm actions are not performed during the warm-up period.
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'ErrorRateAlarm', {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  warmUp: {
+    warmUpPeriod: Duration.minutes(30),
+  },
+});
+```
+
+By default the alarm ends the warm-up period early once it has enough data to fill its
+evaluation window. Set `onlyStartEvaluatingAfterWarmUpPeriodEnds` to make it wait for
+the whole period.
+
+### Tagging a Log Alarm
+
+`tags` applies to the alarm.
+The scheduled query that backs the alarm is a separate CloudWatch Logs resource.
+Tag it through `scheduledQueryTags`:
+
+```ts
+import * as logs from 'aws-cdk-lib/aws-logs';
+
+declare const logGroup: logs.LogGroup;
+
+new cloudwatch.LogAlarm(this, 'TaggedAlarm', {
+  threshold: 5,
+  queryResultsToEvaluate: 1,
+  queryString: 'fields @message | filter @message like /ERROR/',
+  aggregationExpression: 'count(*)',
+  logGroups: [logGroup],
+  scheduleRate: Duration.minutes(5),
+  tags: { team: 'payments' },
+  scheduledQueryTags: { team: 'payments' },
+});
+```
+
+### Importing an Existing Log Alarm
+
+```ts
+const importedByArn = cloudwatch.LogAlarm.fromLogAlarmArn(
+  this, 'ImportedAlarm',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alarm:MyLogAlarm',
+);
+
+const importedByName = cloudwatch.LogAlarm.fromLogAlarmName(
+  this, 'ImportedByName',
+  'MyLogAlarm',
+);
+```
+
 ## Dashboards
 
 Dashboards are set of Widgets stored server-side which can be accessed quickly
@@ -1865,6 +2067,185 @@ const profile = cloudwatch.AccessProfile.fromAccessProfileAttributes(this, 'Prof
 });
 profile.addAccessGrant('View', { permission: cloudwatch.AccessGrantPermission.READ });
 ```
+
+### Alerts
+
+An alert runs a SQL or PromQL query in a space on a schedule, compares the result with a warning threshold, a critical
+threshold, or both, and is always in one of four states: `OK`, `WARNING`, `CRITICAL` or `NODATA`. An alert runs as an
+access profile, so the profile, and not the identity that deploys the alert, decides what the query can read.
+
+#### Defining an alert
+
+Every alert needs an access profile, a grant that lets alerts run as the profile, and a grant that lets the profile read
+the data the query references when the alert is evaluated:
+
+```ts
+declare const space: cloudwatch.Space;
+
+const profile = new cloudwatch.AccessProfile(this, 'CheckoutAlertsProfile', {
+  space,
+  accessProfileName: 'checkout-alerts',
+  description: 'The identity that checkout alerts run as.',
+});
+
+// Every alert in the space may run as the profile
+new cloudwatch.AccessGrant(this, 'AlertsAssumeCheckoutProfile', {
+  space,
+  principal: cloudwatch.AccessGrantPrincipal.allAlerts(),
+  permission: cloudwatch.AccessGrantPermission.assumeAccessProfile(profile),
+});
+
+// The profile can read the space's telemetry
+profile.addAccessGrant('Read', { permission: cloudwatch.AccessGrantPermission.READ });
+
+new cloudwatch.Alert(this, 'CheckoutServerErrors', {
+  space,
+  alertName: 'checkout-5xx-responses',
+  profile,
+  rule: cloudwatch.AlertRule.telemetry({
+    query: 'SELECT * FROM "logs.default" '
+      + "WHERE resource['attributes']['service.name'] = 'checkout' "
+      + "AND attributes['http.response.status_code'] >= 500",
+    language: cloudwatch.AlertQueryLanguage.SQL,
+    condition: cloudwatch.AlertCondition.rowCount({
+      comparator: cloudwatch.AlertComparator.GREATER_THAN,
+      warningThreshold: 10,
+      criticalThreshold: 50,
+    }),
+    evaluationInterval: Duration.minutes(1),
+    pendingDuration: Duration.minutes(2),
+  }),
+});
+```
+
+When it creates or updates an alert, the service checks that alerts can assume the profile, that the identity deploying
+the alert can assume the profile, and that the profile can invoke the integrations the alert notifies, and rejects the
+alert otherwise. It does not check that the profile can read the data the query references: without that access the
+alert is created, then fails or reports `NODATA` when it is evaluated. The alert depends on the
+profile and on every access grant in the profile's stack that names the profile, as its principal or through
+`assumeAccessProfile()`, so CloudFormation creates those grants before the alert without an explicit `addDependency()`.
+This holds for an `AccessProfile`, and for a profile referenced with `AccessProfile.fromAccessProfileAttributes()` in the
+alert's stack. A referenced profile in another stack adds no dependency on its grants, because that stack can depend on
+the alert's stack.
+A grant with a scoped action limited to `ScopedResourceType.ALERT` resources is the exception: it can reference an
+alert on the profile, and the service does not need it to create the alert, so the alert does not depend on it. This
+applies to the whole grant, so keep alert resources and other resources in separate grants when the alert must wait
+for the others.
+CDK cannot see grants that are defined as `CfnAccessGrant` or outside the app, or grants that name a
+`CfnAccessProfile`; add a dependency on them with `alert.node.addDependency(...)`. A grant in another stack than the
+profile is not a dependency of the alert either. When that grant is in the alert's stack, add the dependency with
+`alert.node.addDependency(grant)`; otherwise make the alert's stack depend on the grant's stack, for example
+`alertStack.addDependency(grantStack)`. When the profile is in the alert's stack, define its grants in that stack too:
+a grant in another stack already depends on the alert's stack through the profile, so a dependency the other way would
+be a cycle. A deploy role with least privilege also needs `cloudwatch:AssumeAccessProfile` on the profile.
+
+`space.addAlert()` defines an alert in the space, as a child of the space, and takes the same options without `space`.
+
+`alertName`, `profile`, `rule`, `description`, `notificationRules`, `notificationsEnabled` and `tags` update in place,
+and a change to `space` replaces the alert. `notificationsEnabled: false` keeps the alert evaluating and recording its
+state but stops its notifications.
+
+#### Alert rules
+
+`AlertRule.telemetry()` runs a query and compares its result with the thresholds of a condition.
+`AlertCondition.rowCount()` compares the number of rows the query returns. `AlertCondition.fieldValue()` compares the
+value of a field in each row and tracks each row as a contributor; a PromQL query returns the series value in the field
+`value`:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+new cloudwatch.Alert(this, 'TargetsDown', {
+  space,
+  alertName: 'scrape-targets-down',
+  profile,
+  rule: cloudwatch.AlertRule.telemetry({
+    query: 'up',
+    language: cloudwatch.AlertQueryLanguage.PROMQL,
+    condition: cloudwatch.AlertCondition.fieldValue('value', {
+      comparator: cloudwatch.AlertComparator.LESS_THAN,
+      criticalThreshold: 1,
+    }),
+    evaluationInterval: Duration.seconds(30),
+    recoveryDuration: Duration.minutes(5),
+    treatNoDataAs: cloudwatch.AlertState.CRITICAL,
+  }),
+});
+```
+
+`evaluationInterval` is 30 seconds, 1, 2, 5, 10, 15 or 30 minutes, or 1 hour. `pendingDuration` sets how long results
+must stay past a threshold before the alert changes state, and `recoveryDuration` how long they must stay clear before
+it returns to `OK`; each is a whole multiple of `evaluationInterval`, and zero changes the state at once. The construct
+rejects a duration that is not a whole multiple of the interval, and the service rejects another interval at deployment. `treatNoDataAs` sets the state the alert reports when the query
+returns nothing to evaluate, `NODATA` by default.
+
+To reference an existing alert, use `Alert.fromAlertAttributes()` with its space and ID, or `Alert.fromAlertArn()` with
+its ARN. The ARN does not carry the ID of the alert's space, so an alert referenced by ARN has no `space`, and reading its
+`alertRef` throws:
+
+```ts
+declare const space: cloudwatch.ISpace;
+
+const alert = cloudwatch.Alert.fromAlertAttributes(this, 'Alert', {
+  space,
+  alertId: '0123456789abcdef0123456789abcdef',
+});
+const byArn = cloudwatch.Alert.fromAlertArn(this, 'AlertByArn',
+  'arn:aws:cloudwatch:us-east-1:123456789012:alert/0123456789abcdef0123456789abcdef');
+```
+
+#### Alert notifications
+
+A notification rule names the states that trigger it, or every state when it names none, and one target. An alert
+without notification rules sends nothing, and an alert has at most 5 rules, given in `notificationRules` or added with
+`addNotification()`. A common setup sends `WARNING` to a team target, `CRITICAL` to a paging target, and `OK` to both, so
+the people who were notified know when the alert cleared:
+
+```ts
+declare const alert: cloudwatch.Alert;
+// Integrations connected in the CloudWatch console, by ARN
+declare const teamSlackArn: string;
+declare const pagerDutyArn: string;
+
+alert.addNotification({
+  target: cloudwatch.AlertTarget.slack(teamSlackArn, 'checkout-alerts'),
+  states: [cloudwatch.AlertState.WARNING, cloudwatch.AlertState.OK],
+});
+alert.addNotification({
+  target: cloudwatch.AlertTarget.pagerDuty(pagerDutyArn),
+  states: [cloudwatch.AlertState.CRITICAL, cloudwatch.AlertState.OK],
+});
+
+const auditTopic = new sns.Topic(this, 'AlertAudit');
+alert.addNotification({ target: cloudwatch.AlertTarget.sns(auditTopic) }); // every state
+```
+
+Slack, PagerDuty and external agent integrations are connected in the CloudWatch console, because connecting one needs an
+authorization step in the vendor's application; an alert takes an integration by its ARN, from the console or
+`aws cloudwatch-omni list-integrations`. `AlertTarget.slack()` takes the channel to post to. For a Slack or PagerDuty
+target, the alert's access profile needs `cloudwatch:InvokeIntegration` on the integration, and the service rejects the
+alert without it. A grant on the profile can name the channels and services the alert may use:
+
+```ts
+declare const space: cloudwatch.Space;
+declare const profile: cloudwatch.AccessProfile;
+
+profile.addAccessGrant('NotifyIntegrations', {
+  permission: cloudwatch.AccessGrantPermission.custom([
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { channelNames: ['checkout-alerts'] } },
+    { actions: ['cloudwatch:InvokeIntegration'], contextConditions: { serviceIds: ['PABC123'] } },
+  ]),
+});
+```
+
+`AlertTarget.of()` takes any target type and ARN, for example `AlertTargetType.INVESTIGATION` with the ARN of an
+external agent integration; a rule with that target must list one or more of `WARNING`, `CRITICAL` and `NODATA`.
+
+`AlertTarget.sns()` lets `cloudwatch.amazonaws.com` publish to the topic for alerts in the alert's account and Region,
+through the topic policy and, for a topic encrypted with a customer managed key, the key policy. A topic referenced with
+`Topic.fromTopicArn()` has no policy in the app, so its policy must allow this already. The service does not check the
+topic policy when it creates the alert, and drops notifications it cannot publish.
 
 ### Organization domains
 

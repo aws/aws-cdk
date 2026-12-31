@@ -224,7 +224,8 @@ export interface GaugeWidgetProps extends MetricWidgetProps {
   /**
    * The start of the time range to use for each widget independently from those of the dashboard.
    * You can specify start without specifying end to specify a relative time range that ends with the current time.
-   * In this case, the value of start must begin with -P, and you can use M, H, D, W and M as abbreviations for
+   * In this case, the value of start must begin with -PT if you specify a time range in minutes or hours, and must begin with -P if you specify a time range in days, weeks, or months.
+   * You can then use M, H, D, W and M as abbreviations for
    * minutes, hours, days, weeks and months. For example, -PT8H shows the last 8 hours and -P3M shows the last three months.
    * You can also use start along with an end field, to specify an absolute time range.
    * When specifying an absolute time range, use the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.
@@ -424,7 +425,8 @@ export interface GraphWidgetProps extends MetricWidgetProps {
   /**
    * The start of the time range to use for each widget independently from those of the dashboard.
    * You can specify start without specifying end to specify a relative time range that ends with the current time.
-   * In this case, the value of start must begin with -P, and you can use M, H, D, W and M as abbreviations for
+   * In this case, the value of start must begin with -PT if you specify a time range in minutes or hours, and must begin with -P if you specify a time range in days, weeks, or months.
+   * You can then use M, H, D, W and M as abbreviations for
    * minutes, hours, days, weeks and months. For example, -PT8H shows the last 8 hours and -P3M shows the last three months.
    * You can also use start along with an end field, to specify an absolute time range.
    * When specifying an absolute time range, use the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.
@@ -752,7 +754,8 @@ export interface TableWidgetProps extends MetricWidgetProps {
   /**
    * The start of the time range to use for each widget independently from those of the dashboard.
    * You can specify start without specifying end to specify a relative time range that ends with the current time.
-   * In this case, the value of start must begin with -P, and you can use M, H, D, W and M as abbreviations for
+   * In this case, the value of start must begin with -PT if you specify a time range in minutes or hours, and must begin with -P if you specify a time range in days, weeks, or months.
+   * You can then use M, H, D, W and M as abbreviations for
    * minutes, hours, days, weeks and months. For example, -PT8H shows the last 8 hours and -P3M shows the last three months.
    * You can also use start along with an end field, to specify an absolute time range.
    * When specifying an absolute time range, use the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.
@@ -884,7 +887,8 @@ export interface SingleValueWidgetProps extends MetricWidgetProps {
   /**
    * The start of the time range to use for each widget independently from those of the dashboard.
    * You can specify start without specifying end to specify a relative time range that ends with the current time.
-   * In this case, the value of start must begin with -P, and you can use M, H, D, W and M as abbreviations for
+   * In this case, the value of start must begin with -PT if you specify a time range in minutes or hours, and must begin with -P if you specify a time range in days, weeks, or months.
+   * You can then use M, H, D, W and M as abbreviations for
    * minutes, hours, days, weeks and months. For example, -PT8H shows the last 8 hours and -P3M shows the last three months.
    * You can also use start along with an end field, to specify an absolute time range.
    * When specifying an absolute time range, use the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.

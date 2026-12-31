@@ -543,7 +543,7 @@ declare const vpc: ec2.Vpc;
 const lb = new elbv2.NetworkLoadBalancer(this, 'LB', {
   vpc,
   vpcSubnets: {
-    subnetType: ec2.SubnetType.PRIVATE,
+    subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS,
   },
 });
 ```

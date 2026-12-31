@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
     "19ff5b24178a6ff18098330658641662b2a48a77f30eb344c7671190a6320908": {
       "displayName": "integ-ecs-empty-load-balancers Template",
