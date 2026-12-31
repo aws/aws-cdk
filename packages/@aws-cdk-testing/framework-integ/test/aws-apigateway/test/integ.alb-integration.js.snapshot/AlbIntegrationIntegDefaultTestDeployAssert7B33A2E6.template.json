@@ -37,7 +37,7 @@
     },
     "expected": "{\"$ObjectLike\":{\"body\":{\"message\":\"Hello from ALB Integration!\",\"method\":\"GET\"}}}",
     "flattenResponse": "false",
-    "salt": "1783579329377"
+    "salt": "1798685532849"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -72,7 +72,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "6ffc47b88143a52aa50e26c31da776854b28dff0e45b1a97d7c1e530d59590ad.zip"
+     "S3Key": "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",
@@ -125,7 +125,91 @@
     },
     "expected": "{\"$ObjectLike\":{\"body\":{\"message\":\"Hello from ALB Integration!\",\"method\":\"GET\"}}}",
     "flattenResponse": "false",
-    "salt": "1783579329377"
+    "salt": "1798685532850"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCall163f08c710427ec0563e00799459ebae": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "AlbIntegrationTestStack:ExportsOutputRefRestApi0C43BF4B00053745"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "AlbIntegrationTestStack:ExportsOutputRefRestApiDeploymentStageprod3855DE66D0316BB8"
+        },
+        "/custom"
+       ]
+      ]
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"body\":{\"message\":\"Hello from ALB Integration!\",\"method\":\"GET\"}}}",
+    "flattenResponse": "false",
+    "salt": "1798685532850"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete"
+  },
+  "HttpApiCall99e952e448d9dd0c85cbc1d09217e025": {
+   "Type": "Custom::DeployAssert@HttpCall",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F",
+      "Arn"
+     ]
+    },
+    "parameters": {
+     "url": {
+      "Fn::Join": [
+       "",
+       [
+        "https://",
+        {
+         "Fn::ImportValue": "AlbIntegrationTestStack:ExportsOutputRefRestApi0C43BF4B00053745"
+        },
+        ".execute-api.",
+        {
+         "Ref": "AWS::Region"
+        },
+        ".",
+        {
+         "Ref": "AWS::URLSuffix"
+        },
+        "/",
+        {
+         "Fn::ImportValue": "AlbIntegrationTestStack:ExportsOutputRefRestApiDeploymentStageprod3855DE66D0316BB8"
+        },
+        "/items/foo/bar"
+       ]
+      ]
+     }
+    },
+    "expected": "{\"$ObjectLike\":{\"body\":{\"message\":\"Hello from ALB Integration!\",\"method\":\"GET\",\"path\":\"/foo/bar\"}}}",
+    "flattenResponse": "false",
+    "salt": "1798685532851"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -144,6 +228,22 @@
    "Value": {
     "Fn::GetAtt": [
      "HttpApiCalla42c42407399f76d1e4522998e396e4f",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCall163f08c710427ec0563e00799459ebae": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCall163f08c710427ec0563e00799459ebae",
+     "assertion"
+    ]
+   }
+  },
+  "AssertionResultsHttpApiCall99e952e448d9dd0c85cbc1d09217e025": {
+   "Value": {
+    "Fn::GetAtt": [
+     "HttpApiCall99e952e448d9dd0c85cbc1d09217e025",
      "assertion"
     ]
    }

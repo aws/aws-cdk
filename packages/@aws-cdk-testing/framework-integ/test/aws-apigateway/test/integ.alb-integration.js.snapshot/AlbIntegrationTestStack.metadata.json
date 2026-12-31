@@ -1,8 +1,31 @@
 {
+  "/AlbIntegrationTestStack": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at AlbIntegrationStack._silenceLiteralAzWarning (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1434:49)",
+        "    at get availabilityZones (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:827:18)",
+        "    at new Vpc (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new AlbIntegrationStack (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.alb-integration.js:62:21)",
+        "    at <anonymous> (/Users/kazuhoshinozuka/git/work/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-apigateway/test/integ.alb-integration.js:162:15)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "AlbIntegrationTestStack.template.json"
+    }
+  ],
   "/AlbIntegrationTestStack/Vpc": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "natGateways": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/Custom::VpcRestrictDefaultSGCustomResourceProvider": [
@@ -14,7 +37,12 @@
   "/AlbIntegrationTestStack/BackendFunction": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*",
+        "vpc": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/Alb": [
@@ -34,23 +62,39 @@
   "/AlbIntegrationTestStack/Certificate": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "domainName": "*",
+        "validation": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/AliasRecord": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "zone": "*",
+        "recordName": "*",
+        "target": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "cloudWatchRole": true,
+        "deployOptions": {
+          "stageName": "*"
+        }
+      }
     }
   ],
   "/AlbIntegrationTestStack/BootstrapVersion": [
@@ -74,61 +118,124 @@
   "/AlbIntegrationTestStack/Vpc/PublicSubnet1": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addNatGateway": [
+          "*",
+          {
+            "maxDrainDuration": "*"
+          }
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/Vpc/PublicSubnet2": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     }
   ],
   "/AlbIntegrationTestStack/Vpc/PrivateSubnet1": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     }
   ],
   "/AlbIntegrationTestStack/Vpc/PrivateSubnet2": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {}
     }
   ],
   "/AlbIntegrationTestStack/Vpc/IGW": [
@@ -164,13 +271,31 @@
   "/AlbIntegrationTestStack/BackendFunction/ServiceRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          },
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/BackendFunction/SecurityGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "vpc": "*",
+        "description": "*",
+        "allowAllOutbound": "*",
+        "allowAllIpv6Outbound": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/BackendFunction/Resource": [
@@ -182,7 +307,9 @@
   "/AlbIntegrationTestStack/BackendFunction/LogGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "logGroupName": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/BackendFunction/Invoke2UTWxhlfyqbT5FTn--5jvgbLgj+FfJwzswGk55DU1H--Y=": [
@@ -200,15 +327,55 @@
   "/AlbIntegrationTestStack/Alb/SecurityGroup": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "vpc": "*",
+        "description": "*",
+        "allowAllOutbound": false
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addIngressRule": [
+          "*",
+          {},
+          "*",
+          false
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addIngressRule": [
+          "*",
+          {},
+          "*",
+          false
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          "*",
+          {},
+          "*",
+          false
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addIngressRule": [
+          "*",
+          {},
+          "*",
+          false
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/Alb/HttpListener": [
@@ -264,11 +431,25 @@
   "/AlbIntegrationTestStack/RestApi/CloudWatchRole": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "applyRemovalPolicy": [
+          "retain"
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/Account": [
@@ -280,29 +461,92 @@
   "/AlbIntegrationTestStack/RestApi/Deployment": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "description": "*",
+        "api": "*",
+        "retainDeployments": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToLogicalId": [
+          {}
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/DeploymentStage.prod": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "deployment": "*",
+        "stageName": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/Endpoint": [
@@ -320,15 +564,54 @@
   "/AlbIntegrationTestStack/RestApi/VpcLinkSg-c8341fe2c6baf3e337d47156d11cc4e8f26030a503": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "vpc": "*",
+        "description": "*"
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addEgressRule": [
+          "*",
+          {},
+          "*",
+          true
+        ]
+      }
     },
     {
       "type": "aws:cdk:analytics:method",
-      "data": "*"
+      "data": {
+        "addEgressRule": [
+          "*",
+          {},
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEgressRule": [
+          "*",
+          {},
+          "*",
+          true
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEgressRule": [
+          "*",
+          {},
+          "*",
+          true
+        ]
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/VpcLink-c8341fe2c6baf3e337d47156d11cc4e8f26030a503": [
@@ -528,7 +811,7 @@
   "/AlbIntegrationTestStack/RestApi/Deployment/Resource": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "RestApiDeployment180EC503d5a337ce8170e73eeb1ed2a6410e8d2d"
+      "data": "RestApiDeployment180EC50325f96a28b22d94c78b17dad6fb886ffb"
     }
   ],
   "/AlbIntegrationTestStack/RestApi/DeploymentStage.prod/Resource": [
@@ -540,13 +823,37 @@
   "/AlbIntegrationTestStack/RestApi/Default/http": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/Default/https": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/custom": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/VpcLinkSg-c8341fe2c6baf3e337d47156d11cc4e8f26030a503/Resource": [
@@ -582,7 +889,12 @@
   "/AlbIntegrationTestStack/RestApi/Default/http/GET": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/Default/https/Resource": [
@@ -594,7 +906,60 @@
   "/AlbIntegrationTestStack/RestApi/Default/https/GET": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": "*"
+      }
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/custom/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApicustomBAA6F4F0"
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/custom/GET": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": {
+          "methodResponses": [
+            {
+              "statusCode": "*"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addMethodResponse": [
+          {
+            "statusCode": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiitems0D5B6650"
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items/{proxy+}": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "parent": "*",
+        "pathPart": "*"
+      }
     }
   ],
   "/AlbIntegrationTestStack/RestApi/Default/http/GET/Resource": [
@@ -607,6 +972,37 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "RestApihttpsGETB13A36FE"
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/custom/GET/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApicustomGET404E4D1C"
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items/{proxy+}/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiitemsproxy3AC55D74"
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items/{proxy+}/GET": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "resource": "*",
+        "httpMethod": "*",
+        "integration": "*",
+        "options": {
+          "requestParameters": "*"
+        }
+      }
+    }
+  ],
+  "/AlbIntegrationTestStack/RestApi/Default/items/{proxy+}/GET/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "RestApiitemsproxyGETE7F23919"
     }
   ]
 }
