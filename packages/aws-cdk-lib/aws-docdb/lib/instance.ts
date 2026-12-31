@@ -223,7 +223,7 @@ export class DatabaseInstance extends DatabaseInstanceBase implements IDatabaseI
     addConstructMetadata(this, props);
 
     const instance = new CfnDBInstance(this, 'Resource', {
-      dbClusterIdentifier: props.cluster.dbClusterRef.dbClusterId,
+      dbClusterIdentifier: props.cluster.dbClusterRef.dbClusterIdentifier,
       dbInstanceClass: `db.${props.instanceType}`,
       autoMinorVersionUpgrade: props.autoMinorVersionUpgrade ?? true,
       availabilityZone: props.availabilityZone,

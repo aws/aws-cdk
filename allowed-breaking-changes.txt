@@ -4196,6 +4196,7 @@ removed:@aws-cdk/cfn-property-mixins.aws_dms.CfnMigrationProjectMixinProps.migra
 # StreamEventSource that read this.props.startingPosition must now handle undefined.
 weakened:aws-cdk-lib.aws_lambda_event_sources.StreamEventSourceProps
 removed:aws-cdk-lib.interfaces.aws_docdb.DBInstanceReference.dbInstanceId
+removed:aws-cdk-lib.interfaces.aws_docdb.DBClusterReference.dbClusterId
 
 # Removing things from aws_cdk_lib that are also copied into a separate package.
 removed:@aws-cdk/cx-api.MetadataEntry

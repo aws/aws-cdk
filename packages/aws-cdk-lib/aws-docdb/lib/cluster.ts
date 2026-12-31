@@ -396,7 +396,7 @@ abstract class DatabaseClusterBase extends Resource implements IDatabaseCluster 
    */
   public get dbClusterRef(): DBClusterReference {
     return {
-      dbClusterId: this.clusterIdentifier,
+      dbClusterIdentifier: this.clusterIdentifier,
     };
   }
 
