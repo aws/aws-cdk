@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "title": "Validation Report",
   "pluginReports": [
     {
@@ -19,6 +19,40 @@
               "constructPath": "aws-cdk-nested-stack-in-product-stack",
               "constructFqn": "aws-cdk-lib.Stack",
               "libraryVersion": "0.0.0"
+            }
+          ]
+        },
+        {
+          "ruleName": "W2531",
+          "description": "Runtime: Runtime 'python3.9' was deprecated on '2025-12-15'. Creation will be disabled on '2027-07-29', and updates will be disabled on '2027-08-31'. Please consider updating to 'python3.14'",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Deprecation"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "aws-cdk-nested-stack-in-product-stack/SampleProductStack/SampleNestedStack/HelloHandler/Resource",
+              "constructFqn": "aws-cdk-lib.aws_lambda.CfnFunction",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "awscdknestedstackinproductstackSampleProductStackSampleNestedStackE8E78B4E.nested.template.json",
+                "logicalId": "HelloHandler2E4FBA4D",
+                "propertyPaths": [
+                  "Properties.Runtime"
+                ]
+              }
+            },
+            {
+              "constructPath": "aws-cdk-nested-stack-in-product-stack/SampleProductStack/SampleNestedStack/HelloHandler2/Resource",
+              "constructFqn": "aws-cdk-lib.aws_lambda.CfnFunction",
+              "libraryVersion": "0.0.0",
+              "cloudFormationResource": {
+                "templatePath": "awscdknestedstackinproductstackSampleProductStackSampleNestedStackE8E78B4E.nested.template.json",
+                "logicalId": "HelloHandler2109B0120",
+                "propertyPaths": [
+                  "Properties.Runtime"
+                ]
+              }
             }
           ]
         },

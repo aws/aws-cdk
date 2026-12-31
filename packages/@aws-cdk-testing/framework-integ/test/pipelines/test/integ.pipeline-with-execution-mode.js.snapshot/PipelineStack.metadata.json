@@ -1,4 +1,10 @@
 {
+  "/PipelineStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "PipelineStack.template.json"
+    }
+  ],
   "/PipelineStack/SourceBucket": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -140,14 +146,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -174,14 +172,6 @@
       "data": {
         "grantAssumeRole": [
           "*"
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
         ]
       }
     },
@@ -332,18 +322,6 @@
   "/PipelineStack/Pipeline/Pipeline/arn:${AWS::Partition}:iam::${AWS::AccountId}:role--cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": "*"
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": "*"
-    },
-    {
-      "type": "aws:cdk:analytics:method",
       "data": "*"
     },
     {

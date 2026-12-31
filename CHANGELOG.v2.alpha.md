@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.280.1-alpha.0](https://github.com/aws/aws-cdk/compare/v2.280.0-alpha.0...v2.280.1-alpha.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **mixins-preview:** code examples are missing translations ([#40307](https://github.com/aws/aws-cdk/issues/40307)) ([b491c70](https://github.com/aws/aws-cdk/commit/b491c70a587551730d2d9e0030227475f83ea1ed))
+
+## [2.280.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.279.0-alpha.0...v2.280.0-alpha.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **medialive-alpha:** `OutputLocking.disabled()` now emits `OutputLockingMode: DISABLED`. Previously the
+mode was omitted and MediaLive applied its default, so these channels were pipeline locked despite
+asking for disabled. Channels using `disabled()` will have locking genuinely disabled on the next
+deployment. To keep the previous behaviour, use `OutputLocking.pipeline()`.
+
+### Bug Fixes
+
+* **medialive-alpha:** fix tags on MediaLive Channels ([#40139](https://github.com/aws/aws-cdk/issues/40139)) ([bce5b1e](https://github.com/aws/aws-cdk/commit/bce5b1ed61748c9e061ea493b4f29ddba02197fa))
+* **medialive-alpha:** outputLocking.disabled() does not disable output locking ([#40160](https://github.com/aws/aws-cdk/issues/40160)) ([6a2053b](https://github.com/aws/aws-cdk/commit/6a2053bfdf9ca23fb383c9f24426ce18aa2a7a44))
+
 ## [2.279.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.278.0-alpha.0...v2.279.0-alpha.0) (2026-12-11)
 
 

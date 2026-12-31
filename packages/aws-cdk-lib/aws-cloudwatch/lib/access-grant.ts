@@ -2,6 +2,8 @@ import type { Construct } from 'constructs';
 import type { AccessGrantPermission } from './access-grant-permission';
 import type { AccessGrantPrincipal } from './access-grant-principal';
 import type { ResourceScope, ScopedAction } from './access-grant-scoped-action';
+import { ScopedResourceType } from './access-grant-scoped-action';
+import { AccessProfile } from './access-profile';
 import type { AccessGrantReference, IAccessGrantRef, ISpaceRef } from './cloudwatch.generated';
 import { CfnAccessGrant } from './cloudwatch.generated';
 import type { DomainIdentifier } from './domain-identifier';
@@ -292,6 +294,20 @@ export class AccessGrant extends cdk.Resource implements IAccessGrant {
     });
     if (principal._dependable) {
       this.resource.node.addDependency(principal._dependable);
+    }
+    // CloudFormation must create this grant before any alert that uses the profile. Otherwise the service can
+    // reject the alert, because the profile's permissions are not in place yet.
+    //
+    // Two kinds of grant are skipped, because waiting for them could create a circular dependency:
+    // - A grant on alert resources: it may reference the alert, so it has to be created after the alert.
+    // - A grant in a different stack from the profile: that stack deploys after the profile's stack, which may
+    //   also contain the alert.
+    const onAlertResources = (props.permission.scopedActions ?? [])
+      .some(action => (action.resources ?? []).some(resource => resource.resourceType.value === ScopedResourceType.ALERT.value));
+    for (const profile of [principal._accessProfile, props.permission._accessProfile]) {
+      if (AccessProfile.isAccessProfile(profile) && !onAlertResources && cdk.Stack.of(profile) === cdk.Stack.of(this)) {
+        profile._registerAlertGrant(this);
+      }
     }
 
     this.accessGrantArn = this.resource.attrArn;

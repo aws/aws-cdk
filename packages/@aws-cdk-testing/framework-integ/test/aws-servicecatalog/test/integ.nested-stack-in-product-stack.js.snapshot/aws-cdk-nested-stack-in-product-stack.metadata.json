@@ -101,6 +101,10 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "awscdknestedstackinproductstackSampleProductStackSampleNestedStackE8E78B4E.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdknestedstackinproductstackSampleProductStackSampleNestedStackE8E78B4E.nested.template.json"
     }
   ],
   "/aws-cdk-nested-stack-in-product-stack/SampleProductStack/ParentAssetBucket": [
