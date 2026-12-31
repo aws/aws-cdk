@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "connect-flow-recording-and-voice/DefaultTest": {
+      "stacks": [
+        "integ-connect-flow-recording-and-voice"
+      ],
+      "assertionStack": "connect-flow-recording-and-voice/DefaultTest/DeployAssert",
+      "assertionStackName": "connectflowrecordingandvoiceDefaultTestDeployAssertA41F9602"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

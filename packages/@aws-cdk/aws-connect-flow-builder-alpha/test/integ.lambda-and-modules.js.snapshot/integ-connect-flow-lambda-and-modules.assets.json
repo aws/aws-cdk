@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "698ecd6b6aa17cf2a8c576364947145208700629fbaa59d4197443afd1c18c90": {
+      "displayName": "integ-connect-flow-lambda-and-modules Template",
+      "source": {
+        "path": "integ-connect-flow-lambda-and-modules.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-11e17033": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "698ecd6b6aa17cf2a8c576364947145208700629fbaa59d4197443afd1c18c90.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,0 +1,97 @@
+{
+ "Resources": {
+  "Instance": {
+   "Type": "AWS::Connect::Instance",
+   "Properties": {
+    "Attributes": {
+     "InboundCalls": true,
+     "OutboundCalls": false
+    },
+    "IdentityManagementType": "CONNECT_MANAGED",
+    "InstanceAlias": {
+     "Fn::Join": [
+      "",
+      [
+       "cdk-integ-flow-control-",
+       {
+        "Ref": "AWS::AccountId"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "Flow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"SetAttributes\",\"Actions\":[{\"Identifier\":\"SetAttributes\",\"Type\":\"UpdateContactAttributes\",\"Transitions\":{\"NextAction\":\"SetFlowAttributes\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"SetFlowAttributes\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"Attributes\":{\"tier\":\"gold\",\"source\":\"$.Channel\"}}},{\"Identifier\":\"SetFlowAttributes\",\"Type\":\"UpdateFlowAttributes\",\"Transitions\":{\"NextAction\":\"Tag\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Tag\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"FlowAttributes\":{\"step\":{\"Value\":\"menu\"}}}},{\"Identifier\":\"Tag\",\"Type\":\"TagContact\",\"Transitions\":{\"NextAction\":\"Untag\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Untag\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"Tags\":{\"department\":\"sales\"}}},{\"Identifier\":\"Untag\",\"Type\":\"UntagContact\",\"Transitions\":{\"NextAction\":\"Label\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Label\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"TagKeys\":[\"department\"]}},{\"Identifier\":\"Label\",\"Type\":\"UpdateContactData\",\"Transitions\":{\"NextAction\":\"CheckTier\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"CheckTier\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"Name\":\"Integration test\"}},{\"Identifier\":\"CheckTier\",\"Type\":\"Compare\",\"Transitions\":{\"NextAction\":\"Split\",\"Conditions\":[{\"NextAction\":\"Vip\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"gold\"]}}],\"Errors\":[{\"NextAction\":\"Split\",\"ErrorType\":\"NoMatchingCondition\"}]},\"Parameters\":{\"ComparisonValue\":\"$.Attributes.tier\"}},{\"Identifier\":\"Split\",\"Type\":\"DistributeByPercentage\",\"Transitions\":{\"NextAction\":\"Menu\",\"Conditions\":[{\"NextAction\":\"Menu\",\"Condition\":{\"Operator\":\"NumberLessThan\",\"Operands\":[\"51\"]}}],\"Errors\":[{\"NextAction\":\"Menu\",\"ErrorType\":\"NoMatchingCondition\"}]},\"Parameters\":{}},{\"Identifier\":\"Vip\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"Split\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Welcome back.\"}},{\"Identifier\":\"Menu\",\"Type\":\"GetParticipantInput\",\"Transitions\":{\"NextAction\":\"Retry\",\"Conditions\":[{\"NextAction\":\"Pause\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"1\"]}}],\"Errors\":[{\"NextAction\":\"Retry\",\"ErrorType\":\"NoMatchingError\"},{\"NextAction\":\"Retry\",\"ErrorType\":\"NoMatchingCondition\"},{\"NextAction\":\"Retry\",\"ErrorType\":\"InputTimeLimitExceeded\"}]},\"Parameters\":{\"Text\":\"Press 1 to continue.\",\"InputTimeLimitSeconds\":\"5\",\"StoreInput\":\"False\"}},{\"Identifier\":\"Retry\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"RetryLimit\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Sorry, I did not get that.\"}},{\"Identifier\":\"Pause\",\"Type\":\"Wait\",\"Transitions\":{\"NextAction\":\"Card\",\"Conditions\":[{\"NextAction\":\"Card\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"WaitCompleted\"]}}],\"Errors\":[{\"NextAction\":\"Card\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"TimeLimitSeconds\":\"60\"}},{\"Identifier\":\"RetryLimit\",\"Type\":\"Loop\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[{\"NextAction\":\"Menu\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"ContinueLooping\"]}},{\"NextAction\":\"End\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"DoneLooping\"]}}],\"Errors\":[]},\"Parameters\":{\"LoopCount\":\"2\"}},{\"Identifier\":\"Card\",\"Type\":\"GetParticipantInput\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"End\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"Text\":\"Enter your account number, then press pound.\",\"InputTimeLimitSeconds\":\"10\",\"StoreInput\":\"True\",\"InputValidation\":{\"CustomValidation\":{\"MaximumLength\":\"8\"}},\"DTMFConfiguration\":{\"InputTerminationSequence\":\"#\"}}},{\"Identifier\":\"End\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "control-and-data",
+    "Type": "CONTACT_FLOW"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttInstanceArn528840A0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Instance",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-control-and-data:ExportsOutputFnGetAttInstanceArn528840A0"
+   }
+  },
+  "ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Flow",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-control-and-data:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,243 @@
+{
+ "Resources": {
+  "Instance": {
+   "Type": "AWS::Connect::Instance",
+   "Properties": {
+    "Attributes": {
+     "InboundCalls": true,
+     "OutboundCalls": false
+    },
+    "IdentityManagementType": "CONNECT_MANAGED",
+    "InstanceAlias": {
+     "Fn::Join": [
+      "",
+      [
+       "cdk-integ-flow-routing-",
+       {
+        "Ref": "AWS::AccountId"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "Hours": {
+   "Type": "AWS::Connect::HoursOfOperation",
+   "Properties": {
+    "Config": [
+     {
+      "Day": "MONDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "TUESDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "WEDNESDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "THURSDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "FRIDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "SATURDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     },
+     {
+      "Day": "SUNDAY",
+      "EndTime": {
+       "Hours": 23,
+       "Minutes": 59
+      },
+      "StartTime": {
+       "Hours": 0,
+       "Minutes": 0
+      }
+     }
+    ],
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "always-open",
+    "TimeZone": "UTC"
+   }
+  },
+  "Queue": {
+   "Type": "AWS::Connect::Queue",
+   "Properties": {
+    "HoursOfOperationArn": {
+     "Fn::GetAtt": [
+      "Hours",
+      "HoursOfOperationArn"
+     ]
+    },
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "integ-queue"
+   }
+  },
+  "Inbound": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"Version\":\"2019-10-30\",\"StartAction\":\"SetQueue\",\"Actions\":[{\"Identifier\":\"SetQueue\",\"Type\":\"UpdateContactTargetQueue\",\"Transitions\":{\"NextAction\":\"Priority\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Priority\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"QueueId\":\"",
+       {
+        "Ref": "Queue"
+       },
+       "\"}},{\"Identifier\":\"Priority\",\"Type\":\"UpdateContactRoutingBehavior\",\"Transitions\":{\"NextAction\":\"CheckHours\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"QueuePriority\":\"1\"}},{\"Identifier\":\"CheckHours\",\"Type\":\"CheckHoursOfOperation\",\"Transitions\":{\"NextAction\":\"Metrics\",\"Conditions\":[{\"NextAction\":\"Metrics\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"True\"]}},{\"NextAction\":\"Closed\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"False\"]}}],\"Errors\":[{\"NextAction\":\"Metrics\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{}},{\"Identifier\":\"Metrics\",\"Type\":\"GetMetricData\",\"Transitions\":{\"NextAction\":\"Busy\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Busy\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{}},{\"Identifier\":\"Closed\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"We are closed.\"}},{\"Identifier\":\"Busy\",\"Type\":\"CheckMetricData\",\"Transitions\":{\"NextAction\":\"ToQueue\",\"Conditions\":[{\"NextAction\":\"Callback\",\"Condition\":{\"Operator\":\"NumberGreaterThan\",\"Operands\":[\"10\"]}}],\"Errors\":[{\"NextAction\":\"ToQueue\",\"ErrorType\":\"NoMatchingError\"},{\"NextAction\":\"ToQueue\",\"ErrorType\":\"NoMatchingCondition\"}]},\"Parameters\":{\"MetricType\":\"NumberOfContactsInQueue\"}},{\"Identifier\":\"End\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}},{\"Identifier\":\"ToQueue\",\"Type\":\"TransferContactToQueue\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"End\",\"ErrorType\":\"NoMatchingError\"},{\"NextAction\":\"End\",\"ErrorType\":\"QueueAtCapacity\"}]},\"Parameters\":{}},{\"Identifier\":\"Callback\",\"Type\":\"CreateCallbackContact\",\"Transitions\":{\"NextAction\":\"Confirm\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Confirm\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"InitialCallDelaySeconds\":\"30\",\"MaximumConnectionAttempts\":\"3\",\"RetryDelaySeconds\":\"300\"}},{\"Identifier\":\"Confirm\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"We will call you back shortly.\"}}]}"
+      ]
+     ]
+    },
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "routing",
+    "Type": "CONTACT_FLOW"
+   }
+  },
+  "QueueFlow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"HoldMusic\",\"Actions\":[{\"Identifier\":\"HoldMusic\",\"Type\":\"MessageParticipantIteratively\",\"Transitions\":{\"NextAction\":\"StopFlow\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Messages\":[{\"Text\":\"Thanks for waiting. Your call is important to us.\"}]}},{\"Identifier\":\"StopFlow\",\"Type\":\"EndFlowExecution\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "customer-queue",
+    "Type": "CUSTOMER_QUEUE"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttInstanceArn528840A0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Instance",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-routing:ExportsOutputFnGetAttInstanceArn528840A0"
+   }
+  },
+  "ExportsOutputFnGetAttInboundContactFlowArn6F54DB40": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Inbound",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-routing:ExportsOutputFnGetAttInboundContactFlowArn6F54DB40"
+   }
+  },
+  "ExportsOutputFnGetAttQueueFlowContactFlowArnAB02E029": {
+   "Value": {
+    "Fn::GetAtt": [
+     "QueueFlow",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-routing:ExportsOutputFnGetAttQueueFlowContactFlowArnAB02E029"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

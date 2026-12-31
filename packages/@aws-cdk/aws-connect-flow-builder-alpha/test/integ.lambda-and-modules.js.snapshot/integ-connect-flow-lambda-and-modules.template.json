@@ -1,0 +1,287 @@
+{
+ "Resources": {
+  "Instance": {
+   "Type": "AWS::Connect::Instance",
+   "Properties": {
+    "Attributes": {
+     "InboundCalls": true,
+     "OutboundCalls": false
+    },
+    "IdentityManagementType": "CONNECT_MANAGED",
+    "InstanceAlias": {
+     "Fn::Join": [
+      "",
+      [
+       "cdk-integ-flow-lambda-",
+       {
+        "Ref": "AWS::AccountId"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "LookUpServiceRoleF2E9C951": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "LookUpF44195B6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "exports.handler = async () => ({ tier: \"gold\" });"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "LookUpServiceRoleF2E9C951",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x"
+   },
+   "DependsOn": [
+    "LookUpServiceRoleF2E9C951"
+   ]
+  },
+  "LookUpLogGroup05E23FD5": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "LookUpF44195B6"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "LookUpInvokedByConnect4847582B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "LookUpF44195B6",
+      "Arn"
+     ]
+    },
+    "Principal": "connect.amazonaws.com",
+    "SourceAccount": {
+     "Ref": "AWS::AccountId"
+    },
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "LookUpAssociation": {
+   "Type": "AWS::Connect::IntegrationAssociation",
+   "Properties": {
+    "InstanceId": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "IntegrationArn": {
+     "Fn::GetAtt": [
+      "LookUpF44195B6",
+      "Arn"
+     ]
+    },
+    "IntegrationType": "LAMBDA_FUNCTION"
+   }
+  },
+  "Module": {
+   "Type": "AWS::Connect::ContactFlowModule",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"ModuleGreeting\",\"Actions\":[{\"Identifier\":\"ModuleGreeting\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"ModuleReturn\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Hello from the module.\"}},{\"Identifier\":\"ModuleReturn\",\"Type\":\"EndFlowModuleExecution\",\"Transitions\":{},\"Parameters\":{}}],\"Settings\":{\"InputParameters\":[],\"OutputParameters\":[],\"Transitions\":[{\"DisplayName\":\"Success\",\"ReferenceName\":\"Success\",\"Description\":\"\"},{\"DisplayName\":\"Error\",\"ReferenceName\":\"Error\",\"Description\":\"\"}]}}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "greeting-module"
+   }
+  },
+  "Target": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"TargetMessage\",\"Actions\":[{\"Identifier\":\"TargetMessage\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"TargetEnd\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"You have been transferred.\"}},{\"Identifier\":\"TargetEnd\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "transfer-target",
+    "Type": "CONTACT_FLOW"
+   }
+  },
+  "QueueFlow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"Hold\",\"Actions\":[{\"Identifier\":\"Hold\",\"Type\":\"MessageParticipantIteratively\",\"Transitions\":{\"NextAction\":\"HoldStop\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Messages\":[{\"Text\":\"Please hold.\"}]}},{\"Identifier\":\"HoldStop\",\"Type\":\"EndFlowExecution\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "hold-music",
+    "Type": "CUSTOMER_QUEUE"
+   }
+  },
+  "Main": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"Version\":\"2019-10-30\",\"StartAction\":\"InvokeLookUp\",\"Actions\":[{\"Identifier\":\"InvokeLookUp\",\"Type\":\"InvokeLambdaFunction\",\"Transitions\":{\"NextAction\":\"SetHooks\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Failed\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"LambdaFunctionARN\":\"",
+       {
+        "Fn::GetAtt": [
+         "LookUpF44195B6",
+         "Arn"
+        ]
+       },
+       "\",\"InvocationTimeLimitSeconds\":\"3\",\"LambdaInvocationAttributes\":{\"channel\":\"$.Channel\"}}},{\"Identifier\":\"SetHooks\",\"Type\":\"UpdateContactEventHooks\",\"Transitions\":{\"NextAction\":\"InvokeModule\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"InvokeModule\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"EventHooks\":{\"CustomerQueue\":\"",
+       {
+        "Ref": "QueueFlow"
+       },
+       "\"}}},{\"Identifier\":\"Failed\",\"Type\":\"MessageParticipant\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"Text\":\"Sorry, something went wrong.\"}},{\"Identifier\":\"InvokeModule\",\"Type\":\"InvokeFlowModule\",\"Transitions\":{\"NextAction\":\"Failed\",\"Conditions\":[{\"NextAction\":\"Transfer\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"Success\"]}},{\"NextAction\":\"Failed\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"Error\"]}}],\"Errors\":[{\"NextAction\":\"Failed\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"FlowModuleId\":\"",
+       {
+        "Ref": "Module"
+       },
+       "\"}},{\"Identifier\":\"End\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}},{\"Identifier\":\"Transfer\",\"Type\":\"TransferToFlow\",\"Transitions\":{\"NextAction\":\"Failed\",\"Conditions\":[],\"Errors\":[{\"NextAction\":\"Failed\",\"ErrorType\":\"NoMatchingError\"}]},\"Parameters\":{\"ContactFlowId\":\"",
+       {
+        "Ref": "Target"
+       },
+       "\"}}]}"
+      ]
+     ]
+    },
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "lambda-and-modules",
+    "Type": "CONTACT_FLOW"
+   },
+   "DependsOn": [
+    "LookUpAssociation"
+   ]
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttInstanceArn528840A0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Instance",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-lambda-and-modules:ExportsOutputFnGetAttInstanceArn528840A0"
+   }
+  },
+  "ExportsOutputFnGetAttMainContactFlowArnDFF9C963": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Main",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-lambda-and-modules:ExportsOutputFnGetAttMainContactFlowArnDFF9C963"
+   }
+  },
+  "ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Module",
+     "ContactFlowModuleArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-lambda-and-modules:ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

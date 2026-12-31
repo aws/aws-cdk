@@ -1,0 +1,20 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "1fbd3c196abbe400d93fdbf3cf78e9a1f4ffe9ffc9d2b69f4a9a0989186c3bb3": {
+      "displayName": "integ-connect-flow-recording-and-voice Template",
+      "source": {
+        "path": "integ-connect-flow-recording-and-voice.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-16365d6d": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "1fbd3c196abbe400d93fdbf3cf78e9a1f4ffe9ffc9d2b69f4a9a0989186c3bb3.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "connect-flow-lambda-and-modules/DefaultTest": {
+      "stacks": [
+        "integ-connect-flow-lambda-and-modules"
+      ],
+      "assertionStack": "connect-flow-lambda-and-modules/DefaultTest/DeployAssert",
+      "assertionStackName": "connectflowlambdaandmodulesDefaultTestDeployAssertE3D05ACA"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

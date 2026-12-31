@@ -1,0 +1,97 @@
+{
+ "Resources": {
+  "Instance": {
+   "Type": "AWS::Connect::Instance",
+   "Properties": {
+    "Attributes": {
+     "InboundCalls": true,
+     "OutboundCalls": false
+    },
+    "IdentityManagementType": "CONNECT_MANAGED",
+    "InstanceAlias": {
+     "Fn::Join": [
+      "",
+      [
+       "cdk-integ-flow-recording-",
+       {
+        "Ref": "AWS::AccountId"
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "Flow": {
+   "Type": "AWS::Connect::ContactFlow",
+   "Properties": {
+    "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"Record\",\"Actions\":[{\"Identifier\":\"Record\",\"Type\":\"UpdateContactRecordingBehavior\",\"Transitions\":{\"NextAction\":\"SetVoice\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"RecordingBehavior\":{\"RecordedParticipants\":[\"Agent\",\"Customer\"]}}},{\"Identifier\":\"SetVoice\",\"Type\":\"UpdateContactTextToSpeechVoice\",\"Transitions\":{\"NextAction\":\"StopLogging\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"TextToSpeechVoice\":\"Matthew\",\"TextToSpeechEngine\":\"Neural\"}},{\"Identifier\":\"StopLogging\",\"Type\":\"UpdateFlowLoggingBehavior\",\"Transitions\":{\"NextAction\":\"End\",\"Conditions\":[],\"Errors\":[]},\"Parameters\":{\"FlowLoggingBehavior\":\"Disabled\"}},{\"Identifier\":\"End\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{},\"Parameters\":{}}]}",
+    "InstanceArn": {
+     "Fn::GetAtt": [
+      "Instance",
+      "Arn"
+     ]
+    },
+    "Name": "recording-and-voice",
+    "Type": "CONTACT_FLOW"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttInstanceArn528840A0": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Instance",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-recording-and-voice:ExportsOutputFnGetAttInstanceArn528840A0"
+   }
+  },
+  "ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Flow",
+     "ContactFlowArn"
+    ]
+   },
+   "Export": {
+    "Name": "integ-connect-flow-recording-and-voice:ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
