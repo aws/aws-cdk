@@ -1919,6 +1919,44 @@ describe('vpc', () => {
       });
     });
 
+    test('restricts the IPv6 egress rule of the default security group for dual-stack VPCs', () => {
+      // GIVEN
+      const stack = getTestStack();
+
+      // WHEN
+      new Vpc(stack, 'Vpc', {
+        ipProtocol: IpProtocol.DUAL_STACK,
+        restrictDefaultSecurityGroup: true,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResource('Custom::VpcRestrictDefaultSG', {
+        Properties: {
+          DefaultSecurityGroupId: {
+            'Fn::GetAtt': ['Vpc8378EB38', 'DefaultSecurityGroup'],
+          },
+          Ipv6: true,
+        },
+        DependsOn: ['Vpcipv6cidr40D3CB78'],
+      });
+    });
+
+    test('does not set Ipv6 on the default security group restriction for IPv4-only VPCs', () => {
+      // GIVEN
+      const stack = getTestStack();
+
+      // WHEN
+      new Vpc(stack, 'Vpc', { restrictDefaultSecurityGroup: true });
+
+      // THEN
+      Template.fromStack(stack).hasResource('Custom::VpcRestrictDefaultSG', {
+        Properties: Match.objectLike({
+          Ipv6: Match.absent(),
+        }),
+        DependsOn: Match.absent(),
+      });
+    });
+
     test('will not restrict access to the default security group when feature flag is false', () => {
       // GIVEN
       const stack = getTestStack();
