@@ -1697,7 +1697,7 @@ const awesomeLink = apigateway.VpcLink.fromVpcLinkId(this, 'awesome-vpc-link', '
 
 A private integration can also use a VPC link V2 (`aws-apigatewayv2`'s `VpcLink`), which
 supports both Application Load Balancers and Network Load Balancers. Specify the VPC link as
-`vpcLinkV2` and the load balancer as `integrationTarget`. The `uri` is not derived
+`vpcLinkV2.vpcLink` and the load balancer as `vpcLinkV2.integrationTarget`. The `uri` is not derived
 automatically in this case and must be specified:
 
 ```ts
@@ -1714,8 +1714,7 @@ const integration = new apigateway.Integration({
   integrationHttpMethod: 'ANY',
   uri: `http://${nlb.loadBalancerDnsName}`,
   options: {
-    vpcLinkV2: vpcLink,
-    integrationTarget: nlb,
+    vpcLinkV2: { vpcLink, integrationTarget: nlb },
   },
 });
 ```
@@ -1831,8 +1830,8 @@ const integration = new apigateway.AlbIntegration(listener, {
 
 When the listener is imported, for example via `ApplicationListener.fromApplicationListenerAttributes`
 or `ApplicationListener.fromLookup`,
-the integration cannot derive the load balancer or the port from the listener. Supply the
-load balancer as `loadBalancer` and the listener's `port`. If the load balancer is imported
+the integration cannot derive the load balancer or the port from the listener. Supply both
+as `importedListener`. If the load balancer is imported
 with a `vpc`, a VPC Link V2 is created for you; otherwise, pass `vpcLink` as well:
 
 ```ts
@@ -1854,8 +1853,7 @@ const listener = elbv2.ApplicationListener.fromApplicationListenerAttributes(thi
 
 const api = new apigateway.RestApi(this, 'Api');
 api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
-  loadBalancer: alb,
-  port: 80,
+  importedListener: { loadBalancer: alb, port: 80 },
 }));
 ```
 

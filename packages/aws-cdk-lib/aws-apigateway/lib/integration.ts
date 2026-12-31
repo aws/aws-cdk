@@ -25,6 +25,23 @@ export enum ResponseTransferMode {
   STREAM = 'STREAM',
 }
 
+/**
+ * Options for a private integration that uses a VPC link V2.
+ */
+export interface VpcLinkV2Options {
+  /**
+   * The VPC link V2 to send requests through.
+   */
+  readonly vpcLink: apigwv2.IVpcLinkRef;
+
+  /**
+   * The Application Load Balancer or Network Load Balancer to send requests to.
+   *
+   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html
+   */
+  readonly integrationTarget: elbv2.ILoadBalancerRef;
+}
+
 export interface IntegrationOptions {
   /**
    * A list of request parameters whose values are to be cached. It determines
@@ -143,29 +160,16 @@ export interface IntegrationOptions {
   readonly vpcLink?: IVpcLink;
 
   /**
-   * The VPC Link V2 used for the integration.
+   * The VPC Link V2 used for the integration, and the load balancer it sends requests to.
    *
    * VPC links V2 enable private integrations that connect your REST API to
-   * Application Load Balancers or Network Load Balancers.
-   *
-   * When using `vpcLinkV2`, you must also specify `integrationTarget` with the
-   * load balancer, and `uri`.
+   * Application Load Balancers or Network Load Balancers. When using `vpcLinkV2`,
+   * you must also specify `uri`.
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-vpc-links-v2.html
    * @default - No VPC Link V2
    */
-  readonly vpcLinkV2?: apigwv2.IVpcLinkRef;
-
-  /**
-   * The Application Load Balancer or Network Load Balancer to send the request to.
-   *
-   * Only supported for private integrations that use VPC links V2.
-   * When using this property, you must also specify `vpcLinkV2`.
-   *
-   * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html
-   * @default - No integration target
-   */
-  readonly integrationTarget?: elbv2.ILoadBalancerRef;
+  readonly vpcLinkV2?: VpcLinkV2Options;
 
   /**
    * The response transfer mode for the integration.
@@ -274,14 +278,6 @@ export class Integration {
 
     if (options.vpcLink !== undefined && options.vpcLinkV2 !== undefined) {
       throw new UnscopedValidationError(lit`VpcLinkMutuallyExclusive`, '\'vpcLink\' and \'vpcLinkV2\' are mutually exclusive');
-    }
-
-    if (options.integrationTarget !== undefined && options.vpcLinkV2 === undefined) {
-      throw new UnscopedValidationError(lit`IntegrationTargetRequiresVpcLinkV2`, '\'integrationTarget\' requires \'vpcLinkV2\' to be set');
-    }
-
-    if (options.vpcLinkV2 !== undefined && options.integrationTarget === undefined) {
-      throw new UnscopedValidationError(lit`VpcLinkV2RequiresIntegrationTarget`, '\'vpcLinkV2\' requires \'integrationTarget\' to be set');
     }
 
     if (options.vpcLinkV2 !== undefined && props.uri === undefined) {

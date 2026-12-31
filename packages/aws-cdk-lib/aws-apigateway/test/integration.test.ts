@@ -146,8 +146,7 @@ describe('integration', () => {
       integrationHttpMethod: 'ANY',
       options: {
         vpcLink: link,
-        vpcLinkV2: linkV2,
-        integrationTarget: nlb,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
       },
     })).toThrow(/'vpcLink' and 'vpcLinkV2' are mutually exclusive/);
   });
@@ -165,43 +164,9 @@ describe('integration', () => {
       integrationHttpMethod: 'ANY',
       options: {
         connectionType: apigw.ConnectionType.INTERNET,
-        vpcLinkV2: linkV2,
-        integrationTarget: nlb,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
       },
     })).toThrow(/cannot set 'vpcLink' or 'vpcLinkV2' where 'connectionType' is INTERNET/);
-  });
-
-  test('integrationTarget requires vpcLinkV2', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'VPC');
-    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
-
-    // THEN
-    expect(() => new apigw.Integration({
-      type: apigw.IntegrationType.HTTP_PROXY,
-      integrationHttpMethod: 'ANY',
-      options: {
-        integrationTarget: nlb,
-      },
-    })).toThrow(/'integrationTarget' requires 'vpcLinkV2' to be set/);
-  });
-
-  test('vpcLinkV2 requires integrationTarget', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const vpc = new ec2.Vpc(stack, 'VPC');
-    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
-
-    // THEN
-    expect(() => new apigw.Integration({
-      type: apigw.IntegrationType.HTTP_PROXY,
-      integrationHttpMethod: 'ANY',
-      uri: 'http://example.com',
-      options: {
-        vpcLinkV2: linkV2,
-      },
-    })).toThrow(/'vpcLinkV2' requires 'integrationTarget' to be set/);
   });
 
   test('vpcLinkV2 requires uri', () => {
@@ -216,8 +181,7 @@ describe('integration', () => {
       type: apigw.IntegrationType.HTTP_PROXY,
       integrationHttpMethod: 'ANY',
       options: {
-        vpcLinkV2: linkV2,
-        integrationTarget: nlb,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
       },
     })).toThrow(/'vpcLinkV2' requires 'uri' to be set/);
   });
@@ -236,8 +200,7 @@ describe('integration', () => {
       integrationHttpMethod: 'ANY',
       uri: 'http://example.com',
       options: {
-        vpcLinkV2: linkV2,
-        integrationTarget: nlb,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
       },
     }));
 
@@ -252,7 +215,7 @@ describe('integration', () => {
     });
   });
 
-  test('integrationTarget accepts an imported load balancer', () => {
+  test('vpcLinkV2.integrationTarget accepts an imported load balancer', () => {
     // GIVEN
     const stack = new cdk.Stack();
     const vpc = new ec2.Vpc(stack, 'VPC');
@@ -268,8 +231,7 @@ describe('integration', () => {
       integrationHttpMethod: 'ANY',
       uri: 'http://example.com',
       options: {
-        vpcLinkV2: linkV2,
-        integrationTarget: nlb,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
       },
     }));
 

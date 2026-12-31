@@ -10,6 +10,24 @@ import { ConnectionType, Integration, IntegrationType } from '../integration';
 import type { Method } from '../method';
 
 /**
+ * The load balancer and port of a listener imported into the CDK app.
+ */
+export interface AlbImportedListenerOptions {
+  /**
+   * The Application Load Balancer that owns the listener.
+   *
+   * If the load balancer was imported with a `vpc`, a VPC link is created
+   * automatically unless `vpcLink` is provided.
+   */
+  readonly loadBalancer: elbv2.IApplicationLoadBalancer;
+
+  /**
+   * The port that the listener is listening on.
+   */
+  readonly port: number;
+}
+
+/**
  * Properties for `AlbIntegration`.
  */
 export interface AlbIntegrationProps {
@@ -21,7 +39,7 @@ export interface AlbIntegrationProps {
    *
    * Required when the VPC of the load balancer is not known: for example, a
    * listener added to a load balancer imported without `vpc`, or an imported
-   * listener whose `loadBalancer` was imported without `vpc`.
+   * listener whose `importedListener.loadBalancer` was imported without `vpc`.
    *
    * @default - The VPC link V2 and security group that this `RestApi` already has
    * for the load balancer's VPC are reused, or created if none exist yet; the
@@ -47,19 +65,17 @@ export interface AlbIntegrationProps {
   readonly httpMethod?: string;
 
   /**
-   * The Application Load Balancer that owns the listener.
+   * The load balancer and port of an imported listener.
    *
    * Required when the listener is imported, for example via
    * `ApplicationListener.fromApplicationListenerAttributes` or
-   * `ApplicationListener.fromLookup`. Not needed for listeners created in the
-   * same CDK app; if specified, it must be the listener's own load balancer.
-   *
-   * If the load balancer was imported with a `vpc`, a VPC link is created
-   * automatically unless `vpcLink` is provided.
+   * `ApplicationListener.fromLookup`, because neither can be read from an
+   * imported listener. Not needed for listeners created in the same CDK app;
+   * if specified, it must match the listener.
    *
    * @default - Derived from the listener.
    */
-  readonly loadBalancer?: elbv2.IApplicationLoadBalancer;
+  readonly importedListener?: AlbImportedListenerOptions;
 
   /**
    * The DNS name used in the integration URI to reach the load balancer.
@@ -76,16 +92,6 @@ export interface AlbIntegrationProps {
    * @default - The load balancer's DNS name.
    */
   readonly loadBalancerDnsName?: string;
-
-  /**
-   * The port that the listener is listening on.
-   *
-   * Required when the listener is imported. Not needed for listeners created in
-   * the same CDK app; if specified, it must match the listener's port.
-   *
-   * @default - Derived from the listener.
-   */
-  readonly port?: number;
 
   /**
    * The URI scheme used to talk to the listener.
@@ -109,8 +115,8 @@ export interface AlbIntegrationProps {
   /**
    * Integration options, such as request/response mapping, content handling, etc.
    *
-   * `connectionType`, `vpcLink`, `vpcLinkV2` and `integrationTarget` are configured by
-   * the integration and must not be specified here.
+   * `connectionType`, `vpcLink` and `vpcLinkV2` are configured by the integration
+   * and must not be specified here.
    *
    * @default - No additional options
    */
@@ -140,10 +146,10 @@ export class AlbIntegration extends Integration {
    */
   constructor(listener: elbv2.IApplicationListener, props: AlbIntegrationProps = {}) {
     const options = props.options ?? {};
-    if (options.vpcLink !== undefined || options.vpcLinkV2 !== undefined || options.integrationTarget !== undefined) {
+    if (options.vpcLink !== undefined || options.vpcLinkV2 !== undefined) {
       throw new UnscopedValidationError(
         lit`AlbIntegrationReservedOptions`,
-        '\'options.vpcLink\', \'options.vpcLinkV2\' and \'options.integrationTarget\' cannot be specified for AlbIntegration; use the \'vpcLink\' prop instead',
+        '\'options.vpcLink\' and \'options.vpcLinkV2\' cannot be specified for AlbIntegration; use the \'vpcLink\' prop instead',
       );
     }
     if (options.connectionType !== undefined && options.connectionType !== ConnectionType.VPC_LINK) {
@@ -175,45 +181,40 @@ export class AlbIntegration extends Integration {
 
     const concrete = asConcreteListener(this.listener);
 
+    const imported = this.albProps.importedListener;
+
     // For a concrete listener, the load balancer and port are derived from the listener itself.
     // Redundant values are accepted, contradictory ones are not.
-    if (concrete) {
-      if (this.albProps.loadBalancer !== undefined && this.albProps.loadBalancer !== concrete.loadBalancer) {
+    if (concrete && imported) {
+      if (imported.loadBalancer !== concrete.loadBalancer) {
         throw new ValidationError(
           lit`LoadBalancerNotAllowed`,
-          'loadBalancer does not match the load balancer of the Application Listener; omit it for listeners created in the same CDK app',
+          'importedListener.loadBalancer does not match the load balancer of the Application Listener; omit importedListener for listeners created in the same CDK app',
           method,
         );
       }
-      if (this.albProps.port !== undefined && this.albProps.port !== concrete.port
-        && !Token.isUnresolved(this.albProps.port) && !Token.isUnresolved(concrete.port)) {
+      if (imported.port !== concrete.port && !Token.isUnresolved(imported.port) && !Token.isUnresolved(concrete.port)) {
         throw new ValidationError(
           lit`PortNotAllowed`,
-          `port ${this.albProps.port} does not match the Application Listener port ${concrete.port}; omit it for listeners created in the same CDK app`,
+          `importedListener.port ${imported.port} does not match the Application Listener port ${concrete.port}; omit importedListener for listeners created in the same CDK app`,
           method,
         );
       }
     }
 
-    const loadBalancer = concrete?.loadBalancer ?? this.albProps.loadBalancer;
-    if (loadBalancer === undefined) {
+    const target = concrete
+      ? { loadBalancer: concrete.loadBalancer, port: concrete.port }
+      : imported;
+    if (target === undefined) {
       throw new ValidationError(
-        lit`LoadBalancerRequired`,
-        'loadBalancer must be specified when using an imported Application Listener',
+        lit`ImportedListenerRequired`,
+        'importedListener must be specified when using an imported Application Listener',
         method,
       );
     }
+    const { loadBalancer, port } = target;
 
     const dnsName = this.albProps.loadBalancerDnsName ?? loadBalancer.loadBalancerDnsName;
-
-    const port = concrete?.port ?? this.albProps.port;
-    if (port === undefined) {
-      throw new ValidationError(
-        lit`PortRequired`,
-        'port must be specified when using an imported Application Listener',
-        method,
-      );
-    }
 
     const scheme = (this.albProps.protocol ?? concrete?.protocol ?? elbv2.ApplicationProtocol.HTTP).toLowerCase();
 
@@ -254,8 +255,7 @@ export class AlbIntegration extends Integration {
       options: {
         ...bindResult.options,
         connectionType: ConnectionType.VPC_LINK,
-        vpcLinkV2: vpcLink,
-        integrationTarget: loadBalancer,
+        vpcLinkV2: { vpcLink, integrationTarget: loadBalancer },
       },
       deploymentToken,
     };

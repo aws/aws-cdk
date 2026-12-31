@@ -111,6 +111,30 @@ class AlbIntegrationStack extends cdk.Stack {
     this.api.root.addResource('https').addMethod('GET', new apigateway.AlbIntegration(httpsListener, {
       loadBalancerDnsName: props.domainName,
     }));
+
+    // Non-proxy (HTTP) integration through the VPC link V2.
+    this.api.root.addResource('custom').addMethod('GET', new apigateway.AlbIntegration(httpListener, {
+      proxy: false,
+      options: {
+        integrationResponses: [{ statusCode: '200' }],
+      },
+    }), {
+      methodResponses: [{ statusCode: '200' }],
+    });
+
+    // `path` forwards the greedy path parameter to the backend.
+    this.api.root.addResource('items').addResource('{proxy+}').addMethod('GET', new apigateway.AlbIntegration(httpListener, {
+      path: '/{proxy}',
+      options: {
+        requestParameters: {
+          'integration.request.path.proxy': 'method.request.path.proxy',
+        },
+      },
+    }), {
+      requestParameters: {
+        'method.request.path.proxy': true,
+      },
+    });
   }
 }
 
@@ -132,9 +156,9 @@ const integ = new IntegTest(app, 'AlbIntegrationInteg', {
   testCases: [stack],
 });
 
-// API Gateway forwards to the ALB without a path, so Lambda sees `/` for both
-// routes. We only assert the message + method, which proves both listeners are
-// reachable through their respective `AlbIntegration`s.
+// API Gateway forwards to the ALB without a path, so Lambda sees `/` for the
+// first three routes. We assert the message + method, which proves each
+// listener and integration type is reachable through its `AlbIntegration`.
 const expectedBody = {
   message: 'Hello from ALB Integration!',
   method: 'GET',
@@ -145,6 +169,13 @@ integ.assertions.httpApiCall(stack.api.urlForPath('/http')).expect(
 );
 integ.assertions.httpApiCall(stack.api.urlForPath('/https')).expect(
   ExpectedResult.objectLike({ body: expectedBody }),
+);
+integ.assertions.httpApiCall(stack.api.urlForPath('/custom')).expect(
+  ExpectedResult.objectLike({ body: expectedBody }),
+);
+// With `path`, the backend sees the forwarded path.
+integ.assertions.httpApiCall(stack.api.urlForPath('/items/foo/bar')).expect(
+  ExpectedResult.objectLike({ body: { ...expectedBody, path: '/foo/bar' } }),
 );
 
 app.synth();

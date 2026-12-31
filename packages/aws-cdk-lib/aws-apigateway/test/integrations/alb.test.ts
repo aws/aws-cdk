@@ -423,8 +423,15 @@ describe('AlbIntegration', () => {
   describe('rejects options that the integration configures', () => {
     test.each([
       ['vpcLink', (stack: cdk.Stack) => ({ vpcLink: apigateway.VpcLink.fromVpcLinkId(stack, 'V1', 'v1-id') })],
-      ['vpcLinkV2', (stack: cdk.Stack) => ({ vpcLinkV2: apigwv2.VpcLink.fromVpcLinkAttributes(stack, 'V2', { vpcLinkId: 'v2-id', vpc: new ec2.Vpc(stack, 'OtherVpc') }) })],
-      ['integrationTarget', (stack: cdk.Stack) => ({ integrationTarget: elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'OtherAlb', { loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/other/abc', securityGroupId: 'sg-12345678' }) })],
+      ['vpcLinkV2', (stack: cdk.Stack) => ({
+        vpcLinkV2: {
+          vpcLink: apigwv2.VpcLink.fromVpcLinkAttributes(stack, 'V2', { vpcLinkId: 'v2-id', vpc: new ec2.Vpc(stack, 'OtherVpc') }),
+          integrationTarget: elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'OtherAlb', {
+            loadBalancerArn: 'arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/other/abc',
+            securityGroupId: 'sg-12345678',
+          }),
+        },
+      })],
     ])('fails when options.%s is specified', (_name, makeOptions) => {
       // GIVEN
       const stack = new cdk.Stack();
@@ -434,7 +441,7 @@ describe('AlbIntegration', () => {
 
       // WHEN/THEN
       expect(() => new apigateway.AlbIntegration(listener, { options: makeOptions(stack) }))
-        .toThrow("'options.vpcLink', 'options.vpcLinkV2' and 'options.integrationTarget' cannot be specified for AlbIntegration; use the 'vpcLink' prop instead");
+        .toThrow("'options.vpcLink' and 'options.vpcLinkV2' cannot be specified for AlbIntegration; use the 'vpcLink' prop instead");
     });
 
     test('fails when options.connectionType is INTERNET', () => {
@@ -498,8 +505,8 @@ describe('AlbIntegration', () => {
     });
   });
 
-  describe('concrete listener with loadBalancer, port or loadBalancerDnsName', () => {
-    test('fails when loadBalancer is not the load balancer of the listener', () => {
+  describe('concrete listener with importedListener or loadBalancerDnsName', () => {
+    test('fails when importedListener.loadBalancer is not the load balancer of the listener', () => {
       // GIVEN
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -509,12 +516,12 @@ describe('AlbIntegration', () => {
 
       const api = new apigateway.RestApi(stack, 'Api');
       const integ = new apigateway.AlbIntegration(listener, {
-        loadBalancer: new elbv2.ApplicationLoadBalancer(stack, 'OtherAlb', { vpc }),
+        importedListener: { loadBalancer: new elbv2.ApplicationLoadBalancer(stack, 'OtherAlb', { vpc }), port: 80 },
       });
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('loadBalancer does not match the load balancer of the Application Listener; omit it for listeners created in the same CDK app');
+        .toThrow('importedListener.loadBalancer does not match the load balancer of the Application Listener; omit importedListener for listeners created in the same CDK app');
     });
 
     test('loadBalancerDnsName override is honored on a concrete listener (e.g. Route53 alias for cert alignment)', () => {
@@ -552,7 +559,7 @@ describe('AlbIntegration', () => {
       const api = new apigateway.RestApi(stack, 'Api');
 
       // WHEN
-      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, { loadBalancer: alb, port: 80 }));
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, { importedListener: { loadBalancer: alb, port: 80 } }));
 
       // THEN
       Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
@@ -573,12 +580,40 @@ describe('AlbIntegration', () => {
 
       const api = new apigateway.RestApi(stack, 'Api');
       const integ = new apigateway.AlbIntegration(listener, {
-        port: 8080,
+        importedListener: { loadBalancer: alb, port: 8080 },
       });
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('port 8080 does not match the Application Listener port 80; omit it for listeners created in the same CDK app');
+        .toThrow('importedListener.port 8080 does not match the Application Listener port 80; omit importedListener for listeners created in the same CDK app');
+    });
+
+    test('uses the token port of a listener created in the app and does not compare it with importedListener.port', () => {
+      // GIVEN
+      const stack = new cdk.Stack();
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const alb = new elbv2.ApplicationLoadBalancer(stack, 'Alb', { vpc });
+      const port = new cdk.CfnParameter(stack, 'Port', { type: 'Number' });
+      const listener = alb.addListener('Listener', {
+        port: port.valueAsNumber,
+        protocol: elbv2.ApplicationProtocol.HTTP,
+        open: false,
+      });
+      listener.addAction('Default', { action: elbv2.ListenerAction.fixedResponse(200) });
+
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
+        importedListener: { loadBalancer: alb, port: 8080 },
+      }));
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: {
+          Uri: { 'Fn::Join': ['', ['http://', { 'Fn::GetAtt': ['Alb16C2F182', 'DNSName'] }, ':', { Ref: 'Port' }]] },
+        },
+      });
     });
   });
 
@@ -652,7 +687,7 @@ describe('AlbIntegration', () => {
       });
     }
 
-    test('fails when loadBalancer is missing', () => {
+    test('fails when importedListener is missing', () => {
       // GIVEN
       const stack = new cdk.Stack();
       const vpc = new ec2.Vpc(stack, 'Vpc');
@@ -661,29 +696,11 @@ describe('AlbIntegration', () => {
       const api = new apigateway.RestApi(stack, 'Api');
       const integ = new apigateway.AlbIntegration(importListener(stack), {
         vpcLink,
-        port: 80,
       });
 
       // WHEN/THEN
       expect(() => api.root.addMethod('GET', integ))
-        .toThrow('loadBalancer must be specified when using an imported Application Listener');
-    });
-
-    test('fails when port is missing', () => {
-      // GIVEN
-      const stack = new cdk.Stack();
-      const vpc = new ec2.Vpc(stack, 'Vpc');
-      const vpcLink = new apigwv2.VpcLink(stack, 'VpcLink', { vpc });
-
-      const api = new apigateway.RestApi(stack, 'Api');
-      const integ = new apigateway.AlbIntegration(importListener(stack), {
-        vpcLink,
-        loadBalancer: importAlb(stack),
-      });
-
-      // WHEN/THEN
-      expect(() => api.root.addMethod('GET', integ))
-        .toThrow('port must be specified when using an imported Application Listener');
+        .toThrow('importedListener must be specified when using an imported Application Listener');
     });
 
     test('fails when neither vpcLink nor the VPC of the load balancer is available', () => {
@@ -692,8 +709,7 @@ describe('AlbIntegration', () => {
 
       const api = new apigateway.RestApi(stack, 'Api');
       const integ = new apigateway.AlbIntegration(importListener(stack), {
-        loadBalancer: importAlb(stack),
-        port: 80,
+        importedListener: { loadBalancer: importAlb(stack), port: 80 },
       });
 
       // WHEN/THEN
@@ -712,8 +728,7 @@ describe('AlbIntegration', () => {
       // WHEN
       api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
         vpcLink,
-        loadBalancer: importAlb(stack),
-        port: 80,
+        importedListener: { loadBalancer: importAlb(stack), port: 80 },
       }));
 
       // THEN
@@ -737,8 +752,7 @@ describe('AlbIntegration', () => {
 
       // WHEN
       api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
-        loadBalancer: importAlb(stack, vpc),
-        port: 8080,
+        importedListener: { loadBalancer: importAlb(stack, vpc), port: 8080 },
       }));
 
       // THEN
@@ -767,9 +781,8 @@ describe('AlbIntegration', () => {
 
       // WHEN
       api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
-        loadBalancer: importAlb(stack, vpc),
+        importedListener: { loadBalancer: importAlb(stack, vpc), port: 80 },
         loadBalancerDnsName: 'alias.example.com',
-        port: 80,
       }));
 
       // THEN
@@ -790,8 +803,7 @@ describe('AlbIntegration', () => {
 
       // WHEN
       api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
-        loadBalancer: importAlb(stack, vpc),
-        port: port.valueAsNumber,
+        importedListener: { loadBalancer: importAlb(stack, vpc), port: port.valueAsNumber },
       }));
 
       // THEN
@@ -818,9 +830,8 @@ describe('AlbIntegration', () => {
 
         // WHEN
         api.root.addMethod('GET', new apigateway.AlbIntegration(importListener(stack), {
-          loadBalancer: importAlbWithoutDnsName(stack),
+          importedListener: { loadBalancer: importAlbWithoutDnsName(stack), port: 80 },
           loadBalancerDnsName: 'alias.example.com',
-          port: 80,
         }));
 
         // THEN
@@ -834,12 +845,38 @@ describe('AlbIntegration', () => {
         const stack = new cdk.Stack();
         const api = new apigateway.RestApi(stack, 'Api');
         const integ = new apigateway.AlbIntegration(importListener(stack), {
-          loadBalancer: importAlbWithoutDnsName(stack),
-          port: 80,
+          importedListener: { loadBalancer: importAlbWithoutDnsName(stack), port: 80 },
         });
 
         // WHEN/THEN
         expect(() => api.root.addMethod('GET', integ)).toThrow(/'loadBalancerDnsName' was not provided/);
+      });
+    });
+
+    test('works with a listener from ApplicationListener.fromLookup', () => {
+      // GIVEN
+      const stack = new cdk.Stack(undefined, 'Stack', { env: { account: '123456789012', region: 'us-east-1' } });
+      const vpc = new ec2.Vpc(stack, 'Vpc');
+      const listener = elbv2.ApplicationListener.fromLookup(stack, 'LookedUpListener', {
+        listenerArn: LISTENER_ARN,
+      });
+
+      const api = new apigateway.RestApi(stack, 'Api');
+
+      // WHEN
+      api.root.addMethod('GET', new apigateway.AlbIntegration(listener, {
+        importedListener: { loadBalancer: importAlb(stack, vpc), port: 80 },
+      }));
+
+      // THEN
+      const template = Template.fromStack(stack);
+      template.resourceCountIs('AWS::ApiGatewayV2::VpcLink', 1);
+      template.hasResourceProperties('AWS::ApiGateway::Method', {
+        Integration: {
+          ConnectionType: 'VPC_LINK',
+          IntegrationTarget: ALB_ARN,
+          Uri: 'http://my-alb.example.com:80',
+        },
       });
     });
 
@@ -853,12 +890,14 @@ describe('AlbIntegration', () => {
       const method = new apigateway.RestApi(stack, 'Api').root.addMethod('GET');
       const integ = new apigateway.AlbIntegration(importListener(stack), {
         vpcLink: apigwv2.VpcLink.fromVpcLinkAttributes(stack, 'VpcLink', { vpcLinkId: 'vpclink-id', vpc }),
-        loadBalancer: elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
-          loadBalancerArn,
-          securityGroupId: 'sg-12345678',
-          loadBalancerDnsName: 'my-alb.example.com',
-        }),
-        port: 80,
+        importedListener: {
+          loadBalancer: elbv2.ApplicationLoadBalancer.fromApplicationLoadBalancerAttributes(stack, 'ImportedAlb', {
+            loadBalancerArn,
+            securityGroupId: 'sg-12345678',
+            loadBalancerDnsName: 'my-alb.example.com',
+          }),
+          port: 80,
+        },
       });
 
       // THEN
