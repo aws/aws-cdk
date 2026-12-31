@@ -25,31 +25,17 @@ describe('utils', () => {
     });
   });
 
-  describe('resolveLinkTarget', () => {
-    test('an absolute link target is resolved as-is', () => {
-      const realPath = path.join('source', 'root', 'link');
-      const linkTarget = path.resolve(path.join('somewhere', 'else', 'referent'));
-
-      expect(util.resolveLinkTarget(realPath, linkTarget)).toEqual(path.resolve(linkTarget));
-    });
-
-    test('a relative link target is resolved against the directory of the link', () => {
-      const realPath = path.join('source', 'root', 'link');
-      const linkTarget = 'referent';
-
-      // Resolved relative to the link's directory ('source/root'), not the cwd.
-      expect(util.resolveLinkTarget(realPath, linkTarget)).toEqual(
-        path.resolve(path.join('source', 'root'), 'referent'),
-      );
-    });
-
-    test('a relative link target with parent segments is normalized', () => {
-      const realPath = path.join('source', 'root', 'nested', 'link');
-      const linkTarget = path.join('..', 'sibling', 'referent');
-
-      expect(util.resolveLinkTarget(realPath, linkTarget)).toEqual(
-        path.resolve(path.join('source', 'root', 'sibling', 'referent')),
-      );
+  describe('resolveSymlinks', () => {
+    test('falls back to fs.realpathSync where the native call does not work', () => {
+      // Windows RAM and virtual disks fail the native call with EISDIR
+      const native = jest.spyOn(fs.realpathSync, 'native').mockImplementation(() => {
+        throw Object.assign(new Error('EISDIR: illegal operation on a directory'), { code: 'EISDIR' });
+      });
+      try {
+        expect(util.resolveSymlinks(os.tmpdir())).toEqual(fs.realpathSync(os.tmpdir()));
+      } finally {
+        native.mockRestore();
+      }
     });
   });
 
@@ -225,6 +211,65 @@ describe('utils', () => {
 
         expect(walked.files).toEqual(['file.txt']);
         expect(walked.symlinks).toEqual([`via-alias => ${path.join(tmp, 'alias', 'file.txt')}`]);
+      });
+
+      test.each([
+        ['a relative', () => 'up/../outside/referent.txt'],
+        // Joined by hand, because path.join would cancel out 'up/..'
+        ['an absolute', () => [root, 'up', '..', 'outside', 'referent.txt'].join(path.sep)],
+      ])('makes %s link external when a parent segment after it leaves the tree', (_, linkText) => {
+        // '<root>/up' points at the root, so 'up/..' is the root's parent, not the root as
+        // cancelling 'up/..' in the link text would suggest
+        const linkTarget = linkText();
+        fs.symlinkSync('.', path.join(root, 'up'));
+        fs.symlinkSync(linkTarget, path.join(root, 'chained'));
+
+        expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
+          `chained => ${linkTarget} (external)`,
+          'up => .',
+        ]);
+        expect(() => record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL })).toThrow(FORBIDDEN_SYMLINK);
+        expect(record({ follow: SymlinkFollowMode.EXTERNAL }).files).toEqual(['chained']);
+      });
+
+      test.each(Object.values(SymlinkFollowMode))('keeps a link through a missing directory as an internal link under %s', (follow) => {
+        // The filesystem cannot resolve 'missing', so the link points at nothing and is
+        // classified by its normalized text
+        fs.symlinkSync('missing/../file.txt', path.join(root, 'through-missing'));
+
+        expect(record({ follow }).symlinks).toEqual(['through-missing => missing/../file.txt']);
+      });
+
+      test('makes a link through a missing directory external when its normalized text leaves the tree', () => {
+        fs.symlinkSync('missing/../../outside/referent.txt', path.join(root, 'through-missing'));
+
+        expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
+          'through-missing => missing/../../outside/referent.txt (external)',
+        ]);
+      });
+
+      test('makes a link through a missing directory external when a symlink before it leaves the tree', () => {
+        // 'up/..' is the root's parent, where 'sub' does not exist. Cancelling 'up/..' as text
+        // would instead reach '<root>/sub', which does.
+        fs.symlinkSync('.', path.join(root, 'up'));
+        fs.mkdirSync(path.join(root, 'sub'));
+        fs.symlinkSync('up/../sub/file.txt', path.join(root, 'chained-missing'));
+
+        expect(record({ follow: SymlinkFollowMode.NEVER }).symlinks).toEqual([
+          'chained-missing => up/../sub/file.txt (external)',
+          'up => .',
+        ]);
+      });
+
+      test('keeps a link into a missing directory internal when the root is reached through a symlink', () => {
+        // The walk reads the tree through '<tmp>/alias', while the root it compares against is
+        // the real '<root>'
+        fs.symlinkSync(root, path.join(tmp, 'alias'));
+        fs.symlinkSync('missing/file.txt', path.join(root, 'into-missing'));
+
+        expect(record({ follow: SymlinkFollowMode.BLOCK_EXTERNAL }, path.join(tmp, 'alias')).symlinks).toEqual([
+          'into-missing => missing/file.txt',
+        ]);
       });
     });
 
