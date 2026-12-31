@@ -1,0 +1,132 @@
+{
+  "/integ-connect-flow-lambda-and-modules": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-connect-flow-lambda-and-modules.template.json"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Instance": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Instance"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "runtime": "*",
+        "handler": "*",
+        "code": "*"
+      }
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUpAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LookUpAssociation"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Module": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Module"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Target": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Target"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/QueueFlow": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "QueueFlow"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Main": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Main"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/ServiceRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "managedPolicies": [
+          {
+            "managedPolicyArn": "*"
+          }
+        ]
+      }
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LookUpF44195B6"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "logGroupName": "*"
+      }
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/InvokedByConnect": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LookUpInvokedByConnect4847582B"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Exports/Output{\"Fn::GetAtt\":[\"Instance\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttInstanceArn528840A0"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Exports/Output{\"Fn::GetAtt\":[\"Main\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttMainContactFlowArnDFF9C963"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/Exports/Output{\"Fn::GetAtt\":[\"Module\",\"ContactFlowModuleArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttModuleContactFlowModuleArn41BD632F"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/ServiceRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LookUpServiceRoleF2E9C951"
+    }
+  ],
+  "/integ-connect-flow-lambda-and-modules/LookUp/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "LookUpLogGroup05E23FD5"
+    }
+  ]
+}

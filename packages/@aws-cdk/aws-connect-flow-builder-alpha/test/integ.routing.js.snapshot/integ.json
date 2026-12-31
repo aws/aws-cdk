@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "connect-flow-routing/DefaultTest": {
+      "stacks": [
+        "integ-connect-flow-routing"
+      ],
+      "assertionStack": "connect-flow-routing/DefaultTest/DeployAssert",
+      "assertionStackName": "connectflowroutingDefaultTestDeployAssertFFA50CCE"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

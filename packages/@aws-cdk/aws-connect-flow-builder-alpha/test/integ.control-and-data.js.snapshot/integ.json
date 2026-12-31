@@ -1,0 +1,14 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "connect-flow-control-and-data/DefaultTest": {
+      "stacks": [
+        "integ-connect-flow-control-and-data"
+      ],
+      "assertionStack": "connect-flow-control-and-data/DefaultTest/DeployAssert",
+      "assertionStackName": "connectflowcontrolanddataDefaultTestDeployAssertF98E87B6"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

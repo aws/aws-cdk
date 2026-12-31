@@ -1,0 +1,68 @@
+{
+  "/integ-connect-flow-routing": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-connect-flow-routing.template.json"
+    }
+  ],
+  "/integ-connect-flow-routing/Instance": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Instance"
+    }
+  ],
+  "/integ-connect-flow-routing/Hours": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Hours"
+    }
+  ],
+  "/integ-connect-flow-routing/Queue": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Queue"
+    }
+  ],
+  "/integ-connect-flow-routing/Inbound": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Inbound"
+    }
+  ],
+  "/integ-connect-flow-routing/QueueFlow": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "QueueFlow"
+    }
+  ],
+  "/integ-connect-flow-routing/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-routing/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-routing/Exports/Output{\"Fn::GetAtt\":[\"Instance\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttInstanceArn528840A0"
+    }
+  ],
+  "/integ-connect-flow-routing/Exports/Output{\"Fn::GetAtt\":[\"Inbound\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttInboundContactFlowArn6F54DB40"
+    }
+  ],
+  "/integ-connect-flow-routing/Exports/Output{\"Fn::GetAtt\":[\"QueueFlow\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttQueueFlowContactFlowArnAB02E029"
+    }
+  ]
+}

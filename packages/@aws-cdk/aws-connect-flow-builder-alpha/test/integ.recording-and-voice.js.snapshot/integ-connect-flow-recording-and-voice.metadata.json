@@ -1,0 +1,44 @@
+{
+  "/integ-connect-flow-recording-and-voice": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "integ-connect-flow-recording-and-voice.template.json"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/Instance": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Instance"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/Flow": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Flow"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/Exports/Output{\"Fn::GetAtt\":[\"Instance\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttInstanceArn528840A0"
+    }
+  ],
+  "/integ-connect-flow-recording-and-voice/Exports/Output{\"Fn::GetAtt\":[\"Flow\",\"ContactFlowArn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttFlowContactFlowArnD8F1F11F"
+    }
+  ]
+}
