@@ -2021,6 +2021,40 @@ describe('stack', () => {
     expect(() => child1.addStackDependency(child2)).toThrow("'Parent/Child2' depends on");
   });
 
+  test('addStackDependency handles many layers of stacks that each depend on the entire previous layer', () => {
+    const app = new App();
+    // 2^30 paths lead from the last layer to the first one
+    const layers: Stack[][] = [];
+    for (let layer = 0; layer < 30; layer++) {
+      const stacks = ['A', 'B'].map((name) => new Stack(app, `Layer${layer}${name}`));
+      for (const stack of stacks) {
+        for (const previous of layers.at(-1) ?? []) {
+          stack.addStackDependency(previous);
+        }
+      }
+      layers.push(stacks);
+    }
+
+    const [first] = layers[0];
+    const [last] = layers.at(-1)!;
+    // Not a cycle, so the whole graph is searched
+    expect(() => new Stack(app, 'Independent').addStackDependency(last)).not.toThrow();
+    expect(() => first.addStackDependency(last)).toThrow("'Layer29A' depends on 'Layer0A'");
+  });
+
+  test('addStackDependency finds a cycle behind a stack that is reachable in several ways', () => {
+    const app = new App();
+    const [top, left, right, shared, bottom] = ['Top', 'Left', 'Right', 'Shared', 'Bottom'].map((id) => new Stack(app, id));
+    top.addStackDependency(left, 'top-left');
+    top.addStackDependency(right, 'top-right');
+    left.addStackDependency(shared, 'left-shared');
+    right.addStackDependency(shared, 'right-shared');
+    right.addStackDependency(bottom, 'right-bottom');
+
+    expect(() => bottom.addStackDependency(top, 'bottom-top'))
+      .toThrow("'Top' depends on 'Bottom' (top-right, right-bottom). Adding this dependency (bottom-top) would create a cyclic reference.");
+  });
+
   test('addStackDependency handles duplicate dependency reasons', () => {
     const app = makeCrossStackApp({ '@aws-cdk/core:stackRelativeExports': true, [cxapi.NEW_STYLE_STACK_SYNTHESIS_CONTEXT]: false });
     const parent = new Stack(app, 'Parent');

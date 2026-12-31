@@ -1456,11 +1456,17 @@ export class Stack extends Construct implements ITaggable {
    *
    * Returns the list of reasons on the dependency path, or undefined
    * if there is no dependency.
+   *
+   * `visited` holds the stacks already searched. Without it, a stack is searched
+   * once for every path that leads to it, which is exponential in the length of
+   * the dependency chain.
    */
-  private stackDependencyReasons(other: Stack): StackDependencyReason[] | undefined {
+  private stackDependencyReasons(other: Stack, visited = new Set<Stack>()): StackDependencyReason[] | undefined {
     if (this === other) { return []; }
+    if (visited.has(this)) { return undefined; }
+    visited.add(this);
     for (const dep of Object.values(this._stackDependencies)) {
-      const ret = dep.stack.stackDependencyReasons(other);
+      const ret = dep.stack.stackDependencyReasons(other, visited);
       if (ret !== undefined) {
         return [...dep.reasons, ...ret];
       }
