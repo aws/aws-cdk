@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "NlbFargateServiceContainerOptionsTest/DefaultTest": {
+      "stacks": [
+        "aws-ecs-integ-nlb-fargate-container-options"
+      ],
+      "assertionStack": "NlbFargateServiceContainerOptionsTest/DefaultTest/DeployAssert",
+      "assertionStackName": "NlbFargateServiceContainerOptionsTestDefaultTestDeployAssert6C9568DC"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1153.0"
+}

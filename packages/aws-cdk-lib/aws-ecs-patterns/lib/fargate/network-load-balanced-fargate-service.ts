@@ -66,6 +66,8 @@ export class NetworkLoadBalancedFargateService extends NetworkLoadBalancedServic
 
     if (props.taskDefinition && props.taskImageOptions) {
       throw new ValidationError(lit`SpecifyTaskDefinitionImage`, 'You must specify either a taskDefinition or an image, not both.', this);
+    } else if (props.taskDefinition && props.healthCheck) {
+      throw new ValidationError(lit`HealthCheckWithTaskDefinition`, 'healthCheck cannot be used together with taskDefinition, set the health check on the container of the task definition instead', this);
     } else if (props.taskDefinition) {
       this.taskDefinition = props.taskDefinition;
     } else if (props.taskImageOptions) {
@@ -87,10 +89,13 @@ export class NetworkLoadBalancedFargateService extends NetworkLoadBalancedServic
       const containerName = taskImageOptions.containerName ?? 'web';
       const container = this.taskDefinition.addContainer(containerName, {
         image: taskImageOptions.image,
+        healthCheck: props.healthCheck,
         logging: logDriver,
         environment: taskImageOptions.environment,
         secrets: taskImageOptions.secrets,
         dockerLabels: taskImageOptions.dockerLabels,
+        command: taskImageOptions.command,
+        entryPoint: taskImageOptions.entryPoint,
       });
       container.addPortMappings({
         containerPort: taskImageOptions.containerPort || 80,

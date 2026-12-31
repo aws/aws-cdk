@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "ffacfd3c2e8499683a24a06c25e5c55a516b9d1deeccdffb981aa45906a36b59": {
+      "source": {
+        "path": "asset.ffacfd3c2e8499683a24a06c25e5c55a516b9d1deeccdffb981aa45906a36b59.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-c06f39af": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "ffacfd3c2e8499683a24a06c25e5c55a516b9d1deeccdffb981aa45906a36b59.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "eb6d1c9d682dc9b76e2ec43c923082745de80ed5834dc4fbd9e11ac09229517b": {
+      "displayName": "NlbEc2ServiceContainerOptionsTestDefaultTestDeployAssert11C09567 Template",
+      "source": {
+        "path": "NlbEc2ServiceContainerOptionsTestDefaultTestDeployAssert11C09567.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ef9d7994": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "eb6d1c9d682dc9b76e2ec43c923082745de80ed5834dc4fbd9e11ac09229517b.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

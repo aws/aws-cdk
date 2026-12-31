@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "NlbEc2ServiceContainerOptionsTest/DefaultTest": {
+      "stacks": [
+        "aws-ecs-integ-nlb-ec2-container-options"
+      ],
+      "assertionStack": "NlbEc2ServiceContainerOptionsTest/DefaultTest/DeployAssert",
+      "assertionStackName": "NlbEc2ServiceContainerOptionsTestDefaultTestDeployAssert11C09567"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1153.0"
+}

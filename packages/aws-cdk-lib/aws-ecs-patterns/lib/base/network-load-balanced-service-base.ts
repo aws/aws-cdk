@@ -2,7 +2,7 @@ import { Construct } from 'constructs';
 import type { IVpc } from '../../../aws-ec2';
 import type {
   BaseService, CloudMapOptions, ContainerImage, DeploymentController, DeploymentCircuitBreaker,
-  ICluster, LogDriver, PropagatedTagSource, Secret, CapacityProviderStrategy,
+  HealthCheck, ICluster, LogDriver, PropagatedTagSource, Secret, CapacityProviderStrategy,
 } from '../../../aws-ecs';
 import {
   AwsLogDriver, Cluster,
@@ -101,7 +101,7 @@ export interface NetworkLoadBalancedServiceBaseProps {
 
   /**
    * The period of time, in seconds, that the Amazon ECS service scheduler ignores unhealthy
-   * Elastic Load Balancing target health checks after a task has first started.
+   * Elastic Load Balancing target health checks and container health checks after a task has first started.
    *
    * @default - defaults to 60 seconds if at least one load balancer is in-use and it is not already set
    */
@@ -224,6 +224,26 @@ export interface NetworkLoadBalancedServiceBaseProps {
    * @default IpAddressType.IPV4
    */
   readonly ipAddressType?: IpAddressType;
+
+  /**
+   * The health check command and associated configuration parameters for the container.
+   *
+   * Amazon ECS runs this command inside the container, so the tools that it uses, like `curl`,
+   * must be part of the container image. Amazon ECS ignores a `HEALTHCHECK` in the Dockerfile,
+   * so you have to define the health check here.
+   *
+   * This is a different check than the health check of the target group, which the load balancer
+   * runs from the outside and which you configure with `targetGroup.configureHealthCheck()`.
+   * Amazon ECS replaces a task if one of the two fails. The `healthCheckGracePeriod` applies to both checks.
+   *
+   * You cannot use this property together with your own `taskDefinition`. In this case, set the
+   * health check on the container of the task definition.
+   *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/healthcheck.html
+   *
+   * @default - no container health check
+   */
+  readonly healthCheck?: HealthCheck;
 }
 
 export interface NetworkLoadBalancedTaskImageOptions {
@@ -312,6 +332,36 @@ export interface NetworkLoadBalancedTaskImageOptions {
    * @default - No labels.
    */
   readonly dockerLabels?: { [key: string]: string };
+
+  /**
+   * The entry point that's passed to the container.
+   *
+   * This parameter maps to `Entrypoint` in the [Create a container](https://docs.docker.com/engine/api/v1.38/#operation/ContainerCreate) section
+   * of the [Docker Remote API](https://docs.docker.com/engine/api/v1.38/) and the `--entrypoint` option to
+   * [docker run](https://docs.docker.com/engine/reference/commandline/run/).
+   *
+   * For more information about the Docker `ENTRYPOINT` parameter, see https://docs.docker.com/engine/reference/builder/#entrypoint.
+   *
+   * If you set `entryPoint`, the `CMD` of the container image is not used anymore. Set `command` as well if you still need it.
+   *
+   * @see https://docs.docker.com/engine/containers/run/#default-entrypoint
+   *
+   * @default - the entry point defined in the container image
+   */
+  readonly entryPoint?: string[];
+
+  /**
+   * The command that's passed to the container. If there are multiple arguments, make sure that each argument is a separated string in the array.
+   *
+   * This parameter maps to `Cmd` in the [Create a container](https://docs.docker.com/engine/api/v1.38/#operation/ContainerCreate) section
+   * of the [Docker Remote API](https://docs.docker.com/engine/api/v1.38/) and the `COMMAND` parameter to
+   * [docker run](https://docs.docker.com/engine/reference/commandline/run/).
+   *
+   * For more information about the Docker `CMD` parameter, see https://docs.docker.com/engine/reference/builder/#cmd.
+   *
+   * @default - the command defined in the container image, or no command if `entryPoint` is set
+   */
+  readonly command?: string[];
 }
 
 /**

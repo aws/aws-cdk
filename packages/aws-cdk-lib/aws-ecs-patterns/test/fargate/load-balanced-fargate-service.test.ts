@@ -1824,6 +1824,110 @@ describe('ApplicationLoadBalancedFargateService', () => {
 });
 
 describe('NetworkLoadBalancedFargateService', () => {
+  test('setting command and entryPoint for taskImageOptions', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    acknowledgeTestValidationRules(stack);
+
+    // WHEN
+    new ecsPatterns.NetworkLoadBalancedFargateService(stack, 'Service', {
+      taskImageOptions: {
+        image: ecs.ContainerImage.fromRegistry('/aws/aws-example-app'),
+        entryPoint: ['sh', '-c'],
+        command: ['./app/bin/start.sh --foo'],
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: [
+        Match.objectLike({
+          Image: '/aws/aws-example-app',
+          EntryPoint: ['sh', '-c'],
+          Command: ['./app/bin/start.sh --foo'],
+        }),
+      ],
+    });
+  });
+
+  test('command, entryPoint and healthCheck are not rendered by default', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    acknowledgeTestValidationRules(stack);
+
+    // WHEN
+    new ecsPatterns.NetworkLoadBalancedFargateService(stack, 'Service', {
+      taskImageOptions: {
+        image: ecs.ContainerImage.fromRegistry('/aws/aws-example-app'),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: [
+        Match.objectLike({
+          EntryPoint: Match.absent(),
+          Command: Match.absent(),
+          HealthCheck: Match.absent(),
+        }),
+      ],
+    });
+  });
+
+  test('setting healthCheck works', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    acknowledgeTestValidationRules(stack);
+
+    // WHEN
+    new ecsPatterns.NetworkLoadBalancedFargateService(stack, 'Service', {
+      taskImageOptions: {
+        image: ecs.ContainerImage.fromRegistry('/aws/aws-example-app'),
+      },
+      healthCheck: {
+        command: ['CMD-SHELL', 'curl -f http://localhost/ || exit 1'],
+        interval: cdk.Duration.minutes(1),
+        retries: 5,
+        startPeriod: cdk.Duration.minutes(1),
+        timeout: cdk.Duration.minutes(1),
+      },
+    });
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: Match.arrayWith([
+        Match.objectLike({
+          HealthCheck: {
+            Command: ['CMD-SHELL', 'curl -f http://localhost/ || exit 1'],
+            Interval: 60,
+            Retries: 5,
+            StartPeriod: 60,
+            Timeout: 60,
+          },
+        }),
+      ]),
+    });
+  });
+
+  test('fails if healthCheck is used together with a taskDefinition', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    acknowledgeTestValidationRules(stack);
+    const taskDefinition = new ecs.FargateTaskDefinition(stack, 'TaskDef');
+    taskDefinition.addContainer('web', {
+      image: ecs.ContainerImage.fromRegistry('/aws/aws-example-app'),
+      portMappings: [{ containerPort: 80 }],
+    });
+
+    // THEN
+    expect(() => new ecsPatterns.NetworkLoadBalancedFargateService(stack, 'Service', {
+      taskDefinition,
+      healthCheck: {
+        command: ['CMD-SHELL', 'curl -f http://localhost/ || exit 1'],
+      },
+    })).toThrow('healthCheck cannot be used together with taskDefinition, set the health check on the container of the task definition instead');
+  });
+
   test('setting loadBalancerType to Network creates an NLB Public', () => {
     // GIVEN
     const stack = new cdk.Stack();

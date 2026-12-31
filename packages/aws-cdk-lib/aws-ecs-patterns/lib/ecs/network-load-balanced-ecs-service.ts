@@ -104,6 +104,8 @@ export class NetworkLoadBalancedEc2Service extends NetworkLoadBalancedServiceBas
 
     if (props.taskDefinition && props.taskImageOptions) {
       throw new ValidationError(lit`SpecifyTaskDefinitionImage`, 'You must specify either a taskDefinition or an image, not both.', this);
+    } else if (props.taskDefinition && props.healthCheck) {
+      throw new ValidationError(lit`HealthCheckWithTaskDefinition`, 'healthCheck cannot be used together with taskDefinition, set the health check on the container of the task definition instead', this);
     } else if (props.taskDefinition) {
       this.taskDefinition = props.taskDefinition;
     } else if (props.taskImageOptions) {
@@ -121,6 +123,7 @@ export class NetworkLoadBalancedEc2Service extends NetworkLoadBalancedServiceBas
       const containerName = taskImageOptions.containerName ?? 'web';
       const container = this.taskDefinition.addContainer(containerName, {
         image: taskImageOptions.image,
+        healthCheck: props.healthCheck,
         cpu: props.cpu,
         memoryLimitMiB: props.memoryLimitMiB,
         memoryReservationMiB: props.memoryReservationMiB,
@@ -128,6 +131,8 @@ export class NetworkLoadBalancedEc2Service extends NetworkLoadBalancedServiceBas
         secrets: taskImageOptions.secrets,
         logging: logDriver,
         dockerLabels: taskImageOptions.dockerLabels,
+        command: taskImageOptions.command,
+        entryPoint: taskImageOptions.entryPoint,
       });
       container.addPortMappings({
         containerPort: taskImageOptions.containerPort || 80,
