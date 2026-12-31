@@ -178,6 +178,18 @@ bucket.grantReadWrite(myLambda);
 Will give the Lambda's execution role permissions to read and write
 from the bucket.
 
+When you import a bucket with `Bucket.fromBucketName`, `Bucket.fromBucketArn`, or
+`Bucket.fromBucketAttributes`, CDK does not automatically create a bucket policy.
+For example, `bucket.grantRead(role)` can add permissions to a mutable IAM role
+in the same account. A CloudFront origin access identity (OAI) has no IAM
+identity policy, so it needs a grant in the bucket policy.
+
+If you call `bucket.grantRead(oai)` on the imported bucket, synthesis can
+succeed without adding any permissions. Grant the OAI access where you manage
+the bucket policy. If another CDK stack owns the bucket, check that stack's
+`cdk synth` output for an `AWS::S3::BucketPolicy` statement that allows the
+OAI to call `s3:GetObject` on the objects it needs.
+
 ### Understanding "grant" Methods
 
 The S3 construct library provides several grant methods for `IBucketRef` instances, which can
