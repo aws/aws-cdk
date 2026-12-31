@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "LatestRevision/DefaultTest": {
+      "stacks": [
+        "alb-fargate-task-revision"
+      ],
+      "assertionStack": "LatestRevision/DefaultTest/DeployAssert",
+      "assertionStackName": "LatestRevisionDefaultTestDeployAssert97ED99D4"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

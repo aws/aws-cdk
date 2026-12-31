@@ -422,6 +422,42 @@ const loadBalancedFargateService = new ecsPatterns.ApplicationLoadBalancedFargat
 });
 ```
 
+### Select a task definition revision for ApplicationLoadBalancedFargateService
+
+By default, the ECS deployment controller uses the task definition revision created by
+CloudFormation. Use `taskDefinitionRevision` to select a specific revision with
+`ecs.TaskDefinitionRevision.of(3)` or the latest active revision with
+`ecs.TaskDefinitionRevision.LATEST`.
+
+When switching an existing service to CodeDeploy, the service's `TaskDefinition` property
+can change from a CloudFormation reference to a family name. To separate that change
+from the controller update, first set `taskDefinitionRevision` on the existing service
+while keeping the ECS controller and the same task definition.
+
+```ts
+declare const cluster: ecs.Cluster;
+declare const taskDefinition: ecs.FargateTaskDefinition;
+
+new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Service', {
+  cluster,
+  taskDefinition,
+  taskDefinitionRevision: ecs.TaskDefinitionRevision.LATEST,
+});
+```
+
+Before deploying, verify that the latest active revision in the family is the one you
+intend to run. It may have been registered outside this stack. A family name alone
+does not trigger a service update when a new revision is registered.
+
+After the service stabilizes, set `deploymentController` to
+`{ type: ecs.DeploymentControllerType.CODE_DEPLOY }` in a separate update.
+Check that the service's `TaskDefinition` is unchanged in the template diff.
+The pattern only accepts `LATEST` for this option with CodeDeploy.
+
+If you create a deployment group in the same update, verify that its service role
+can describe the ECS service before switching controllers. If group creation fails
+after the controller changes, CloudFormation can also fail to roll back the service.
+
 ### Set capacityProviderStrategies for ApplicationLoadBalancedFargateService
 
 ```ts

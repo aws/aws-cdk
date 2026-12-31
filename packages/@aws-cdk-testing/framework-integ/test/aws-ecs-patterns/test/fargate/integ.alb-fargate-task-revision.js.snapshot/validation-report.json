@@ -1,0 +1,67 @@
+{
+  "version": "55.0.0",
+  "title": "Validation Report",
+  "pluginReports": [
+    {
+      "pluginName": "CloudFormation Validate",
+      "pluginVersion": "1.17.1",
+      "conclusion": "success",
+      "violations": [
+        {
+          "ruleName": "F0001",
+          "description": "Resources: Resources section must exist and be non-empty",
+          "severity": "warning",
+          "ruleMetadata": {
+            "category": "Structure"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "LatestRevision/DefaultTest/DeployAssert",
+              "constructFqn": "aws-cdk-lib.Stack",
+              "libraryVersion": "2.279.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pluginName": "Construct Annotations",
+      "conclusion": "success",
+      "metadata": {
+        "cdk:annotations": "true"
+      },
+      "violations": [
+        {
+          "ruleName": "Annotation::@aws-cdk/aws-ecs:shouldUseCircuitBreaker",
+          "description": "Enable the 'circuitBreaker' property to trigger a quicker deployment failure if tasks are failing to start up (without this setting deployments may take up to 3 hours to fail).",
+          "severity": "warning",
+          "ruleMetadata": {
+            "cdk:annotation": "true"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "alb-fargate-task-revision/Service/Service",
+              "constructFqn": "aws-cdk-lib.aws_ecs.FargateService",
+              "libraryVersion": "2.279.0"
+            }
+          ]
+        },
+        {
+          "ruleName": "Annotation::@aws-cdk/aws-ecs:minHealthyPercent",
+          "description": "minHealthyPercent has not been configured so the default value of 50% is used. The number of running tasks will decrease below the desired count during deployments etc. See https://github.com/aws/aws-cdk/issues/31705",
+          "severity": "warning",
+          "ruleMetadata": {
+            "cdk:annotation": "true"
+          },
+          "violatingConstructs": [
+            {
+              "constructPath": "alb-fargate-task-revision/Service/Service",
+              "constructFqn": "aws-cdk-lib.aws_ecs.FargateService",
+              "libraryVersion": "2.279.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
