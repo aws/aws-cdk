@@ -61,6 +61,29 @@ describe('table privileges', () => {
     });
   });
 
+  it('waits for every created table before granting privileges', () => {
+    const user = new redshift.User(stack, 'User', databaseOptions);
+    const first = new redshift.Table(stack, 'FirstTable', {
+      ...databaseOptions, tableColumns, tableName: 'first_table',
+    });
+    const second = new redshift.Table(stack, 'SecondTable', {
+      ...databaseOptions, tableColumns, tableName: 'second_table',
+    });
+
+    user.addTablePrivileges(first, redshift.TableAction.SELECT);
+    second.grant(user, redshift.TableAction.INSERT);
+
+    const template = Template.fromStack(stack);
+    const findQuery = (handler: string) => template.findResources('Custom::RedshiftDatabaseQuery', {
+      Properties: { handler },
+    });
+    const tableIds = Object.keys(findQuery('table'));
+    expect(tableIds).toHaveLength(2);
+    const privileges = Object.values(findQuery('user-table-privileges'));
+    expect(privileges).toHaveLength(1);
+    expect(privileges[0].DependsOn).toEqual(expect.arrayContaining(tableIds));
+  });
+
   it('table privileges are deduplicated', () => {
     const user = new redshift.User(stack, 'User', databaseOptions);
 
