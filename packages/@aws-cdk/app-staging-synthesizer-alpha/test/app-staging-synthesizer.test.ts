@@ -246,6 +246,7 @@ describe(AppStagingSynthesizer, () => {
         source: {
           packaging: 'zip',
           path: `asset.${assetHash}`,
+          symlinks: 'FOLLOW_INTERNAL_REJECT_EXTERNAL' as cxschema.FileAssetSymlinks,
         },
         destinations: {
           '000000000000-us-east-1-daac07d9': {

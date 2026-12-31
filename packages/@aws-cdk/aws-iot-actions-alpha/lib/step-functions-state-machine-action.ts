@@ -16,7 +16,7 @@ export interface StepFunctionsStateMachineActionProps extends CommonActionProps 
    *
    * @see https://docs.aws.amazon.com/iot/latest/developerguide/stepfunctions-rule-action.html#stepfunctions-rule-action-parameters
    *
-   * @default: None - Step Functions creates a unique name for each state machine execution if one is not provided.
+   * @default None - Step Functions creates a unique name for each state machine execution if one is not provided.
    */
   readonly executionNamePrefix?: string;
 }
@@ -29,8 +29,8 @@ export class StepFunctionsStateMachineAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param stateMachine The Step Functions Start Machine which should be executed.
-   * @param props Optional properties to not use default
+   * @param stateMachine - The Step Functions Start Machine which should be executed.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly stateMachine: stepfunctions.IStateMachine, props?: StepFunctionsStateMachineActionProps) {
     this.executionNamePrefix = props?.executionNamePrefix;

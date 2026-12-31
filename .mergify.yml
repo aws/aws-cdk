@@ -202,7 +202,7 @@ pull_request_rules:
     conditions:
       - author!=dependabot[bot]
       - author!=dependabot-preview[bot]
-      - status-failure=Semantic Pull Request
+      - check-failure=Semantic Pull Request
       - -merged
       - -closed
   - name: automatic merge of Dependabot PRs

@@ -36,9 +36,7 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "timeout": "*",
         "role": "*",
@@ -66,9 +64,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addLayers": [
-          "*"
-        ]
+        "addLayers": []
       }
     },
     {
@@ -77,7 +73,7 @@
     },
     {
       "type": "aws:cdk:is-custom-resource-handler-runtime-family",
-      "data": 2
+      "data": 0
     }
   ],
   "/WebFunctionAllFieldsStack/LogGroup": [
@@ -115,7 +111,27 @@
   "/WebFunctionAllFieldsStack/AllFields": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "timeout": "*",
+        "maxConcurrencyPerEnvironment": "*",
+        "environment": "*",
+        "revisionDescription": "*",
+        "defaultEndpointAuth": "IamAuth",
+        "defaultEndpoint": {
+          "endpointLocation": "*",
+          "endpointName": "*",
+          "endpointDescription": "*",
+          "maxEnvironments": "*",
+          "rateLimit": "*"
+        },
+        "role": "*",
+        "kmsKey": "*",
+        "applicationLogLevel": "INFO",
+        "systemLogLevel": "WARN",
+        "logGroup": "*"
+      }
     }
   ],
   "/WebFunctionAllFieldsStack/BootstrapVersion": [
@@ -174,21 +190,13 @@
       "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
     }
   ],
-  "/WebFunctionAllFieldsStack/DeployCode/AwsCliLayer": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": {}
-    }
-  ],
   "/WebFunctionAllFieldsStack/DeployCode/CustomResourceHandler": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
         "uuid": "*",
         "architecture": "*",
-        "layers": [
-          "*"
-        ],
+        "layers": [],
         "environment": "*",
         "lambdaPurpose": "*",
         "timeout": "*",
@@ -341,7 +349,16 @@
   "/WebFunctionAllFieldsStack/AllFields/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "endpointLocation": "*",
+        "endpointName": "*",
+        "endpointDescription": "*",
+        "maxEnvironments": "*",
+        "rateLimit": "*",
+        "authType": "IamAuth",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionAllFieldsStack/Exports/Output{\"Fn::GetAtt\":[\"AllFieldsEndpoint1B3E2E37\",\"DomainName\"]}": [
@@ -366,12 +383,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "CodeBucketAutoDeleteObjectsCustomResourceA4EDF0CF"
-    }
-  ],
-  "/WebFunctionAllFieldsStack/DeployCode/AwsCliLayer/Resource": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "DeployCodeAwsCliLayerB38BC350"
     }
   ],
   "/WebFunctionAllFieldsStack/DeployCode/Asset1/AssetBucket": [
@@ -454,12 +465,6 @@
     {
       "type": "aws:cdk:logicalId",
       "data": "AllFieldsEndpoint1B3E2E37"
-    }
-  ],
-  "/WebFunctionAllFieldsStack/DeployCode/AwsCliLayer/Code/AssetBucket": [
-    {
-      "type": "aws:cdk:analytics:construct",
-      "data": "*"
     }
   ],
   "/WebFunctionAllFieldsStack/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy/Resource": [

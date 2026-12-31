@@ -281,9 +281,9 @@ export class AuroraEngineVersion {
   /**
    * Create a new AuroraEngineVersion with an arbitrary version.
    *
-   * @param auroraFullVersion the full version string,
+   * @param auroraFullVersion - the full version string,
    *   for example "5.6.mysql_aurora.1.78.3.6"
-   * @param auroraMajorVersion the major version of the engine,
+   * @param auroraMajorVersion - the major version of the engine,
    *   defaults to "5.6"
    */
   public static of(auroraFullVersion: string, auroraMajorVersion?: string): AuroraEngineVersion {
@@ -733,9 +733,9 @@ export class AuroraMysqlEngineVersion {
   /**
    * Create a new AuroraMysqlEngineVersion with an arbitrary version.
    *
-   * @param auroraMysqlFullVersion the full version string,
+   * @param auroraMysqlFullVersion - the full version string,
    *   for example "5.7.mysql_aurora.2.78.3.6"
-   * @param auroraMysqlMajorVersion the major version of the engine,
+   * @param auroraMysqlMajorVersion - the major version of the engine,
    *   defaults to "5.7"
    */
   public static of(auroraMysqlFullVersion: string, auroraMysqlMajorVersion?: string): AuroraMysqlEngineVersion {
@@ -1428,9 +1428,9 @@ export class AuroraPostgresEngineVersion {
   /**
    * Create a new AuroraPostgresEngineVersion with an arbitrary version.
    *
-   * @param auroraPostgresFullVersion the full version string,
+   * @param auroraPostgresFullVersion - the full version string,
    *   for example "9.6.25.1"
-   * @param auroraPostgresMajorVersion the major version of the engine,
+   * @param auroraPostgresMajorVersion - the major version of the engine,
    *   for example "9.6"
    */
   public static of(auroraPostgresFullVersion: string, auroraPostgresMajorVersion: string,

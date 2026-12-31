@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "OmniAccessProfileInteg/DefaultTest": {
+      "stacks": [
+        "OmniAccessProfileIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "OmniAccessProfileInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "OmniAccessProfileIntegDefaultTestDeployAssertF1510E58"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

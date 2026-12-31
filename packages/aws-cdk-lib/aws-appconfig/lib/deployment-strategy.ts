@@ -53,9 +53,9 @@ export class DeploymentStrategy extends Resource implements IDeploymentStrategy 
   /**
    * Imports a deployment strategy into the CDK using its Amazon Resource Name (ARN).
    *
-   * @param scope The parent construct
-   * @param id The name of the deployment strategy construct
-   * @param deploymentStrategyArn The Amazon Resource Name (ARN) of the deployment strategy
+   * @param scope - The parent construct
+   * @param id - The name of the deployment strategy construct
+   * @param deploymentStrategyArn - The Amazon Resource Name (ARN) of the deployment strategy
    */
   public static fromDeploymentStrategyArn(scope: Construct, id: string, deploymentStrategyArn: string): IDeploymentStrategy {
     const parsedArn = Stack.of(scope).splitArn(deploymentStrategyArn, ArnFormat.SLASH_RESOURCE_NAME);
@@ -83,9 +83,9 @@ export class DeploymentStrategy extends Resource implements IDeploymentStrategy 
   /**
    * Imports a deployment strategy into the CDK using its ID.
    *
-   * @param scope The parent construct
-   * @param id The name of the deployment strategy construct
-   * @param deploymentStrategyId The ID of the deployment strategy
+   * @param scope - The parent construct
+   * @param id - The name of the deployment strategy construct
+   * @param deploymentStrategyId - The ID of the deployment strategy
    */
   public static fromDeploymentStrategyId(scope: Construct, id: string, deploymentStrategyId: DeploymentStrategyId): IDeploymentStrategy {
     const stack = Stack.of(scope);
@@ -245,7 +245,7 @@ export abstract class DeploymentStrategyId {
   /**
    * Builds a deployment strategy ID from a string.
    *
-   * @param deploymentStrategyId The deployment strategy ID.
+   * @param deploymentStrategyId - The deployment strategy ID.
    */
   public static fromString(deploymentStrategyId: string): DeploymentStrategyId {
     return {

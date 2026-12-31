@@ -4,8 +4,6 @@
 
 This module contains a set of classes whose goal is to facilitate working
 with existing CloudFormation templates in the CDK.
-It can be thought of as an extension of the capabilities of the
-[`CfnInclude` class](https://docs.aws.amazon.com/cdk/api/latest/docs/@aws-cdk_core.CfnInclude.html).
 
 ## Basic usage
 
@@ -100,7 +98,7 @@ const cfnBucket = cfnTemplate.getResource('Bucket') as s3.CfnBucket;
 const role = new iam.Role(this, 'Role', {
   assumedBy: new iam.AnyPrincipal(),
 });
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:*'],
   resources: [cfnBucket.attrArn],
 }));
@@ -416,7 +414,7 @@ const role = new iam.Role(this, 'MyRole', {
   assumedBy: new iam.AccountRootPrincipal(),
 });
 
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     's3:GetObject*',
     's3:GetBucket*',

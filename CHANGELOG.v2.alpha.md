@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.280.1-alpha.0](https://github.com/aws/aws-cdk/compare/v2.280.0-alpha.0...v2.280.1-alpha.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **mixins-preview:** code examples are missing translations ([#40307](https://github.com/aws/aws-cdk/issues/40307)) ([b491c70](https://github.com/aws/aws-cdk/commit/b491c70a587551730d2d9e0030227475f83ea1ed))
+
+## [2.280.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.279.0-alpha.0...v2.280.0-alpha.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **medialive-alpha:** `OutputLocking.disabled()` now emits `OutputLockingMode: DISABLED`. Previously the
+mode was omitted and MediaLive applied its default, so these channels were pipeline locked despite
+asking for disabled. Channels using `disabled()` will have locking genuinely disabled on the next
+deployment. To keep the previous behaviour, use `OutputLocking.pipeline()`.
+
+### Bug Fixes
+
+* **medialive-alpha:** fix tags on MediaLive Channels ([#40139](https://github.com/aws/aws-cdk/issues/40139)) ([bce5b1e](https://github.com/aws/aws-cdk/commit/bce5b1ed61748c9e061ea493b4f29ddba02197fa))
+* **medialive-alpha:** outputLocking.disabled() does not disable output locking ([#40160](https://github.com/aws/aws-cdk/issues/40160)) ([6a2053b](https://github.com/aws/aws-cdk/commit/6a2053bfdf9ca23fb383c9f24426ce18aa2a7a44))
+
+## [2.279.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.278.0-alpha.0...v2.279.0-alpha.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **redshift-alpha:** A `Column.dataType` now accepts only a type and keyword attributes, such as `varchar(20) NOT NULL`, and is checked when the `Table` is defined, at synthesis and again at deployment. A default moves to the new `Column.defaultValue`: `ColumnDefault.literal(...)` for a constant, `ColumnDefault.unquoted(...)` for a keyword, function or plain number. A default expression that needs operators or quotes can no longer be written. For a column that an earlier release deployed with a `dataType` that is no longer accepted, declare an accepted one; that change runs no SQL. Until then, an update that drops that column can be refused, and a rollback that adds it back fails. If the first deployment with this release rolls back, the earlier release's code handles the table's rollback, which can drop a column's data.
+
+### Features
+
+* **redshift-alpha:** add RG node types ([#38157](https://github.com/aws/aws-cdk/issues/38157)) ([726f74d](https://github.com/aws/aws-cdk/commit/726f74dc7cb8104ace30bc1de07c4f7d15bb01be)), closes [#38156](https://github.com/aws/aws-cdk/issues/38156) [#38156](https://github.com/aws/aws-cdk/issues/38156)
+
+
+### Bug Fixes
+
+* **redshift-alpha:** validate query values and grant added actions ([#40095](https://github.com/aws/aws-cdk/issues/40095)) ([0da2078](https://github.com/aws/aws-cdk/commit/0da2078e4cecdc9af828b33f981a534c43c7838c))
+
 ## [2.278.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.277.0-alpha.0...v2.278.0-alpha.0) (2026-11-20)
 
 ## [2.277.0-alpha.0](https://github.com/aws/aws-cdk/compare/v2.276.0-alpha.0...v2.277.0-alpha.0) (2026-11-12)

@@ -1,0 +1,56 @@
+{
+  "Parameters": {
+    "ProducerStackName": {
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "SameEnvironmentSubnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Fn::GetStackOutput": {
+            "StackName": "ProducerStack",
+            "OutputName": "VpcId"
+          }
+        },
+        "CidrBlock": "10.0.0.0/24"
+      }
+    },
+    "CrossEnvironmentSubnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Fn::GetStackOutput": {
+            "StackName": "ProducerStack",
+            "OutputName": "VpcId",
+            "Region": "us-west-2",
+            "RoleArn": "arn:aws:iam::111111111111:role/GetStackOutputRole"
+          }
+        },
+        "CidrBlock": "10.0.1.0/24"
+      }
+    },
+    "Bucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Fn::Join": [
+            "-",
+            [
+              {
+                "Fn::GetStackOutput": {
+                  "StackName": {
+                    "Ref": "ProducerStackName"
+                  },
+                  "OutputName": "BucketPrefix"
+                }
+              },
+              "bucket"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

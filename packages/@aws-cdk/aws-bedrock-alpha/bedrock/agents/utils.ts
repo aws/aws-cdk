@@ -6,7 +6,6 @@ import type { IConstruct } from 'constructs';
 
 /**
  * The CFN NAG suppress rule interface
- * @interface CfnNagSuppressRule
  */
 export interface CfnNagSuppressRule {
   readonly id: string;
@@ -19,15 +18,17 @@ export interface CfnNagSuppressRule {
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export const version = require('../../../package.json').version;
 /**
- * @internal This is an internal core function and should not be called directly by Solutions Constructs clients.
- *
- * @summary Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates Stack ID,
+ * Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates Stack ID,
  * so it will remain static in multiple updates of a single stack, but will be different in a separate stack instance
- * @param {IConstruct} scope - the CDK scope of the resource
- * @param {string} prefix - the prefix for the name
- * @param {string[]} parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
- * @param {number} maxLength - the longest string that can be returned
- * @returns {string} - a string with concatenated parts (truncated if necessary) + a hash of the full concatenated parts
+ *
+ * This is an internal core function and should not be called directly by Solutions Constructs clients.
+ *
+ * @internal
+ * @param scope - the CDK scope of the resource
+ * @param prefix - the prefix for the name
+ * @param parts - the various string components of the name (eg - stackName, solutions construct ID, L2 construct ID)
+ * @param maxLength - the longest string that can be returned
+ * @returns `{string}` - a string with concatenated parts (truncated if necessary) + a hash of the full concatenated parts
  *
  * @deprecated This function is deprecated and will be removed in a future major version.
  * Please use the new function generatePhysicalNameV2 instead.
@@ -84,15 +85,17 @@ export interface GeneratePhysicalNameV2Options extends cdk.UniqueResourceNameOpt
   destroyCreate?: any;
 }
 /**
- * @internal This is an internal core function and should not be called directly by Solutions Constructs clients.
- *
- * @summary Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates
+ * Creates a physical resource name in the style of the CDK (string+hash) - this value incorporates
  * the Stack Name and node ID, so it will remain static in multiple updates of a single stack, but will be
  * different in a separate stack instance.
  *
  * This new version allows for names shorter than 36 characters with control over casing.
  *
  * The minimum length is the length of the prefix and separator plus 10.
+ *
+ * This is an internal core function and should not be called directly by Solutions Constructs clients.
+ *
+ * @internal
  */
 export function generatePhysicalNameV2(
   /**
@@ -167,8 +170,8 @@ export function lambdaMemorySizeLimiter(construct: IConstruct, requestedMemorySi
 
 /**
  * Adds CFN NAG suppress rules to the CDK resource.
- * @param resource The CDK resource
- * @param rules The CFN NAG suppress rules
+ * @param resource - The CDK resource
+ * @param rules - The CFN NAG suppress rules
  */
 export function addCfnSuppressRules(resource: cdk.Resource | cdk.CfnResource, rules: CfnNagSuppressRule[]) {
   if (resource instanceof cdk.Resource) {

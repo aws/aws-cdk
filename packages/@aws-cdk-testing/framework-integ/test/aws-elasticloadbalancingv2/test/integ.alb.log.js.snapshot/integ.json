@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "testCases": {
     "cdk-integ-alb-log/DefaultTest": {
       "stacks": [
@@ -10,5 +10,6 @@
       "assertionStackName": "cdkintegalblogDefaultTestDeployAssert0863986A"
     }
   },
-  "enableLookups": true
+  "enableLookups": true,
+  "minimumCliVersion": "2.1151.1"
 }

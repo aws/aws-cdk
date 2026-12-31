@@ -25,7 +25,7 @@ const handler = new lambda.NodejsFunction(stack, 'Function', {
   },
 
   // To (re-)generate this lockfile:
-  // 1. Ensure your local version of bun matches the version in packages/aws-cdk-lib/aws-lambda-nodejs/lib/Dockerfile
+  // 1. Ensure your local version of bun matches the version in packages/aws-cdk-lib/aws-lambda-nodejs/lib/docker/Dockerfile
   // 2. `cd` to `packages/@aws-cdk-testing/framework-integ/test/aws-lambda-nodejs/test/integ-handlers/bun`
   // 3. Rename the `_package.json` file to `package.json`
   // 4. Run `bun install`
@@ -48,3 +48,5 @@ response.expect(
     Payload: 'null',
   }),
 );
+
+app.synth();

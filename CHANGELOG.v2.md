@@ -2,6 +2,108 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.280.1](https://github.com/aws/aws-cdk/compare/v2.280.0...v2.280.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* code examples in `@aws-cdk/cfn-property-mixins` and `@aws-cdk/mixins-preview` are missing translations ([#40307](https://github.com/aws/aws-cdk/issues/40307)) ([b491c70](https://github.com/aws/aws-cdk/commit/b491c70a587551730d2d9e0030227475f83ea1ed))
+
+## [2.280.0](https://github.com/aws/aws-cdk/compare/v2.279.0...v2.280.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+
+* **aws-elasticsearch:** `AWS::Elasticsearch::Domain` `Id` attribute removed.
+* **aws-lakeformation:** `AWS::LakeFormation::DataLakeSettings` `Id` attribute removed.
+* **aws-mwaa:** `AWS::MWAA::Environment` `DagS3Path`, `ExecutionRoleArn`, `NetworkConfiguration`, `SourceBucketArn`, `ModuleLoggingConfiguration.Enabled` and `ModuleLoggingConfiguration.LogLevel` are now required.
+
+### Features
+
+* **cloudformation-include:** support `Fn::GetStackOutput` ([#40145](https://github.com/aws/aws-cdk/issues/40145)) ([cf35ef3](https://github.com/aws/aws-cdk/commit/cf35ef38a4394e9fb06b6e41fc7745fc1f512aba))
+* **cloudwatch:** add AccessGrant L2 construct ([#40094](https://github.com/aws/aws-cdk/issues/40094)) ([afaf2ea](https://github.com/aws/aws-cdk/commit/afaf2ea4522e392f49e78b713baacfbed1335941)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014) [#39982](https://github.com/aws/aws-cdk/issues/39982)
+* **cloudwatch:** add AccessProfile L2 construct ([#40131](https://github.com/aws/aws-cdk/issues/40131)) ([08c1b4b](https://github.com/aws/aws-cdk/commit/08c1b4b6b282786c4691d02c5d0bad0e016f1c3d)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014) [#40094](https://github.com/aws/aws-cdk/issues/40094)
+* **cloudwatch:** add Log Alarm L2 construct ([#38724](https://github.com/aws/aws-cdk/issues/38724)) ([400e706](https://github.com/aws/aws-cdk/commit/400e70633e5c44980713464cb1d1392f3f9579f2)), closes [aws/aws-cdk-rfcs#960](https://github.com/aws/aws-cdk-rfcs/issues/960)
+* **cloudwatch:** add OmniDashboard L2 construct ([#40093](https://github.com/aws/aws-cdk/issues/40093)) ([c10b25c](https://github.com/aws/aws-cdk/commit/c10b25c80b2a11ca08a4582227353bbc6cdba092)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014) [#39982](https://github.com/aws/aws-cdk/issues/39982) [aws-cloudformation/cloudformation-validate#523](https://github.com/aws-cloudformation/cloudformation-validate/issues/523)
+* **cloudwatch:** add organization domain and organization access grant L2s ([#40132](https://github.com/aws/aws-cdk/issues/40132)) ([655fddf](https://github.com/aws/aws-cdk/commit/655fddffbe449fc9bb451eaabcda974a9a64586d)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* **cloudwatch:** validate Identity Center configuration on Domain and DomainForOrganization ([#40190](https://github.com/aws/aws-cdk/issues/40190)) ([c6986a8](https://github.com/aws/aws-cdk/commit/c6986a837ac33f8c79b3209e3767345321247120)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* **codebuild:** add Node.js 26 Lambda compute build images ([#40197](https://github.com/aws/aws-cdk/issues/40197)) ([e0025d0](https://github.com/aws/aws-cdk/commit/e0025d00b81d53ab048a39e7c0405659b047e6a3)), closes [#40193](https://github.com/aws/aws-cdk/issues/40193)
+* **core:** add `CustomResourceProviderRuntime.NODEJS_26_X` ([#40238](https://github.com/aws/aws-cdk/issues/40238)) ([f7116fe](https://github.com/aws/aws-cdk/commit/f7116fec341a353b7cc0922b7e4163c570634746)), closes [#40192](https://github.com/aws/aws-cdk/issues/40192)
+* **lambda:** `NODEJS_LATEST` and the latest Node.js runtime fact are nodejs26.x ([#40248](https://github.com/aws/aws-cdk/issues/40248)) ([76615f6](https://github.com/aws/aws-cdk/commit/76615f6b1d937f9cb8b5cc186aab9c2a4eeae776)), closes [#40195](https://github.com/aws/aws-cdk/issues/40195)
+* update L1 CloudFormation resource definitions ([#40239](https://github.com/aws/aws-cdk/issues/40239)) ([a35504d](https://github.com/aws/aws-cdk/commit/a35504d5d28b5ecceb118767b6d52a8592c62050))
+* **stepfunctions-tasks:** support Node.js 26 in `EvaluateExpression` shared function ([#40206](https://github.com/aws/aws-cdk/issues/40206)) ([e32fe87](https://github.com/aws/aws-cdk/commit/e32fe87f539fb2e6037a4573185cfc95b8034cc3)), closes [#40191](https://github.com/aws/aws-cdk/issues/40191)
+* update L1 CloudFormation resource definitions ([#40125](https://github.com/aws/aws-cdk/issues/40125)) ([8a1139f](https://github.com/aws/aws-cdk/commit/8a1139fc96601af70d1bcff2f512e0686383e860))
+
+
+### Bug Fixes
+
+* **core:** uncaught errors print an entire minified source file ([#40260](https://github.com/aws/aws-cdk/issues/40260)) ([ebb9e2c](https://github.com/aws/aws-cdk/commit/ebb9e2c8066e004aa0dce112d2109c6b4d08ecc5))
+* **iam:** keep StringEquals conditions passed to SamlConsolePrincipal ([#40253](https://github.com/aws/aws-cdk/issues/40253)) ([93c75d7](https://github.com/aws/aws-cdk/commit/93c75d7c036a5d0f397d98d829481b5bc46cc6d9))
+* asset bundling is not skippable ([#40170](https://github.com/aws/aws-cdk/issues/40170)) ([d4f36d4](https://github.com/aws/aws-cdk/commit/d4f36d4a10b90e6e2f99e6766d1c0d87ef692dc5))
+* external symlinks are not blocked during publishing ([#40202](https://github.com/aws/aws-cdk/issues/40202)) ([e3c4bdb](https://github.com/aws/aws-cdk/commit/e3c4bdb8a73a526fae79bd2728a44d2b696e5ef9))
+* improve documentation and API for Vended Logs Mixin ([#39791](https://github.com/aws/aws-cdk/issues/39791)) ([5e0c9df](https://github.com/aws/aws-cdk/commit/5e0c9dfc069620623c796a81914e29de21131c2e))
+* remove the AWS::CDK L1 module that CDK metadata already covers ([#40244](https://github.com/aws/aws-cdk/issues/40244)) ([cb24fcb](https://github.com/aws/aws-cdk/commit/cb24fcbd6f6ee03bf68d2a293407bffdb8bb3ee8)), closes [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239) [#40239](https://github.com/aws/aws-cdk/issues/40239)
+* **core:** calling Stack.consumeReference() in token resolution produces the wrong value ([#40028](https://github.com/aws/aws-cdk/issues/40028)) ([e98ce43](https://github.com/aws/aws-cdk/commit/e98ce43cf694b429e92f85c08b60148e521fa829))
+* **core:** cross-account dependencies are missing a stack dependency ([#40104](https://github.com/aws/aws-cdk/issues/40104)) ([aa142dc](https://github.com/aws/aws-cdk/commit/aa142dc2a46aa038ac3773df20c259976a7e62e4))
+* **core:** stack.exportValue can export "foreign" values ([#40088](https://github.com/aws/aws-cdk/issues/40088)) ([b0169a2](https://github.com/aws/aws-cdk/commit/b0169a2799f3ec3b2146cacc2213dae55d1e7d8c))
+* **core:** weak references can cross stage boundaries ([#40089](https://github.com/aws/aws-cdk/issues/40089)) ([f535efc](https://github.com/aws/aws-cdk/commit/f535efce4873de2a42618bb242d8645f03f845cc))
+* **core:** wrong reference strength for producer in NestedStack ([#40090](https://github.com/aws/aws-cdk/issues/40090)) ([c3eb4e6](https://github.com/aws/aws-cdk/commit/c3eb4e6f8dd912da90fbcb5180c21e135dd95a8d))
+* **ec2:** remove deprecated hidden property `allowAllTraffic` ([#40080](https://github.com/aws/aws-cdk/issues/40080)) ([6523e82](https://github.com/aws/aws-cdk/commit/6523e82691b55e39c8296b01845ea544daee510b))
+* **iam:** remove deprecated hidden Role property `externalId` ([#40060](https://github.com/aws/aws-cdk/issues/40060)) ([eb0ce36](https://github.com/aws/aws-cdk/commit/eb0ce36a66b83db124ff463faf46d2b67b546aa8))
+* **s3-deployment:** "unable to calculate hash" when copying cross-region ([#40208](https://github.com/aws/aws-cdk/issues/40208)) ([fae9c73](https://github.com/aws/aws-cdk/commit/fae9c73336d0f10c7b4aee4e4282160101c50bf3)), closes [#39435](https://github.com/aws/aws-cdk/issues/39435)
+* **servicecatalog:** dependencies on ProductStack resources are meaningless ([#40045](https://github.com/aws/aws-cdk/issues/40045)) ([2a87db5](https://github.com/aws/aws-cdk/commit/2a87db5629d05d23b9219d44fb8780bc5eed9392))
+
+## [2.279.0](https://github.com/aws/aws-cdk/compare/v2.278.0...v2.279.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **apigateway:** `StepFunctionsRestApi` and `StepFunctionsIntegration.startExecution` now read the request body with `$input.json('$')`. A request with `Content-Type: application/json` and a body that is not valid JSON returned `400` before this change, because the raw body made the execution input invalid. The execution now starts, and the state machine gets the body as a JSON string. The request returns `200` if the execution succeeds and `500` if it fails, for example when the workflow reads a field from the body.
+* **lambda-nodejs:** `NodejsFunction` now fails synthesis when CDK builds its bundling image and `bundling.esbuildVersion` is not a plain version, range or dist-tag of esbuild, for example an npm alias of another package, `npm:esbuild` without a version, a file, git or URL specifier other than esbuild's registry tarball URL, build metadata (`0.21.5+build`) or an empty `||` alternative. An empty value now installs `0.21` instead of the latest esbuild. Use a version such as `0.21.5`, or a custom `dockerImage` to install esbuild another way.
+* **appconfig:** `LambdaValidator.fromFunction` and `LambdaDestination` add their Lambda permission for the configuration profile or extension association that uses the function. If AWS AppConfig calls the function another way, for example through a `CfnConfigurationProfile` or an extension imported without its `actions`, add a permission to the function yourself, with your account and the ARN of that profile or association as its source. If the function is in a different stack than the configuration or extension that uses it, the function's stack removes the old permission before the other stack adds the new one, so AWS AppConfig cannot call the function until both stacks are deployed.
+
+L1 resources are automatically generated from public CloudFormation Resource Schemas. They are built to closely reflect the real state of CloudFormation. Sometimes these updates can contain changes that are incompatible with previous types, but more accurately reflect reality. In this release we have changed:
+
+* **aws-appstream:** `AWS::AppStream::ImageBuilder` `AccessEndpoints`, `AppstreamAgentVersion`, `DisableIMDSV1`, `DomainJoinInfo`, `EnableDefaultInternetAccess`, `IamRoleArn`, `ImageArn`, `ImageName`, `InstanceType`, `RootVolumeConfig`, `SoftwaresToInstall`, `SoftwaresToUninstall` and `VpcConfig` are now immutable.
+* **aws-docdb:** `AWS::DocDB::DBInstance` `Id` attribute removed.
+* **aws-medialive:** `AWS::MediaLive::Channel` `CmafIngestFrameCaptureOutputSettings` type removed.
+* **aws-s3vectors:** `AWS::S3Vectors::Index` `MetadataConfiguration.NonFilterableMetadataKeys` is now immutable.
+
+### Features
+
+* resource reference interfaces are now stable ([#40092](https://github.com/aws/aws-cdk/issues/40092)) ([24d5ea8](https://github.com/aws/aws-cdk/commit/24d5ea8f00f65c9c34f2c02b5c935fa67d1d593a))
+* **cloudwatch:** add Domain L2 construct ([#39894](https://github.com/aws/aws-cdk/issues/39894)) ([67f2079](https://github.com/aws/aws-cdk/commit/67f2079bd9529f2086de167d6e99b6774d453ef4)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* **cloudwatch:** add Space L2 construct ([#39982](https://github.com/aws/aws-cdk/issues/39982)) ([dbf37d4](https://github.com/aws/aws-cdk/commit/dbf37d43ad97daab0f242e9acce090a526562b39)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014) [#39894](https://github.com/aws/aws-cdk/issues/39894)
+* **cloudwatch:** alarm warm-up and wall clock evaluation window ([#39905](https://github.com/aws/aws-cdk/issues/39905)) ([0dde6aa](https://github.com/aws/aws-cdk/commit/0dde6aaebadd78ad68c79252f722dcad17697508)), closes [#38743](https://github.com/aws/aws-cdk/issues/38743) [#38744](https://github.com/aws/aws-cdk/issues/38744) [#38724](https://github.com/aws/aws-cdk/issues/38724)
+* update L1 CloudFormation resource definitions ([#39999](https://github.com/aws/aws-cdk/issues/39999)) ([b4e1f92](https://github.com/aws/aws-cdk/commit/b4e1f92da17387ac2445b7c2c1c075e4e91b5919))
+* **codepipeline-actions:** add support for serviceRoleOverride field for codebuild actions ([#38612](https://github.com/aws/aws-cdk/issues/38612)) ([8290ffe](https://github.com/aws/aws-cdk/commit/8290ffe6df4ed37aa68c4ffbe5f00b367f3526b3)), closes [#38611](https://github.com/aws/aws-cdk/issues/38611)
+* **lambda:** add nodejs26.x runtime to WebFunctionRuntime ([#39871](https://github.com/aws/aws-cdk/issues/39871)) ([61263a1](https://github.com/aws/aws-cdk/commit/61263a13dbb7bd037b3c4f9d998439e2ba56981c))
+* **lambda:** support KMS key in DurableConfig ([#38280](https://github.com/aws/aws-cdk/issues/38280)) ([1ecdd98](https://github.com/aws/aws-cdk/commit/1ecdd9889c30071386c0955056e64dd840f14b6d)), closes [#39556](https://github.com/aws/aws-cdk/issues/39556)
+* **observabilityadmin:** add DatasetIntegration L2 construct ([#39946](https://github.com/aws/aws-cdk/issues/39946)) ([d1d930b](https://github.com/aws/aws-cdk/commit/d1d930b6e937527f1cd314796d1bb65177681b40)), closes [aws/aws-cdk-rfcs#1014](https://github.com/aws/aws-cdk-rfcs/issues/1014)
+* update L1 CloudFormation resource definitions ([#39879](https://github.com/aws/aws-cdk/issues/39879)) ([b74b07e](https://github.com/aws/aws-cdk/commit/b74b07e25dd8946d7c9d23e6c431c984eb60fa96))
+* update L1 CloudFormation resource definitions ([#39935](https://github.com/aws/aws-cdk/issues/39935)) ([4678172](https://github.com/aws/aws-cdk/commit/4678172c8823573f4d0df46c5de997445c356f66))
+* **ecs-patterns:** allow specifying IAM role for ScheduledFargateTask ([#39849](https://github.com/aws/aws-cdk/issues/39849)) ([18742bc](https://github.com/aws/aws-cdk/commit/18742bc7f13bc9ac8f6bf9827dea5341166499d4)), closes [#22673](https://github.com/aws/aws-cdk/issues/22673)
+* **s3-deployment:** no longer uses AWS CLI v1 ([#39435](https://github.com/aws/aws-cdk/issues/39435)) ([3b2ef37](https://github.com/aws/aws-cdk/commit/3b2ef37f465518bb8e7c85879f7430d2b358f818))
+
+
+### Bug Fixes
+
+* **apigateway:** escape request values in Step Functions mapping template ([#40099](https://github.com/aws/aws-cdk/issues/40099)) ([2b42a3f](https://github.com/aws/aws-cdk/commit/2b42a3f0cc846d538d4e89ff1cd5134d7f68da8a))
+* **appconfig:** add Lambda permissions per extension association and configuration profile ([#40000](https://github.com/aws/aws-cdk/issues/40000)) ([26b03ee](https://github.com/aws/aws-cdk/commit/26b03eea6d59e81b0dde36f419cbed0b1df5a3fc))
+* **bedrockagentcore:** allow eventExpiryDuration minimum of 3 days ([#39673](https://github.com/aws/aws-cdk/issues/39673)) ([78649cb](https://github.com/aws/aws-cdk/commit/78649cb7cf7399204ed63f629964779eeaa8b37a)), closes [#39671](https://github.com/aws/aws-cdk/issues/39671)
+* **bedrockagentcore:** scope credential provider secret grants to the provider ([#40042](https://github.com/aws/aws-cdk/issues/40042)) ([551a851](https://github.com/aws/aws-cdk/commit/551a851033323e37f89d0d98879589083e75205a))
+* **core:** nested stack and product stack templates are not validated ([#39136](https://github.com/aws/aws-cdk/issues/39136)) ([93ea6ce](https://github.com/aws/aws-cdk/commit/93ea6cea25537e532b2bc9ddc4afb52081a51d97)), closes [#39084](https://github.com/aws/aws-cdk/issues/39084)
+* **eks:** helm handler matches Amazon ECR registry hosts against the partition's domain ([#40001](https://github.com/aws/aws-cdk/issues/40001)) ([f4eee0b](https://github.com/aws/aws-cdk/commit/f4eee0bd7642fba02d03ff66ae3f7304bcc6cd19))
+* **events-targets:** use a dedicated Lambda function for each AwsApi target ([#40043](https://github.com/aws/aws-cdk/issues/40043)) ([687d59a](https://github.com/aws/aws-cdk/commit/687d59a85ea19a1678fa9d80ff800526b78542b0))
+* **lambda-nodejs:** bundling 'logLevel' argument is not escaped ([#39981](https://github.com/aws/aws-cdk/issues/39981)) ([42d3b1e](https://github.com/aws/aws-cdk/commit/42d3b1e63c3e438a2943543325e8f2624d288591)), closes [#39688](https://github.com/aws/aws-cdk/issues/39688)
+* **lambda-nodejs:** esbuildVersion range with spaces installs the latest esbuild ([#40003](https://github.com/aws/aws-cdk/issues/40003)) ([369ab5c](https://github.com/aws/aws-cdk/commit/369ab5c5a7a42d7f2f067b87172e9495c038cb9c))
+* **logs:** cross-environment log group ARN is missing the log stream wildcard ([#39100](https://github.com/aws/aws-cdk/issues/39100)) ([1573a0b](https://github.com/aws/aws-cdk/commit/1573a0bc919656fdec7ae3c127c711d1a6a13fac)), closes [#34619](https://github.com/aws/aws-cdk/issues/34619)
+* **route53-targets:** `CloudFrontTarget` alias records fail to deploy in the aws-eusc partition ([#39971](https://github.com/aws/aws-cdk/issues/39971)) ([60c3527](https://github.com/aws/aws-cdk/commit/60c35278a1add0709f0d59033547549f878f5764)), closes [#39970](https://github.com/aws/aws-cdk/issues/39970)
+* **stepfunctions:** default role trust policy breaks tasks with cross-account credentials ([#39562](https://github.com/aws/aws-cdk/issues/39562)) ([c40e7ab](https://github.com/aws/aws-cdk/commit/c40e7ab129e454d225151f7f2ccff2afa9b70b46)), closes [#39526](https://github.com/aws/aws-cdk/issues/39526) [#37688](https://github.com/aws/aws-cdk/issues/37688) [#37688](https://github.com/aws/aws-cdk/issues/37688)
+* **stepfunctions-tasks:** use a dedicated Lambda function for each CallAwsServiceCrossRegion task ([#39941](https://github.com/aws/aws-cdk/issues/39941)) ([0fcc5bd](https://github.com/aws/aws-cdk/commit/0fcc5bdeb04cc387e7002ecbb0798644d6e51faa))
+
 ## [2.278.0](https://github.com/aws/aws-cdk/compare/v2.277.0...v2.278.0) (2026-11-20)
 
 

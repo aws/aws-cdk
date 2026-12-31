@@ -57,7 +57,7 @@ export class EvaluationMode {
   public static readonly DETECTIVE_AND_PROACTIVE = new EvaluationMode(['DETECTIVE', 'PROACTIVE']);
 
   /**
-   * @param modes The modes of evaluation for the rule
+   * @param modes - The modes of evaluation for the rule
    */
   protected constructor(public readonly modes: string[]) {}
 }
@@ -122,7 +122,7 @@ abstract class RuleNew extends RuleBase {
   /**
    * Imports an existing rule.
    *
-   * @param configRuleName the name of the rule
+   * @param configRuleName - the name of the rule
    */
   public static fromConfigRuleName(scope: Construct, id: string, configRuleName: string): IRule {
     class Import extends RuleBase {

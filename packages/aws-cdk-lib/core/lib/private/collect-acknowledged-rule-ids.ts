@@ -9,7 +9,7 @@ export interface Acknowledgement {
 }
 
 /**
- * Id -> construct path -> AcknowledgedRule
+ * Id `->` construct path `->` AcknowledgedRule
  */
 export type Acknowledgements = Record<string, Record<string, Acknowledgement>>;
 

@@ -19,7 +19,7 @@ import type { Stack } from '../stack';
  *
  * This class needs to exist to provide public surface area for external
  * implementations of stack synthesizers. The protected methods give
- * access to functions that are otherwise @_internal to the framework
+ * access to functions that are otherwise `@_internal` to the framework
  * and could not be accessed by external implementors.
  */
 export abstract class StackSynthesizer implements IStackSynthesizer {
@@ -109,7 +109,7 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
    * property should be set when calling `emitArtifact.`
    *
    * If the template is *NOT* uploaded as an asset first and the template turns
-   * out to be >50KB, it will need to be uploaded to S3 anyway. At that point
+   * out to be `>`50KB, it will need to be uploaded to S3 anyway. At that point
    * the credentials will be the same identity that is doing the `UpdateStack`
    * call, which may not have the right permissions to write to S3.
    */
@@ -190,7 +190,6 @@ export abstract class StackSynthesizer implements IStackSynthesizer {
       httpUrl,
       s3ObjectUrl: cfnify(s3ObjectUrlWithPlaceholders),
       s3ObjectUrlWithPlaceholders,
-      s3Url: httpUrl,
     };
   }
 
@@ -368,12 +367,12 @@ function range(startIncl: number, endExcl: number) {
  * Return the stack locations if they're concrete, or the original CFN intrisics otherwise
  *
  * We need to return these instead of the tokenized versions of the strings,
- * since we must accept those same ${AWS::AccountId}/${AWS::Region} placeholders
+ * since we must accept those same `${AWS::AccountId}/${AWS::Region}` placeholders
  * in bucket names and role names (in order to allow environment-agnostic stacks).
  *
- * We'll wrap a single {Fn::Sub} around the final string in order to replace everything,
- * but we can't have the token system render part of the string to {Fn::Join} because
- * the CFN specification doesn't allow the {Fn::Sub} template string to be an arbitrary
+ * We'll wrap a single `{Fn::Sub}` around the final string in order to replace everything,
+ * but we can't have the token system render part of the string to `{Fn::Join}` because
+ * the CFN specification doesn't allow the `{Fn::Sub}` template string to be an arbitrary
  * expression--it must be a string literal.
  */
 function stackLocationOrInstrinsics(stack: Stack) {

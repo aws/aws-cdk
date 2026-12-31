@@ -51,7 +51,7 @@ export class CacheControl {
    */
   public static fromString(s: string) { return new CacheControl(s); }
 
-  /** @param value the actual text value of the created directive */
+  /** @param value - the actual text value of the created directive */
   private constructor(public value: string) {}
 }
 

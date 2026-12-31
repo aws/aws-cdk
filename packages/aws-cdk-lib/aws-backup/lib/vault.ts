@@ -219,8 +219,8 @@ abstract class BackupVaultBase extends Resource implements IBackupVault {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee Principal to grant right to
-   * @param actions The actions to grant
+   * @param grantee - Principal to grant right to
+   * @param actions - The actions to grant
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     for (const action of actions) {

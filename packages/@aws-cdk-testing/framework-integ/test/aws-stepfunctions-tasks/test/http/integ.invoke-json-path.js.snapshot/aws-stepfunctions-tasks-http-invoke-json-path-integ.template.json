@@ -47,7 +47,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "AuthorizerHandlerServiceRole5F40A014"
@@ -299,11 +299,6 @@
             ":stateMachine:*"
            ]
           ]
-         }
-        },
-        "StringEquals": {
-         "aws:SourceAccount": {
-          "Ref": "AWS::AccountId"
          }
         }
        },

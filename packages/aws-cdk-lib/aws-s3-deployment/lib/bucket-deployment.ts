@@ -19,6 +19,8 @@ import { propertyInjectable } from '../../core/lib/prop-injectable';
 import {
   BucketDeploymentSingletonFunction,
 } from '../../custom-resource-handlers/dist/aws-s3-deployment/bucket-deployment-provider.generated';
+import { BucketDeploymentTsSingletonFunction } from '../../custom-resource-handlers/dist/aws-s3-deployment/bucket-deployment-ts-provider.generated';
+import { BUCKET_DEPLOYMENT_MODERN_RESOURCE } from '../../cx-api/lib/features';
 import { AwsCliLayer } from '../../lambda-layer-awscli';
 
 // tag key has a limit of 128 characters
@@ -39,7 +41,7 @@ export interface BucketDeploymentProps {
   readonly destinationBucket: s3.IBucket;
 
   /**
-   * Key prefix in the destination bucket. Must be <=104 characters
+   * Key prefix in the destination bucket. Must be `<=`104 characters
    *
    * If it's set with prune: true, it will only prune files with the prefix.
    *
@@ -206,6 +208,20 @@ export interface BucketDeploymentProps {
   readonly contentDisposition?: string;
   /**
    * System-defined content-encoding metadata to be set on all objects in the deployment.
+   *
+   * This constrols the HTTP `Content-Encoding` header when S3 serves the file.
+   *
+   * The only correct use is on a deployment where all the files are already
+   * compressed with the indicated encoding (`gzip`, `br`, `deflate`, `zstd`).
+   *
+   * If unset, `Content-Type` will be guessed from the second extension, so
+   * files uploaded as `app.js.gz` will be served with:
+   *
+   * ```
+   * Content-Type: text/javascript
+   * Content-Encoding: gzip
+   * ```
+   *
    * @default - Not set.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingMetadata.html#SysMetadata
    */
@@ -218,7 +234,10 @@ export interface BucketDeploymentProps {
   readonly contentLanguage?: string;
   /**
    * System-defined content-type metadata to be set on all objects in the deployment.
-   * @default - Not set.
+   *
+   * If not set, `Content-Type` will be guessed from the file extension.
+   *
+   * @default - Guessed from the file extension.
    * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingMetadata.html#SysMetadata
    */
   readonly contentType?: string;
@@ -285,6 +304,15 @@ export interface BucketDeploymentProps {
   /**
    * If set to true, uploads will precompute the value of `x-amz-content-sha256`
    * and include it in the signed S3 request headers.
+   *
+   * Use this if the bucket has been configured to require file content
+   * to be part of the SigV4 signature.
+   *
+   * `BucketDeployment` does not currently support signed streaming
+   * (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`), so switching this on requires
+   * in-memory buffering of every file that is being copied, which increases
+   * memory usage and upload latency.
+   *
    *
    * @default - `x-amz-content-sha256` will not be computed
    */
@@ -387,17 +415,28 @@ export class BucketDeployment extends Construct {
       this.node.addDependency(props.vpc);
     }
 
+    // Pick between the two BucketDeployment implementations based on the feature flag. Read at
+    // stack scope: the handler is a per-stack singleton, so all deployments in a stack must agree.
+    let customResourceConstructor: typeof BucketDeploymentSingletonFunction | typeof BucketDeploymentTsSingletonFunction;
+    let layers: lambda.ILayerVersion[] = [];
+    const useModernBucketDeployment = cdk.FeatureFlags.of(cdk.Stack.of(this)).isEnabled(BUCKET_DEPLOYMENT_MODERN_RESOURCE);
+    if (useModernBucketDeployment) {
+      // The modern BucketDeployment resource has no dependencies.
+      customResourceConstructor = BucketDeploymentTsSingletonFunction;
+      layers = [];
+    } else {
+      // The original BucketDeployment resource uses the AWS CLI v1 layer.
+      customResourceConstructor = BucketDeploymentSingletonFunction;
+      layers.push(new AwsCliLayer(this, 'AwsCliLayer'));
+    }
+
     const mountPath = `/mnt${accessPointPath}`;
-    const handler = new BucketDeploymentSingletonFunction(this, 'CustomResourceHandler', {
+    const handler = new customResourceConstructor(this, 'CustomResourceHandler', {
       uuid: this.renderSingletonUuid(props.memoryLimit, props.ephemeralStorageSize, props.vpc, props.securityGroups),
       // The deployment handler is CDK-managed internal code, not user code, so the architecture is
-      // fixed rather than configurable. Both the handler and the bundled AWS CLI v1 layer are
-      // architecture-independent Python: the layer's only native extension is PyYAML's optional C
-      // accelerator, which is built for a different Python ABI than this runtime and is therefore
-      // never loaded (PyYAML falls back to its pure-Python implementation). So we always run the
-      // handler on ARM_64 (Graviton), which costs less per millisecond of execution.
+      // fixed rather than configurable. We pick ARM because it's cheaper to run for customers.
       architecture: lambda.Architecture.ARM_64,
-      layers: [new AwsCliLayer(this, 'AwsCliLayer')],
+      layers,
       environment: {
         ...props.useEfs ? { MOUNT_PATH: mountPath } : undefined,
         // Override the built-in CA bundle from the AWS CLI with the Lambda-curated one
@@ -610,7 +649,6 @@ export class BucketDeployment extends Construct {
    * list is defined to be positionally aligned with `objectKeys`; reading it with
    * `outputObjectKeys` set to `false` throws.
    *
-   * @remarks
    * `objectVersionIds` is positionally aligned with `objectKeys`: the version ID at index `i`
    * corresponds to the object key at index `i`. The handler builds both lists in a single
    * deterministic pass over the sources, in `sources` order.
@@ -706,8 +744,8 @@ export class BucketDeployment extends Construct {
   /**
    * Function to get/create a stack singleton instance of EFS FileSystem per vpc.
    *
-   * @param scope Construct
-   * @param fileSystemProps EFS FileSystemProps
+   * @param scope - Construct
+   * @param fileSystemProps - EFS FileSystemProps
    */
   private getOrCreateEfsFileSystem(scope: Construct, fileSystemProps: efs.FileSystemProps): efs.FileSystem {
     const stack = cdk.Stack.of(scope);
@@ -738,7 +776,7 @@ export interface DeployTimeSubstitutedFileProps {
    * User-defined substitutions to make in the file.
    * Placeholders in the user's local file must be specified with double curly
    * brackets and spaces. For example, if you use the key 'xxxx' in the file,
-   * it must be written as: {{ xxxx }} to be recognized by the construct as a
+   * it must be written as: `{{ xxxx }}` to be recognized by the construct as a
    * substitution.
    */
   readonly substitutions: { [key: string]: string };
@@ -974,44 +1012,6 @@ export enum StorageClass {
    * 'DEEP_ARCHIVE'
    */
   DEEP_ARCHIVE = 'DEEP_ARCHIVE',
-}
-
-/**
- * Used for HTTP expires header, which influences downstream caches. Does NOT influence deletion of the object.
- * @see https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingMetadata.html#SysMetadata
- *
- * @deprecated use core.Expiration
- */
-export class Expires {
-  /**
-   * Expire at the specified date
-   * @param d date to expire at
-   */
-  public static atDate(d: Date) { return new Expires(d.toUTCString()); }
-
-  /**
-   * Expire at the specified timestamp
-   * @param t timestamp in unix milliseconds
-   */
-  public static atTimestamp(t: number) { return Expires.atDate(new Date(t)); }
-
-  /**
-   * Expire once the specified duration has passed since deployment time
-   * @param t the duration to wait before expiring
-   */
-  public static after(t: cdk.Duration) { return Expires.atDate(new Date(Date.now() + t.toMilliseconds())); }
-
-  /**
-   * Create an expiration date from a raw date string.
-   */
-  public static fromString(s: string) { return new Expires(s); }
-
-  private constructor(
-    /**
-     * The raw expiration date expression.
-     */
-    public readonly value: any,
-  ) { }
 }
 
 /**

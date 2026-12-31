@@ -8,7 +8,7 @@ import type { INetworkListenerRef } from './network-listener';
 import { lit } from '../../../core/lib/private/literal-string';
 import type {
   BaseTargetGroupProps, HealthCheck, ITargetGroup, LoadBalancerTargetProps,
-  TargetGroupAttributes, TargetGroupImportProps,
+  TargetGroupAttributes,
 } from '../shared/base-target-group';
 import { loadBalancerNameFromListenerArn, TargetGroupBase } from '../shared/base-target-group';
 import { Protocol } from '../shared/enums';
@@ -148,15 +148,6 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
     return new ImportedNetworkTargetGroup(scope, id, attrs);
   }
 
-  /**
-   * Import an existing listener
-   *
-   * @deprecated Use `fromTargetGroupAttributes` instead
-   */
-  public static import(scope: Construct, id: string, props: TargetGroupImportProps): INetworkTargetGroup {
-    return NetworkTargetGroup.fromTargetGroupAttributes(scope, id, props);
-  }
-
   public readonly isNetworkTargetGroup = true;
   private readonly listeners: INetworkListenerRef[];
   private _metrics?: INetworkTargetGroupMetrics;
@@ -216,7 +207,7 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
    * The number of targets that are considered healthy.
    *
    * @default Average over 5 minutes
-   * @deprecated Use ``NetworkTargetGroup.metrics.healthyHostCount`` instead
+   * @deprecated Use `NetworkTargetGroup.metrics.healthyHostCount` instead
    */
   public metricHealthyHostCount(props?: cloudwatch.MetricOptions) {
     return this.metrics.healthyHostCount(props);
@@ -226,7 +217,7 @@ export class NetworkTargetGroup extends TargetGroupBase implements INetworkTarge
    * The number of targets that are considered unhealthy.
    *
    * @default Average over 5 minutes
-   * @deprecated Use ``NetworkTargetGroup.metrics.healthyHostCount`` instead
+   * @deprecated Use `NetworkTargetGroup.metrics.healthyHostCount` instead
    */
   public metricUnHealthyHostCount(props?: cloudwatch.MetricOptions) {
     return this.metrics.unHealthyHostCount(props);
@@ -339,7 +330,7 @@ class ImportedNetworkTargetGroup extends ImportedTargetGroupBase implements INet
   public readonly isNetworkTargetGroup = true;
   private readonly _metrics?: INetworkTargetGroupMetrics;
 
-  public constructor(scope: Construct, id: string, props: TargetGroupImportProps) {
+  public constructor(scope: Construct, id: string, props: TargetGroupAttributes) {
     super(scope, id, props);
     if (this.loadBalancerArns != cdk.Aws.NO_VALUE) {
       const targetGroupFullName = parseTargetGroupFullName(this.targetGroupArn);

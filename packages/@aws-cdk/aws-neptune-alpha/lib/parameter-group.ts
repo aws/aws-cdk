@@ -32,7 +32,7 @@ export class ParameterGroupFamily {
 
   /**
    * Constructor for specifying a custom parameter group family
-   * @param family the family of the parameter group Neptune
+   * @param family - the family of the parameter group Neptune
    */
   public constructor(public readonly family: string) {}
 }

@@ -138,7 +138,7 @@ export interface LustreConfiguration {
 
   /**
    * The path to the Amazon S3 bucket (including the optional prefix) that you're using as the data repository for
-   * your Amazon FSx for Lustre file system. Must be of the format "s3://{bucketName}/optional-prefix" and cannot
+   * your Amazon FSx for Lustre file system. Must be of the format `"s3://{bucketName}/optional-prefix"` and cannot
    * exceed 900 characters.
    *
    * @default - no bucket is imported
@@ -152,7 +152,7 @@ export interface LustreConfiguration {
    *
    * > This parameter is not supported for Lustre file systems using the `Persistent_2` deployment type.
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-fsx-filesystem-lustreconfiguration.html#cfn-fsx-filesystem-lustreconfiguration-autoimportpolicy
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-fsx-filesystem-lustreconfiguration.html#cfn-fsx-filesystem-lustreconfiguration-autoimportpolicy
    * @default - no import policy
    */
   readonly autoImportPolicy?: LustreAutoImportPolicy;
@@ -161,7 +161,7 @@ export interface LustreConfiguration {
    * Sets the data compression configuration for the file system.
    * For more information, see [Lustre data compression](https://docs.aws.amazon.com/fsx/latest/LustreGuide/data-compression.html) in the *Amazon FSx for Lustre User Guide* .
    *
-   * @link https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-fsx-filesystem-lustreconfiguration.html#cfn-fsx-filesystem-lustreconfiguration-datacompressiontype
+   * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-fsx-filesystem-lustreconfiguration.html#cfn-fsx-filesystem-lustreconfiguration-datacompressiontype
    * @default - no compression
    */
 

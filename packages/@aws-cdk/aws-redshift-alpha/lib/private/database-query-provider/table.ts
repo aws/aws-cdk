@@ -5,14 +5,14 @@ import { executeStatement } from './redshift-data';
 import type { ClusterProps, TableAndClusterProps } from './types';
 import { TableSortStyle } from './types';
 import { areColumnsEqual, getDistKeyColumn, getSortKeyColumns, makePhysicalId } from './util';
-import type { Column } from '../../table';
+import { canonicalEnumValues, RefusedValueError, validateColumn, validateColumnEncoding, validateColumns, validateDistStyle, validateSortStyle, validateString } from './validate';
+import type { HandlerColumn as Column } from '../handler-props';
 
 export async function handler(props: TableAndClusterProps, event: AWSLambda.CloudFormationCustomResourceEvent) {
   const tableNamePrefix = props.tableName.prefix;
   const getTableNameSuffix = (generateSuffix: string) => generateSuffix === 'true' ? `${event.StackId.substring(event.StackId.length - 12)}` : '';
-  const tableColumns = props.tableColumns;
-  const tableAndClusterProps = props;
-  const useColumnIds = props.useColumnIds;
+  const tableAndClusterProps = canonicalEnumValues(props);
+  const tableColumns = tableAndClusterProps.tableColumns;
   let tableName = tableNamePrefix + getTableNameSuffix(props.tableName.generateSuffix);
 
   if ((event.RequestType === 'Create' || event.RequestType === 'Update') && tableName.split('.').includes('')) {
@@ -43,9 +43,8 @@ export async function handler(props: TableAndClusterProps, event: AWSLambda.Clou
       tableNamePrefix,
       getTableNameSuffix(props.tableName.generateSuffix),
       tableColumns,
-      useColumnIds,
       tableAndClusterProps,
-      event.OldResourceProperties as unknown as TableAndClusterProps,
+      canonicalEnumValues(event.OldResourceProperties as unknown as TableAndClusterProps),
       isTableV2,
       caseSensitive,
     );
@@ -62,8 +61,12 @@ async function createTable(
   tableColumns: Column[],
   tableAndClusterProps: TableAndClusterProps,
 ): Promise<string> {
+  // Check the columns, styles and comment before creating the table; `dropTable` checks none of them, so an
+  // already-deployed table stays removable.
+  validateCreateTable(tableColumns, tableAndClusterProps);
+
   const tableName = tableNamePrefix + tableNameSuffix;
-  const tableColumnsString = tableColumns.map(column => `${quoteIdentifier(column.name)} ${column.dataType}${getEncodingColumnString(column)}`).join();
+  const tableColumnsString = tableColumns.map(column => `${columnDefinition(column)}${getEncodingColumnString(column)}`).join();
 
   let statement = `CREATE TABLE ${quoteQualifiedIdentifier(tableName)} (${tableColumnsString})`;
 
@@ -96,6 +99,15 @@ async function createTable(
   return tableName;
 }
 
+function validateCreateTable(tableColumns: Column[], tableAndClusterProps: TableAndClusterProps): void {
+  validateColumns(tableColumns);
+  validateDistStyle(tableAndClusterProps.distStyle);
+  validateSortStyle(tableAndClusterProps.sortStyle);
+  if (tableAndClusterProps.tableComment) {
+    validateString(tableAndClusterProps.tableComment, 'table comment');
+  }
+}
+
 async function dropTable(tableName: string, clusterProps: ClusterProps) {
   await executeStatement(`DROP TABLE ${quoteQualifiedIdentifier(tableName)}`, clusterProps);
 }
@@ -105,13 +117,11 @@ async function updateTable(
   tableNamePrefix: string,
   tableNameSuffix: string,
   tableColumns: Column[],
-  useColumnIds: boolean,
   tableAndClusterProps: TableAndClusterProps,
   oldResourceProperties: TableAndClusterProps,
   isTableV2: boolean,
   caseSensitive: boolean,
 ): Promise<string> {
-  const alterationStatements: string[] = [];
   const newTableName = tableNamePrefix + tableNameSuffix;
   const comparableTableName = comparableName(tableName, caseSensitive);
   const comparableNewTableName = comparableName(newTableName, caseSensitive);
@@ -122,46 +132,121 @@ async function updateTable(
     throw new Error(`changing the table qualifier is not supported: ${JSON.stringify(tableName)} to ${JSON.stringify(newTableName)}; keep the same qualifier when renaming`);
   }
 
-  const oldClusterProps = oldResourceProperties;
-  if (tableAndClusterProps.clusterName !== oldClusterProps.clusterName || tableAndClusterProps.databaseName !== oldClusterProps.databaseName) {
+  // Plan first: a refused update fails here, before any statement runs.
+  const plan = planUpdate(tableName, { from: oldResourceProperties, to: tableAndClusterProps });
+  const renameStatement = isTableV2 && tableNamePrefix !== oldResourceProperties.tableName.prefix && comparableTableName !== comparableNewTableName
+    ? `ALTER TABLE ${quoteQualifiedIdentifier(tableName)} RENAME TO ${quoteIdentifier(newTableName.split('.').pop()!)}`
+    : undefined;
+  // A refused reverse plan can mean the rollback of a refused update, which ran nothing. Undoing that update by
+  // dropping a column whose name it keeps would drop the column that holds the data, so that update is refused.
+  const reverseRefusal = refusalOf(() => planUpdate(tableName, { from: tableAndClusterProps, to: oldResourceProperties }));
+  if (reverseRefusal && plan !== 'create-table') {
+    // Folded whatever the case setting, which the update itself may change.
+    const keptNames = new Set(tableColumns.map(column => comparableName(String(column.name), false)));
+    const droppedKept = droppedColumns(oldResourceProperties.tableColumns, tableColumns, tableAndClusterProps.useColumnIds)
+      .find(column => keptNames.has(comparableName(String(column.name), false)));
+    if (droppedKept) {
+      throw new RefusedValueError(`update refused: it would drop column ${JSON.stringify(droppedKept.name)} while keeping a column of that name. Deploy the corrected column definition first, or skip this table if this is a rollback`);
+    }
+  }
+  if (plan === 'create-table') {
     return createTable(tableNamePrefix, tableNameSuffix, tableColumns, tableAndClusterProps);
   }
 
+  // Limited by human input
+  // eslint-disable-next-line @cdklabs/promiseall-no-unbounded-parallelism
+  await Promise.all(plan.map(statement => executeStatement(statement, tableAndClusterProps)));
+
+  if (renameStatement) {
+    await executeStatement(renameStatement, tableAndClusterProps);
+    return newTableName;
+  }
+
+  return tableName;
+}
+
+function refusalOf(plan: () => unknown): RefusedValueError | undefined {
+  try {
+    plan();
+    return undefined;
+  } catch (error) {
+    if (error instanceof RefusedValueError) {
+      return error;
+    }
+    throw error;
+  }
+}
+
+function isSameColumn(oldColumn: Column, column: Column, useColumnIds: boolean): boolean {
+  if (useColumnIds && oldColumn.id) {
+    return oldColumn.id === column.id;
+  }
+  return oldColumn.name === column.name;
+}
+
+/** The stored columns that an update to `columns` drops. */
+function droppedColumns(oldColumns: Column[], columns: Column[], useColumnIds: boolean): Column[] {
+  return oldColumns.filter(oldColumn => columns.every(column => !isSameColumn(oldColumn, column, useColumnIds)));
+}
+
+/**
+ * Validates an update and returns its statements, or 'create-table' when it replaces the table. It runs no
+ * statement, so it also checks the reverse of an update.
+ */
+function planUpdate(
+  tableName: string,
+  { from: oldResourceProperties, to: tableAndClusterProps }: { from: TableAndClusterProps; to: TableAndClusterProps },
+): string[] | 'create-table' {
+  const { tableColumns, useColumnIds } = tableAndClusterProps;
+  validateDistStyle(tableAndClusterProps.distStyle);
+  validateSortStyle(tableAndClusterProps.sortStyle);
+  const planCreateTable = () => {
+    validateCreateTable(tableColumns, tableAndClusterProps);
+    return 'create-table' as const;
+  };
+
+  const alterationStatements: string[] = [];
+
+  const oldClusterProps = oldResourceProperties;
+  if (tableAndClusterProps.clusterName !== oldClusterProps.clusterName || tableAndClusterProps.databaseName !== oldClusterProps.databaseName) {
+    return planCreateTable();
+  }
+
   const oldTableColumns = oldResourceProperties.tableColumns;
-  const columnDeletions = oldTableColumns.filter(oldColumn => (
-    tableColumns.every(column => {
-      if (useColumnIds) {
-        return oldColumn.id ? oldColumn.id !== column.id : oldColumn.name !== column.name;
-      }
-      return oldColumn.name !== column.name;
-    })
-  ));
+  const columnDeletions = droppedColumns(oldTableColumns, tableColumns, useColumnIds);
   if (columnDeletions.length > 0) {
     alterationStatements.push(...columnDeletions.map(column => `ALTER TABLE ${quoteQualifiedIdentifier(tableName)} DROP COLUMN ${quoteIdentifier(column.name)}`));
   }
 
-  const columnAdditions = tableColumns.filter(column => {
-    return !oldTableColumns.some(oldColumn => {
-      if (useColumnIds) {
-        return oldColumn.id ? oldColumn.id === column.id : oldColumn.name === column.name;
-      }
-      return oldColumn.name === column.name;
-    });
-  }).map(column => `ADD ${quoteIdentifier(column.name)} ${column.dataType}`);
+  const columnAdditions = tableColumns.filter(column => (
+    !oldTableColumns.some(oldColumn => isSameColumn(oldColumn, column, useColumnIds))
+  )).map(column => {
+    validateColumn(column);
+    return `ADD ${columnDefinition(column)}`;
+  });
   if (columnAdditions.length > 0) {
     alterationStatements.push(...columnAdditions.map(addition => `ALTER TABLE ${quoteQualifiedIdentifier(tableName)} ${addition}`));
   }
 
   const columnEncoding = tableColumns.filter(column => {
     return oldTableColumns.some(oldColumn => column.name === oldColumn.name && column.encoding !== oldColumn.encoding);
-  }).map(column => `ALTER COLUMN ${quoteIdentifier(column.name)} ENCODE ${column.encoding || 'AUTO'}`);
+  }).map(column => {
+    const encoding = column.encoding || 'AUTO';
+    validateColumnEncoding(encoding);
+    return `ALTER COLUMN ${quoteIdentifier(column.name)} ENCODE ${encoding}`;
+  });
   if (columnEncoding.length > 0) {
     alterationStatements.push(`ALTER TABLE ${quoteQualifiedIdentifier(tableName)} ${columnEncoding.join(', ')}`);
   }
 
   const columnComments = tableColumns.filter(column => {
     return oldTableColumns.some(oldColumn => column.name === oldColumn.name && column.comment !== oldColumn.comment);
-  }).map(column => `COMMENT ON COLUMN ${quoteQualifiedIdentifier(tableName)}.${quoteIdentifier(column.name)} IS ${column.comment ? quoteLiteral(column.comment) : 'NULL'}`);
+  }).map(column => {
+    if (column.comment) {
+      validateString(column.comment, 'column comment');
+    }
+    return `COMMENT ON COLUMN ${quoteQualifiedIdentifier(tableName)}.${quoteIdentifier(column.name)} IS ${column.comment ? quoteLiteral(column.comment) : 'NULL'}`;
+  });
   if (columnComments.length > 0) {
     alterationStatements.push(...columnComments);
   }
@@ -170,6 +255,7 @@ async function updateTable(
     const columnNameUpdates = tableColumns.reduce((updates, column) => {
       const oldColumn = oldTableColumns.find(oldCol => oldCol.id && oldCol.id === column.id);
       if (oldColumn && oldColumn.name !== column.name) {
+        validateString(column.name, 'column name');
         updates[oldColumn.name] = column.name;
       }
       return updates;
@@ -184,7 +270,7 @@ async function updateTable(
   const oldDistStyle = oldResourceProperties.distStyle;
   if ((!oldDistStyle && tableAndClusterProps.distStyle) ||
     (oldDistStyle && !tableAndClusterProps.distStyle)) {
-    return createTable(tableNamePrefix, tableNameSuffix, tableColumns, tableAndClusterProps);
+    return planCreateTable();
   } else if (oldDistStyle !== tableAndClusterProps.distStyle) {
     alterationStatements.push(`ALTER TABLE ${quoteQualifiedIdentifier(tableName)} ALTER DISTSTYLE ${tableAndClusterProps.distStyle}`);
   }
@@ -213,7 +299,7 @@ async function updateTable(
       case TableSortStyle.INTERLEAVED:
         // INTERLEAVED sort key addition requires replacement.
         // https://docs.aws.amazon.com/redshift/latest/dg/r_ALTER_TABLE.html
-        return createTable(tableNamePrefix, tableNameSuffix, tableColumns, tableAndClusterProps);
+        return planCreateTable();
 
       case TableSortStyle.COMPOUND: {
         const sortKeyColumnsString = getSortKeyColumnsString(newSortKeyColumns);
@@ -231,22 +317,13 @@ async function updateTable(
   const oldComment = oldResourceProperties.tableComment;
   const newComment = tableAndClusterProps.tableComment;
   if (oldComment !== newComment) {
+    if (newComment) {
+      validateString(newComment, 'table comment');
+    }
     alterationStatements.push(`COMMENT ON TABLE ${quoteQualifiedIdentifier(tableName)} IS ${newComment ? quoteLiteral(newComment) : 'NULL'}`);
   }
 
-  // Limited by human input
-  // eslint-disable-next-line @cdklabs/promiseall-no-unbounded-parallelism
-  await Promise.all(alterationStatements.map(statement => executeStatement(statement, tableAndClusterProps)));
-
-  if (isTableV2) {
-    const oldTableNamePrefix = oldResourceProperties.tableName.prefix;
-    if (tableNamePrefix !== oldTableNamePrefix && comparableTableName !== comparableNewTableName) {
-      await executeStatement(`ALTER TABLE ${quoteQualifiedIdentifier(tableName)} RENAME TO ${quoteIdentifier(newTableName.split('.').pop()!)}`, tableAndClusterProps);
-      return tableNamePrefix + tableNameSuffix;
-    }
-  }
-
-  return tableName;
+  return alterationStatements;
 }
 
 // Redshift folds ASCII letters in identifiers to lowercase, and keeps the case of quoted ones only
@@ -277,6 +354,13 @@ function isRollbackOfRejectedUpdate(oldTableName: string, newTableName: string, 
 
 function getSortKeyColumnsString(sortKeyColumns: Column[]) {
   return sortKeyColumns.map(column => quoteIdentifier(column.name)).join();
+}
+
+/** The column's name, data type and default, for CREATE TABLE and ALTER TABLE ... ADD; validateColumn ran first. */
+function columnDefinition(column: Column): string {
+  const defaultClause = column.defaultUnquoted !== undefined ? ` DEFAULT ${column.defaultUnquoted}`
+    : column.defaultValue !== undefined ? ` DEFAULT ${quoteLiteral(column.defaultValue)}` : '';
+  return `${quoteIdentifier(column.name)} ${column.dataType}${defaultClause}`;
 }
 
 function getEncodingColumnString(column: Column): string {

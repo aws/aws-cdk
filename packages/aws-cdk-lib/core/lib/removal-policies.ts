@@ -122,7 +122,7 @@ class MissingRemovalPolicyAspect extends BaseRemovalPolicyAspect {
 export class RemovalPolicies {
   /**
    * Returns the removal policies API for the given scope
-   * @param scope The scope
+   * @param scope - The scope
    */
   public static of(scope: IConstruct): RemovalPolicies {
     return new RemovalPolicies(scope);
@@ -134,8 +134,8 @@ export class RemovalPolicies {
    * Apply a removal policy to all resources within this scope,
    * overriding any existing policies
    *
-   * @param policy The removal policy to apply
-   * @param props Configuration options
+   * @param policy - The removal policy to apply
+   * @param props - Configuration options
    */
   public apply(policy: RemovalPolicy, props: RemovalPolicyProps = {}) {
     Aspects.of(this.scope).add(new RemovalPolicyAspect(policy, props), {
@@ -146,7 +146,7 @@ export class RemovalPolicies {
   /**
    * Apply DESTROY removal policy to all resources within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public destroy(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.DESTROY, props);
@@ -155,7 +155,7 @@ export class RemovalPolicies {
   /**
    * Apply RETAIN removal policy to all resources within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public retain(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.RETAIN, props);
@@ -164,7 +164,7 @@ export class RemovalPolicies {
   /**
    * Apply SNAPSHOT removal policy to all resources within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public snapshot(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.SNAPSHOT, props);
@@ -173,7 +173,7 @@ export class RemovalPolicies {
   /**
    * Apply RETAIN_ON_UPDATE_OR_DELETE removal policy to all resources within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public retainOnUpdateOrDelete(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, props);
@@ -186,7 +186,7 @@ export class RemovalPolicies {
 export class MissingRemovalPolicies {
   /**
    * Returns the missing removal policies API for the given scope
-   * @param scope The scope
+   * @param scope - The scope
    */
   public static of(scope: IConstruct): MissingRemovalPolicies {
     return new MissingRemovalPolicies(scope);
@@ -197,8 +197,8 @@ export class MissingRemovalPolicies {
   /**
    * Apply a removal policy only to resources without existing policies within this scope
    *
-   * @param policy The removal policy to apply
-   * @param props Configuration options
+   * @param policy - The removal policy to apply
+   * @param props - Configuration options
    */
   public apply(policy: RemovalPolicy, props: RemovalPolicyProps = {}) {
     Aspects.of(this.scope).add(new MissingRemovalPolicyAspect(policy, props), {
@@ -216,7 +216,7 @@ export class MissingRemovalPolicies {
   /**
    * Apply DESTROY removal policy only to resources without existing policies within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public destroy(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.DESTROY, props);
@@ -225,7 +225,7 @@ export class MissingRemovalPolicies {
   /**
    * Apply RETAIN removal policy only to resources without existing policies within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public retain(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.RETAIN, props);
@@ -234,7 +234,7 @@ export class MissingRemovalPolicies {
   /**
    * Apply SNAPSHOT removal policy only to resources without existing policies within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public snapshot(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.SNAPSHOT, props);
@@ -243,7 +243,7 @@ export class MissingRemovalPolicies {
   /**
    * Apply RETAIN_ON_UPDATE_OR_DELETE removal policy only to resources without existing policies within this scope
    *
-   * @param props Configuration options
+   * @param props - Configuration options
    */
   public retainOnUpdateOrDelete(props: RemovalPolicyProps = {}) {
     this.apply(RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE, props);

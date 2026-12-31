@@ -100,19 +100,3 @@ export class AllowListReceiptFilter extends Construct {
     });
   }
 }
-
-/**
- * Construction properties for a WhiteListReceiptFilter.
- * @deprecated use `AllowListReceiptFilterProps`
- */
-export interface WhiteListReceiptFilterProps extends AllowListReceiptFilterProps { }
-
-/**
- * An allow list receipt filter.
- * @deprecated use `AllowListReceiptFilter`
- */
-export class WhiteListReceiptFilter extends AllowListReceiptFilter {
-  constructor(scope: Construct, id: string, props: WhiteListReceiptFilterProps) {
-    super(scope, id, props);
-  }
-}

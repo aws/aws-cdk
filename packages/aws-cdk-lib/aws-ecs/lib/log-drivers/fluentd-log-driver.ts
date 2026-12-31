@@ -74,7 +74,7 @@ export class FluentdLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the FluentdLogDriver class.
    *
-   * @param props the fluentd log driver configuration options.
+   * @param props - the fluentd log driver configuration options.
    */
   constructor(private readonly props: FluentdLogDriverProps = {}) {
     super();

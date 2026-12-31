@@ -84,21 +84,9 @@ abstract class DatabaseInstanceBase extends cdk.Resource implements IDatabaseIns
     return new Import(scope, id);
   }
 
-  /**
-   * @inheritdoc
-   */
   public abstract readonly instanceIdentifier: string;
-  /**
-   * @inheritdoc
-   */
   public abstract readonly dbInstanceEndpointAddress: string;
-  /**
-   * @inheritdoc
-   */
   public abstract readonly dbInstanceEndpointPort: string;
-  /**
-   * @inheritdoc
-   */
   public abstract readonly instanceEndpoint: Endpoint;
 
   /**
@@ -118,7 +106,7 @@ abstract class DatabaseInstanceBase extends cdk.Resource implements IDatabaseIns
    */
   public get dbInstanceRef(): DBInstanceReference {
     return {
-      dbInstanceId: this.instanceIdentifier,
+      dbInstanceIdentifier: this.instanceIdentifier,
     };
   }
 }
@@ -214,24 +202,12 @@ export class DatabaseInstance extends DatabaseInstanceBase implements IDatabaseI
    */
   private readonly _cluster: IDBClusterRef;
 
-  /**
-   * @inheritdoc
-   */
   public readonly instanceIdentifier: string;
 
-  /**
-   * @inheritdoc
-   */
   public readonly dbInstanceEndpointAddress: string;
 
-  /**
-   * @inheritdoc
-   */
   public readonly dbInstanceEndpointPort: string;
 
-  /**
-   * @inheritdoc
-   */
   public readonly instanceEndpoint: Endpoint;
 
   /**

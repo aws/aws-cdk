@@ -1,4 +1,5 @@
-import type { CloudAssembly, MetadataEntry } from '../../cx-api';
+import type { MetadataEntry } from '../../cloud-assembly-schema';
+import type { CloudAssembly } from '../../cx-api';
 import { CloudArtifact, SynthesisMessageLevel } from '../../cx-api';
 import type { Stack } from '../lib';
 import { CDK_DEBUG } from '../lib/debug';

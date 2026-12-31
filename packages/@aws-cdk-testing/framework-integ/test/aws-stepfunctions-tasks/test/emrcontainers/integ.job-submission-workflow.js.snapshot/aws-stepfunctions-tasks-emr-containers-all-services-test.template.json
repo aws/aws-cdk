@@ -1007,7 +1007,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/35a69d8d5985726e8c9723ed487fa54b80f29b0a12a6f802c8a2e78f3bc326af.json"
+       "/0f42e884941f39a3b45dfd846ff6a8d67c20b8fc4d93fca225305eb585402b1d.json"
       ]
      ]
     }
@@ -1057,7 +1057,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/67699745972b774c12e09134eef12d17786605a1c160fac52070c91694e60334.json"
+       "/b3087cc3176d1f333b183194987b670f15555c4a3e50e794e7e1a58ca7be7461.json"
       ]
      ]
     }
@@ -1282,11 +1282,6 @@
             ":stateMachine:*"
            ]
           ]
-         }
-        },
-        "StringEquals": {
-         "aws:SourceAccount": {
-          "Ref": "AWS::AccountId"
          }
         }
        },

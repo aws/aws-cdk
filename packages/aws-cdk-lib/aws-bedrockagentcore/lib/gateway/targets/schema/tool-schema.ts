@@ -47,7 +47,7 @@ export class SchemaDefinitionType {
 
   /**
    * Use a custom schema definition type not yet defined in this class.
-   * @param value The type string value
+   * @param value - The type string value
    */
   public static of(value: string): SchemaDefinitionType {
     return new SchemaDefinitionType(value);

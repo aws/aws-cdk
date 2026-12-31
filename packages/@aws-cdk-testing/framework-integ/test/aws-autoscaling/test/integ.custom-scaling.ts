@@ -39,6 +39,8 @@ asg.scaleOnSchedule('ScaleUpInTheWeekDay', {
 
 asg.scaleOnCpuUtilization('KeepCPUReasonable', {
   targetUtilizationPercent: 50,
+  // Synthesis warns about this ignored setting but preserves it in the template.
+  cooldown: cdk.Duration.minutes(5),
 });
 
 app.synth();

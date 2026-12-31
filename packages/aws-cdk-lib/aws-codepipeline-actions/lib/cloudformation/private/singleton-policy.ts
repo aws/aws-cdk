@@ -14,7 +14,7 @@ import * as cdk from '../../../../core';
 export class SingletonPolicy extends Construct implements iam.IGrantable {
   /**
    * Obtain a SingletonPolicy for a given role.
-   * @param role the Role this policy is bound to.
+   * @param role - the Role this policy is bound to.
    * @returns the SingletonPolicy for this role.
    */
   public static forRole(role: iam.IRole): SingletonPolicy {
@@ -105,7 +105,7 @@ export class SingletonPolicy extends Construct implements iam.IGrantable {
       if (template.conditions) {
         this.statements[key].addConditions(template.conditions);
       }
-      this.role.addToPolicy(this.statements[key]);
+      this.role.addToPrincipalPolicy(this.statements[key]);
     }
     return this.statements[key];
 

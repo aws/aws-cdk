@@ -369,12 +369,6 @@ export interface ApplicationListenerProps {
 export abstract class ApplicationMultipleTargetGroupsServiceBase extends Construct {
   /**
    * The desired number of instantiations of the task definition to keep running on the service.
-   * @deprecated - Use `internalDesiredCount` instead.
-   */
-  public readonly desiredCount: number;
-
-  /**
-   * The desired number of instantiations of the task definition to keep running on the service.
    * The default is 1 for all new services and uses the existing services desired count
    * when updating an existing service, if one is not provided.
    */
@@ -421,7 +415,6 @@ export abstract class ApplicationMultipleTargetGroupsServiceBase extends Constru
 
     this.cluster = props.cluster || this.getDefaultCluster(this, props.vpc);
 
-    this.desiredCount = props.desiredCount || 1;
     this.internalDesiredCount = props.desiredCount;
 
     if (props.taskImageOptions) {
