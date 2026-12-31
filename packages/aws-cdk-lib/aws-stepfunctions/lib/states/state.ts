@@ -515,9 +515,8 @@ export abstract class State extends Construct implements IChainable {
    * Render parallel branches in ASL JSON format
    */
   protected renderBranches(topLevelQueryLanguage?: QueryLanguage): any {
-    const queryLanguage = this.queryLanguage ?? topLevelQueryLanguage;
     return {
-      Branches: this.branches.map(b => b.toGraphJson(queryLanguage)),
+      Branches: this.branches.map(b => b.toGraphJson(topLevelQueryLanguage)),
     };
   }
 
@@ -526,9 +525,8 @@ export abstract class State extends Construct implements IChainable {
    */
   protected renderIterator(topLevelQueryLanguage?: QueryLanguage): any {
     if (!this.iteration) return undefined;
-    const queryLanguage = this.queryLanguage ?? topLevelQueryLanguage;
     return {
-      Iterator: this.iteration.toGraphJson(queryLanguage),
+      Iterator: this.iteration.toGraphJson(topLevelQueryLanguage),
     };
   }
 
@@ -557,11 +555,10 @@ export abstract class State extends Construct implements IChainable {
    */
   protected renderItemProcessor(topLevelQueryLanguage?: QueryLanguage): any {
     if (!this.processor) return undefined;
-    const queryLanguage = this.queryLanguage ?? topLevelQueryLanguage;
     return {
       ItemProcessor: {
         ...this.renderProcessorConfig(),
-        ...this.processor.toGraphJson(queryLanguage),
+        ...this.processor.toGraphJson(topLevelQueryLanguage),
       },
     };
   }

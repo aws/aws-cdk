@@ -218,6 +218,25 @@ describe('Parallel State', () => {
       },
     });
   });
+
+  test('JSONata Parallel inside JSONPath machine keeps machine-level inheritance for children', () => {
+    const stack = new cdk.Stack();
+    const parallel = stepfunctions.Parallel.jsonata(stack, 'Parallel State');
+    parallel.branch(new stepfunctions.Pass(stack, 'Unset Child', {
+      assign: { x: stepfunctions.JsonPath.stringAt('$.x') },
+    }));
+    parallel.branch(stepfunctions.Pass.jsonPath(stack, 'Explicit JSONPath Child'));
+
+    const rendered = render(parallel);
+    expect(rendered.States['Parallel State'].QueryLanguage).toEqual('JSONata');
+    expect(rendered.States['Parallel State'].Branches[0].States['Unset Child'].Assign).toEqual({
+      'x.$': '$.x',
+    });
+    expect(rendered.States['Parallel State'].Branches[1].States['Explicit JSONPath Child']).toEqual({
+      Type: 'Pass',
+      End: true,
+    });
+  });
 });
 
 function render(sm: stepfunctions.IChainable, queryLanguage?: stepfunctions.QueryLanguage) {

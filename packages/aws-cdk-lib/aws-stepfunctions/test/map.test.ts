@@ -788,10 +788,36 @@ describe('Map State', () => {
 
     expect(() => app.synth()).toThrow(/Provide either `maxConcurrencyPath` or `jsonataMaxConcurrency`, but not both/);
   });
+
+  test('Map itemProcessor inherits JSONata and preserves child and Catch Output', () => {
+    const stack = new cdk.Stack();
+    const map = new stepfunctions.Map(stack, 'Map');
+    map.itemProcessor(
+      new stepfunctions.Pass(stack, 'Inner', { outputs: { v: '{% $states.input.v %}' } }),
+    );
+    map.addCatch(new stepfunctions.Succeed(stack, 'Handled'), {
+      outputs: { error: '{% $states.errorOutput.Error %}' },
+    });
+
+    const rendered = render(map, stepfunctions.QueryLanguage.JSONATA);
+    expect(rendered.States.Map.Catch[0].Output).toEqual({ error: '{% $states.errorOutput.Error %}' });
+    expect(rendered.States.Map.ItemProcessor.States.Inner.Output).toEqual({ v: '{% $states.input.v %}' });
+  });
+
+  test('Map legacy iterator inherits JSONata and preserves child Output', () => {
+    const stack = new cdk.Stack();
+    const map = new stepfunctions.Map(stack, 'Map');
+    map.iterator(
+      new stepfunctions.Pass(stack, 'Inner', { outputs: { v: '{% $states.input.v %}' } }),
+    );
+
+    const rendered = render(map, stepfunctions.QueryLanguage.JSONATA);
+    expect(rendered.States.Map.Iterator.States.Inner.Output).toEqual({ v: '{% $states.input.v %}' });
+  });
 });
 
-function render(sm: stepfunctions.IChainable) {
-  return new cdk.Stack().resolve(new stepfunctions.StateGraph(sm.startState, 'Test Graph').toGraphJson());
+function render(sm: stepfunctions.IChainable, queryLanguage?: stepfunctions.QueryLanguage) {
+  return new cdk.Stack().resolve(new stepfunctions.StateGraph(sm.startState, 'Test Graph').toGraphJson(queryLanguage));
 }
 
 function createAppWithMap(mapFactory: (stack: cdk.Stack) => stepfunctions.Map) {
