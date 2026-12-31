@@ -576,7 +576,9 @@ new MyDevStack(app, 'dev', {
 });
 ```
 
-If you know the ID and Name of a Hosted Zone, you can import it directly:
+If you know the hosted zone ID and name, import the zone with
+`HostedZone.fromHostedZoneAttributes`. This method uses the supplied values
+and does not perform a Route 53 context lookup during synthesis:
 
 ```ts
 const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'MyZone', {
