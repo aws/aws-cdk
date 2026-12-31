@@ -495,12 +495,18 @@ export interface DomainNameAttributes {
   readonly domainName: string;
 
   /**
-   * The Route53 alias target to use in order to connect a record set to this domain through an alias.
+   * The DNS name of the endpoint that the Route 53 alias points to.
+   *
+   * From `aws apigateway get-domain-name`, use `regionalDomainName` for a
+   * Regional endpoint or `distributionDomainName` for an edge-optimized endpoint.
    */
   readonly domainNameAliasTarget: string;
 
   /**
-   * The Route53 hosted zone ID to use in order to connect a record set to this domain through an alias.
+   * The hosted zone ID of the alias target.
+   *
+   * From `aws apigateway get-domain-name`, use `regionalHostedZoneId` for a
+   * Regional endpoint or `distributionHostedZoneId` for an edge-optimized endpoint.
    */
   readonly domainNameAliasHostedZoneId: string;
 }

@@ -1329,6 +1329,20 @@ domain as demonstrated above.
 
 Base path mappings can also be created with the `BasePathMapping` resource.
 
+To import an existing public custom domain, run
+[`aws apigateway get-domain-name --domain-name api.example.com`](https://docs.aws.amazon.com/cli/latest/reference/apigateway/get-domain-name.html)
+with your custom domain name in the Region where you created it. Use the
+response fields for your endpoint type in `DomainName.fromDomainNameAttributes`.
+
+| CDK property | Regional | Edge-optimized |
+| --- | --- | --- |
+| `domainName` | `domainName` | `domainName` |
+| `domainNameAliasTarget` | `regionalDomainName` | `distributionDomainName` |
+| `domainNameAliasHostedZoneId` | `regionalHostedZoneId` | `distributionHostedZoneId` |
+
+The alias hosted zone ID identifies the API Gateway endpoint. You specify
+your own hosted zone separately when you create the Route 53 record.
+
 ```ts
 declare const api: apigateway.RestApi;
 
