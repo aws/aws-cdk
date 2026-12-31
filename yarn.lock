@@ -58,12 +58,12 @@
     "@aws-cdk/service-spec-types" "^0.0.307"
     "@cdklabs/tskb" "^0.0.4"
 
-"@aws-cdk/aws-service-spec@0.1.244":
-  version "0.1.244"
-  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.244.tgz#ed8560e73fe22a4462b3c877c79a1afa6061a453"
-  integrity sha512-BJdrhkmnX7/RpG7B21eQCpcbbvxIhzwll+C5AeTElOffxGWxL3YVijzCl/c2HAlG5DPvv1hUfPzs3aKh168q0Q==
+"@aws-cdk/aws-service-spec@0.1.247":
+  version "0.1.247"
+  resolved "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-spec-0.1.247.tgz#2e659b85930a9a91d1010073f574059dadbba1c5"
+  integrity sha512-hjmu3+KXpfAiiDeDPUE2ub0XVgFQnAGY+B+SZPkidZrECwPHTWEO/00/L1YsOqnBoF11TV+mxKuIbH0M1/6j9w==
   dependencies:
-    "@aws-cdk/service-spec-types" "^0.0.310"
+    "@aws-cdk/service-spec-types" "^0.0.313"
     "@cdklabs/tskb" "^0.0.4"
 
 "@aws-cdk/cloud-assembly-api@^3.3.0":
@@ -155,10 +155,10 @@
     glob "^8"
     sort-json "^2.0.1"
 
-"@aws-cdk/service-spec-types@0.0.310", "@aws-cdk/service-spec-types@^0.0.310":
-  version "0.0.310"
-  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.310.tgz#43d79920b1e24b1e92903007f766be0d16b9a4af"
-  integrity sha512-fJNreyLvlOY9w7ux7MRJ5aMc6D2YJZbmyqAlIyHFCQf8tU0cltjYSLvvTRCaoWy4ULEiQ1G8Kju8SWShqg3naA==
+"@aws-cdk/service-spec-types@0.0.313", "@aws-cdk/service-spec-types@^0.0.313":
+  version "0.0.313"
+  resolved "https://registry.npmjs.org/@aws-cdk/service-spec-types/-/service-spec-types-0.0.313.tgz#b3fd1a22f0a81c60944cb212d859b97b0b872ec4"
+  integrity sha512-r5B4Lf3gDxHvDRH9oytMip1VIbknQR38vn+imPBsBFN/3yj7JKJ2TpH95pPtVFRzw4Wb4r+gBOVnUUqPD01w5A==
   dependencies:
     "@cdklabs/tskb" "^0.0.4"
 
@@ -11680,7 +11680,7 @@ tar-stream@2.2.0:
     inherits "^2.0.3"
     readable-stream "^3.1.1"
 
-tar@^8.0.2, tar@^8.2.3:
+tar@^8.0.2:
   version "8.2.3"
   resolved "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz#54d6fde0312d65bab87a56acc68620af89559e4d"
   integrity sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==
