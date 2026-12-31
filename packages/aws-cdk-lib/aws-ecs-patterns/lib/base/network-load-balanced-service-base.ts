@@ -239,6 +239,8 @@ export interface NetworkLoadBalancedServiceBaseProps {
    * You cannot use this property together with your own `taskDefinition`. In this case, set the
    * health check on the container of the task definition.
    *
+   * @see https://docs.aws.amazon.com/AmazonECS/latest/developerguide/healthcheck.html
+   *
    * @default - no container health check
    */
   readonly healthCheck?: HealthCheck;

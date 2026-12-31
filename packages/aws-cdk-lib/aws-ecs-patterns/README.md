@@ -171,7 +171,12 @@ const loadBalancedFargateService = new ecsPatterns.NetworkLoadBalancedFargateSer
 });
 ```
 
-You can override the entry point and the command of the container image with `entryPoint` and `command`. With `healthCheck` you define a container health check, which Amazon ECS runs inside the container. It does not replace the health check of the target group, which the load balancer runs from the outside. The tools that you use in the health check, like `curl` in this example, must be part of the container image:
+You can override the entry point and the command of the container image with `entryPoint` and `command`.
+
+There are two different health checks, and Amazon ECS replaces a task if one of them fails:
+
+* The container health check runs a command inside the container. You define it with [`healthCheck`](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_ecs.HealthCheck.html). The tools that it uses, like `curl` in the example below, must be part of the container image. Amazon ECS ignores a `HEALTHCHECK` in the Dockerfile. For more information, see [container health checks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/healthcheck.html) in the Amazon ECS Developer Guide.
+* The target group health check is run by the load balancer from the outside. You configure it with `targetGroup.configureHealthCheck()`.
 
 ```ts
 declare const cluster: ecs.Cluster;
