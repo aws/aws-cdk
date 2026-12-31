@@ -40,6 +40,15 @@ describe('Namespace', () => {
         },
       });
     });
+
+    test('namespaceName references the namespace resource', () => {
+      const namespaceLogicalIds = Object.keys(Template.fromStack(stack).findResources(NAMESPACE_CFN_RESOURCE));
+      expect(namespaceLogicalIds).toHaveLength(1);
+
+      expect(stack.resolve(namespace.namespaceName)).toEqual({
+        'Fn::Select': [1, { 'Fn::Split': ['|', { 'Ref': namespaceLogicalIds[0] }] }],
+      });
+    });
   });
 
   describe('namespace name validation', () => {

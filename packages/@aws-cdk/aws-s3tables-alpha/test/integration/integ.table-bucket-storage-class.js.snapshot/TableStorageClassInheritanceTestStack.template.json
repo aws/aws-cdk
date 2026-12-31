@@ -32,7 +32,19 @@
   "InheritingTable98E7E973": {
    "Type": "AWS::S3Tables::Table",
    "Properties": {
-    "Namespace": "inheritance_namespace",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "InheritanceNamespace5239A08B"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "TableBucketARN": {
      "Fn::GetAtt": [
@@ -43,9 +55,6 @@
     "TableName": "inheriting_table",
     "WithoutMetadata": "Yes"
    },
-   "DependsOn": [
-    "InheritanceNamespace5239A08B"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }

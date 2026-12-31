@@ -4,24 +4,24 @@
       "type": "aws:cdk:warning",
       "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
       "trace": [
-        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
-        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
-        "emitRefStrengthHint (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
-        "Object.consumeOuterValue (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
-        "transportExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
-        "consumerExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
-        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
-        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
-        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
-        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
-        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
-        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
-        "Object.<anonymous> (/workspace/packages/@aws-cdk/aws-s3tables-alpha/test/integration/integ.table-partition-sort-required.js:117:5)",
-        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
-        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
-        "Module.load (node:internal/modules/cjs/loader:1663:32)",
-        "Module._load (node:internal/modules/cjs/loader:1453:12)",
-        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Annotations.addMessage (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/Users/bnd/opensource/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/Users/bnd/opensource/aws-cdk/packages/@aws-cdk/aws-s3tables-alpha/test/integration/integ.table-partition-sort-required.js:117:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1830:14)",
+        "Object..js (node:internal/modules/cjs/loader:1961:10)",
+        "Module.load (node:internal/modules/cjs/loader:1553:32)",
+        "Module._load (node:internal/modules/cjs/loader:1355:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
         "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
         "node:internal/main/run_main_module:33:47"
       ]
@@ -43,7 +43,7 @@
       "data": "CheckBootstrapVersion"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand120e629e30144fdfd4a3e08422c72593/Default": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand654f71b24845ca6299207d6f7248afab/Default": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
@@ -57,10 +57,10 @@
       "data": "*"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand120e629e30144fdfd4a3e08422c72593/AssertionResults": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand654f71b24845ca6299207d6f7248afab/AssertionResults": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "AssertionResultsAwsApiCallawssdkclients3tablesListTablesCommand120e629e30144fdfd4a3e08422c72593"
+      "data": "AssertionResultsAwsApiCallawssdkclients3tablesListTablesCommand654f71b24845ca6299207d6f7248afab"
     }
   ],
   "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
@@ -75,7 +75,7 @@
       "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommandbf480ffc88975aab0bb85bb7eb098f75/Default": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommand67418bac69737ccfff5809b869da05f7/Default": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": "*"
@@ -89,22 +89,22 @@
       "data": "*"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommandbf480ffc88975aab0bb85bb7eb098f75/AssertionResults": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommand67418bac69737ccfff5809b869da05f7/AssertionResults": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "AssertionResultsAwsApiCallawssdkclients3tablesGetTableMetadataLocationCommandbf480ffc88975aab0bb85bb7eb098f75"
+      "data": "AssertionResultsAwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand67418bac69737ccfff5809b869da05f7"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand120e629e30144fdfd4a3e08422c72593/Default/Default": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesListTablesCommand654f71b24845ca6299207d6f7248afab/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "AwsApiCallawssdkclients3tablesListTablesCommand120e629e30144fdfd4a3e08422c72593"
+      "data": "AwsApiCallawssdkclients3tablesListTablesCommand654f71b24845ca6299207d6f7248afab"
     }
   ],
-  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommandbf480ffc88975aab0bb85bb7eb098f75/Default/Default": [
+  "/TablePartitionSortRequiredIntegTest/DefaultTest/DeployAssert/AwsApiCall@aws-sdk--client-s3tablesGetTableMetadataLocationCommand67418bac69737ccfff5809b869da05f7/Default/Default": [
     {
       "type": "aws:cdk:logicalId",
-      "data": "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommandbf480ffc88975aab0bb85bb7eb098f75"
+      "data": "AwsApiCallawssdkclients3tablesGetTableMetadataLocationCommand67418bac69737ccfff5809b869da05f7"
     }
   ]
 }

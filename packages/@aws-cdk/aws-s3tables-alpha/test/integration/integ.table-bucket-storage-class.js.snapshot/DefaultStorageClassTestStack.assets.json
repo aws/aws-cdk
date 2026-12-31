@@ -1,16 +1,16 @@
 {
-  "version": "52.0.0",
+  "version": "56.0.0",
   "files": {
-    "148c54b0cce8ff6df6335530f1ff13ddbafe9098ef72d5c414a734634008f167": {
+    "7088467af137fab7a8e719f9df90db2485f1aaf4a4466cab69c591fe22915a4d": {
       "displayName": "DefaultStorageClassTestStack Template",
       "source": {
         "path": "DefaultStorageClassTestStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-1067ee9d": {
+        "current_account-current_region-ca88e854": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "148c54b0cce8ff6df6335530f1ff13ddbafe9098ef72d5c414a734634008f167.json",
+          "objectKey": "7088467af137fab7a8e719f9df90db2485f1aaf4a4466cab69c591fe22915a4d.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

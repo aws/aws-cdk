@@ -26,7 +26,19 @@
   "TaggedTable3D43AF0F": {
    "Type": "AWS::S3Tables::Table",
    "Properties": {
-    "Namespace": "tagged_table_namespace",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "NamespaceADFEA57E"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "TableBucketARN": {
      "Fn::GetAtt": [
@@ -47,9 +59,6 @@
     ],
     "WithoutMetadata": "Yes"
    },
-   "DependsOn": [
-    "NamespaceADFEA57E"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }

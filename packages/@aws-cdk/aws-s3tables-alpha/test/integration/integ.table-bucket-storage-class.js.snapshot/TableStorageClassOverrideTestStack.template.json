@@ -29,7 +29,19 @@
   "IntelligentTieringTableEF975CF0": {
    "Type": "AWS::S3Tables::Table",
    "Properties": {
-    "Namespace": "storage_class_namespace",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "StorageClassNamespace149BDE96"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "StorageClassConfiguration": {
      "StorageClass": "INTELLIGENT_TIERING"
@@ -43,9 +55,6 @@
     "TableName": "intelligent_tiering_table",
     "WithoutMetadata": "Yes"
    },
-   "DependsOn": [
-    "StorageClassNamespace149BDE96"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }

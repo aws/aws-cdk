@@ -69,6 +69,20 @@ describe('Table', () => {
       expect(result.statementAdded).toBe(true);
       expect(result.policyDependable).toBe(table.tablePolicy);
     });
+
+    test('depends on the namespace implicitly through a reference', () => {
+      const template = Template.fromStack(stack);
+      const namespaceLogicalIds = Object.keys(template.findResources('AWS::S3Tables::Namespace'));
+      expect(namespaceLogicalIds).toHaveLength(1);
+
+      const tables = Object.values(template.findResources(TABLE_CFN_RESOURCE));
+      expect(tables).toHaveLength(1);
+
+      expect(tables[0].Properties.Namespace).toEqual({
+        'Fn::Select': [1, { 'Fn::Split': ['|', { 'Ref': namespaceLogicalIds[0] }] }],
+      });
+      expect(tables[0].DependsOn ?? []).not.toContain(namespaceLogicalIds[0]);
+    });
   });
 
   describe('created with all properties', () => {

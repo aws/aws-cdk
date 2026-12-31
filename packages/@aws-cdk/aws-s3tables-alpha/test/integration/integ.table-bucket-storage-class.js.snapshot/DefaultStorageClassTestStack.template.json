@@ -29,7 +29,19 @@
   "DefaultTable0A5768B5": {
    "Type": "AWS::S3Tables::Table",
    "Properties": {
-    "Namespace": "default_ns",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "DefaultNamespaceD1A02467"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "TableBucketARN": {
      "Fn::GetAtt": [
@@ -40,9 +52,6 @@
     "TableName": "default_table",
     "WithoutMetadata": "Yes"
    },
-   "DependsOn": [
-    "DefaultNamespaceD1A02467"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }

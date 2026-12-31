@@ -1,5 +1,5 @@
 {
-  "version": "52.0.0",
+  "version": "56.0.0",
   "testCases": {
     "TableBucketStorageClassIntegTest/DefaultTest": {
       "stacks": [
@@ -14,5 +14,6 @@
       "assertionStackName": "TableBucketStorageClassIntegTestDefaultTestDeployAssert07EDFE22"
     }
   },
-  "minimumCliVersion": "2.1107.0"
+  "enableLookups": true,
+  "minimumCliVersion": "2.1153.0"
 }

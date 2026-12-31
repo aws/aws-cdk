@@ -32,7 +32,19 @@
   "StandardOverrideTable0239DC8E": {
    "Type": "AWS::S3Tables::Table",
    "Properties": {
-    "Namespace": "reverse_override_ns",
+    "Namespace": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::Split": [
+        "|",
+        {
+         "Ref": "ReverseOverrideNamespace3A8C0844"
+        }
+       ]
+      }
+     ]
+    },
     "OpenTableFormat": "ICEBERG",
     "StorageClassConfiguration": {
      "StorageClass": "STANDARD"
@@ -46,9 +58,6 @@
     "TableName": "standard_override_table",
     "WithoutMetadata": "Yes"
    },
-   "DependsOn": [
-    "ReverseOverrideNamespace3A8C0844"
-   ],
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
   }
