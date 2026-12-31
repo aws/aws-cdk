@@ -597,6 +597,7 @@
     "AutoScalingGroupName": {
      "Ref": "FleetASG3971DFE5"
     },
+    "Cooldown": "300",
     "PolicyType": "TargetTrackingScaling",
     "TargetTrackingConfiguration": {
      "PredefinedMetricSpecification": {
