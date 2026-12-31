@@ -1,11 +1,12 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4": {
       "displayName": "VariablePipelineStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
       "source": {
         "path": "asset.721002ca002e91836d1734098989599191db85af70cd89ea2d5bb9191dd0efa4",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-9a78531b": {
@@ -15,16 +16,16 @@
         }
       }
     },
-    "654ddd17b8fb2079f5528353225abe0920f22912a6f9a718b7366a2244d8b9fa": {
+    "776e5bd0d77d4322e05c7ffb773ae70a21c09da8217bfa25911c02e7425bc9dd": {
       "displayName": "VariablePipelineStack Template",
       "source": {
         "path": "VariablePipelineStack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-c0b2bf75": {
+        "current_account-current_region-2b71edd1": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "654ddd17b8fb2079f5528353225abe0920f22912a6f9a718b7366a2244d8b9fa.json",
+          "objectKey": "776e5bd0d77d4322e05c7ffb773ae70a21c09da8217bfa25911c02e7425bc9dd.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

@@ -1,4 +1,5 @@
-import type { Construct } from 'constructs';
+import type { Construct, IConstruct, IDependable } from 'constructs';
+import { DependencyGroup } from 'constructs';
 import type { AccessGrantCommonOptions } from './access-grant';
 import { AccessGrant } from './access-grant';
 import { AccessGrantPrincipal } from './access-grant-principal';
@@ -140,10 +141,21 @@ export interface AccessProfileAttributes {
  */
 export interface AccessProfileGrantOptions extends AccessGrantCommonOptions {}
 
+const IS_ACCESS_PROFILE = Symbol.for('@aws-cdk/aws-cloudwatch.AccessProfile');
+
 /**
  * The implementation of `IAccessProfile` shared by a profile defined in the app and a referenced profile.
  */
 abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile {
+  /**
+   * Whether `x` is an `AccessProfile`, or a profile referenced with `AccessProfile.fromAccessProfileAttributes()`.
+   *
+   * @param x - the object to check
+   */
+  public static isAccessProfile(x: any): x is AccessProfileBase {
+    return x !== null && typeof x === 'object' && IS_ACCESS_PROFILE in x;
+  }
+
   public abstract readonly accessProfileArn: string;
   public abstract readonly accessProfileId: string;
   public abstract readonly accessProfileType: string;
@@ -153,6 +165,13 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
   public abstract readonly space: ISpaceRef;
   public abstract readonly accessProfileRef: AccessProfileReference;
 
+  private readonly alertGrants = new DependencyGroup();
+
+  constructor(scope: Construct, id: string, props: cdk.ResourceProps = {}) {
+    super(scope, id, props);
+    Object.defineProperty(this, IS_ACCESS_PROFILE, { value: true });
+  }
+
   @MethodMetadata()
   public addAccessGrant(id: string, options: AccessProfileGrantOptions): AccessGrant {
     return new AccessGrant(this, id, {
@@ -160,6 +179,24 @@ abstract class AccessProfileBase extends cdk.Resource implements IAccessProfile 
       space: this.space,
       principal: AccessGrantPrincipal.accessProfile(this),
     });
+  }
+
+  /**
+   * Adds an access grant that alerts on this profile are created after.
+   *
+   * @internal
+   */
+  public _registerAlertGrant(grant: IConstruct): void {
+    this.alertGrants.add(grant);
+  }
+
+  /**
+   * The access grants that alerts on this profile are created after.
+   *
+   * @internal
+   */
+  public get _alertGrants(): IDependable {
+    return this.alertGrants;
   }
 }
 

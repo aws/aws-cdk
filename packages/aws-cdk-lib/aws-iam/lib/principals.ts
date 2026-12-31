@@ -796,13 +796,40 @@ export class SamlPrincipal extends FederatedPrincipal {
 /**
  * Principal entity that represents a SAML federated identity provider for
  * programmatic and AWS Management Console access.
+ *
+ * By default, the trust policy requires the `SAML:aud` condition key to match
+ * the AWS sign-in URL for the stack's partition. To use a different audience, such as a
+ * Regional sign-in endpoint, set `SAML:aud` in the `StringEquals` conditions.
  */
 export class SamlConsolePrincipal extends SamlPrincipal {
   constructor(samlProvider: ISamlProvider, conditions: Conditions = {}) {
+    // A null StringEquals (for example, from jsii languages) means no conditions, like undefined.
+    const { StringEquals: rawStringEquals, ...otherConditions } = conditions;
+    const stringEquals = rawStringEquals ?? {};
+    if (cdk.Token.isUnresolved(stringEquals)) {
+      throw new UnscopedValidationError(lit`SamlConsoleStringEqualsUnresolved`, 'the StringEquals condition of a SamlConsolePrincipal cannot be a token, because it must be merged with the SAML:aud condition; pass a plain object of condition keys to values instead (the values can be tokens)');
+    }
+    if (!stringEquals || typeof stringEquals !== 'object' || Array.isArray(stringEquals)) {
+      throw new UnscopedValidationError(lit`SamlConsoleStringEqualsNotObject`, `the StringEquals condition of a SamlConsolePrincipal must be a map of condition keys to values, got ${JSON.stringify(stringEquals)}`);
+    }
+
+    // Ignore keys with no value: undefined is dropped when the policy is
+    // rendered, and IAM treats null or an empty list as always true. Otherwise,
+    // 'SAML:aud': [] (or null, or undefined) would remove the audience check.
+    const callerStringEquals = Object.fromEntries(
+      Object.entries(stringEquals).filter(([, value]) => value != null && !(Array.isArray(value) && value.length === 0)),
+    );
+    // Condition key names are not case-sensitive, so any spelling of SAML:aud
+    // from the caller replaces the default audience.
+    const callerSetsAudience = Object.keys(callerStringEquals).some(key => key.toLowerCase() === 'saml:aud');
+
     super(samlProvider, {
-      ...conditions,
+      ...otherConditions,
       StringEquals: {
-        'SAML:aud': RegionInfo.get(cdk.Stack.of(samlProvider).region).samlSignOnUrl ?? 'https://signin.aws.amazon.com/saml',
+        ...(callerSetsAudience ? {} : {
+          'SAML:aud': RegionInfo.get(cdk.Stack.of(samlProvider).region).samlSignOnUrl ?? 'https://signin.aws.amazon.com/saml',
+        }),
+        ...callerStringEquals,
       },
     });
   }
