@@ -4,18 +4,31 @@
       "type": "aws:cdk:warning",
       "data": "No cross-stack-reference strength configured, defaulting to \"strong\". We recommend you set feature flag \"@aws-cdk/core:defaultCrossStackReferences\" to \"both\", then deploy everywhere, then set it to \"weak\". Alternatively, set it to \"strong\" explicitly to lock in the current producer-protecting behavior. (See: https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/README.md#reference-strength) [ack: @aws-cdk/core:crossStackReferencesDefaultStrong]",
       "trace": [
-        "Annotations.addMessage (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:244:29)",
-        "Annotations.addWarningV2 (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/annotations.js:113:18)",
-        "resolveValue (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:204:54)",
-        "resolveReferences (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/private/refs.js:128:30)",
-        "prepareApp (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
-        "synthesize (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
-        "App.synth (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
-        "App.synth (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:216:27)",
-        "process.<anonymous> (/Users/catenarentalsystem/Documents/aws-cdk/packages/aws-cdk-lib/core/lib/app.js:163:51)",
-        "Object.onceWrapper (node:events:634:26)",
-        "process.emit (node:events:519:28)"
+        "Annotations.addMessage (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:279:29)",
+        "Annotations.addWarningV2 (/workspace/packages/aws-cdk-lib/core/lib/annotations.js:145:18)",
+        "emitRefStrengthHint (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:315:58)",
+        "Object.consumeOuterValue (/workspace/packages/aws-cdk-lib/core/lib/private/construct-reference-handlers.js:127:13)",
+        "transportExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:134:39)",
+        "consumerExpression (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:67:17)",
+        "resolveReferencesInElements (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:48:29)",
+        "resolveReferences (/workspace/packages/aws-cdk-lib/core/lib/private/refs.js:34:5)",
+        "prepareApp (/workspace/packages/aws-cdk-lib/core/lib/private/prepare-app.js:35:36)",
+        "synthesize (/workspace/packages/aws-cdk-lib/core/lib/private/synthesis.js:72:36)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/stage.js:230:96)",
+        "App.synth (/workspace/packages/aws-cdk-lib/core/lib/app.js:234:27)",
+        "Object.<anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-cloudfront/test/integ.distribution-default-viewer-protocol-policy.js:82:5)",
+        "Module._compile (node:internal/modules/cjs/loader:1941:14)",
+        "Module._extensions..js (node:internal/modules/cjs/loader:2072:10)",
+        "Module.load (node:internal/modules/cjs/loader:1663:32)",
+        "Module._load (node:internal/modules/cjs/loader:1453:12)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:261:19)",
+        "Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)",
+        "node:internal/main/run_main_module:33:47"
       ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "DistributionDefaultViewerProtocolPolicyDefaultTestDeployAssert03BF6A22.template.json"
     }
   ],
   "/DistributionDefaultViewerProtocolPolicy/DefaultTest/DeployAssert/BootstrapVersion": [

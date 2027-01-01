@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
     "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef": {
       "displayName": "AwsCliLayer/Code",
@@ -19,7 +19,8 @@
       "displayName": "Lambda$python3.10/Code",
       "source": {
         "path": "asset.5dff6208ccd5fb196bb0354fd6e47faa8431a789e6125d20386586fef761ed48",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-186426ce": {
@@ -33,7 +34,8 @@
       "displayName": "Providerpython3.10/framework-onEvent/Code",
       "source": {
         "path": "asset.13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a",
-        "packaging": "zip"
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
         "current_account-current_region-91f361b4": {
@@ -43,16 +45,16 @@
         }
       }
     },
-    "97a8f353d9fe30a7fa29f64e92ecfdeae43226b123b78bd7d104e45eb9ede768": {
+    "d07165f6b0ba493c98e8d04d3382d169747d5b48ef42a65eec6a1ed5da6211be": {
       "displayName": "lambda-layer-awscli-integ-stack Template",
       "source": {
         "path": "lambda-layer-awscli-integ-stack.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-6e44460a": {
+        "current_account-current_region-15074638": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "97a8f353d9fe30a7fa29f64e92ecfdeae43226b123b78bd7d104e45eb9ede768.json",
+          "objectKey": "d07165f6b0ba493c98e8d04d3382d169747d5b48ef42a65eec6a1ed5da6211be.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

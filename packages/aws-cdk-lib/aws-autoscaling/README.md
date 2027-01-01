@@ -279,7 +279,7 @@ Balancers):
 declare const autoScalingGroup: autoscaling.AutoScalingGroup;
 
 autoScalingGroup.scaleOnRequestCount('LimitRPS', {
-    targetRequestsPerSecond: 1000
+    targetRequestsPerMinute: 60000
 });
 ```
 

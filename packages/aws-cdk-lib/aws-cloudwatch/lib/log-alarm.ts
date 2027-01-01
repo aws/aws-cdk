@@ -13,7 +13,7 @@ import { ArnFormat, Fn, Stack, Token, ValidationError, Validations } from '../..
 import type { ArnComponents, Duration } from '../../core';
 import type { IArrayBox } from '../../core/lib/helpers-internal';
 import { memoizedGetter } from '../../core/lib/helpers-internal';
-import { addConstructMetadata } from '../../core/lib/metadata-resource';
+import { addConstructMetadata, MethodMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
 import type { ILogAlarmRef, LogAlarmReference } from '../../interfaces/generated/aws-cloudwatch-interfaces.generated';
@@ -535,6 +535,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * an action of a type log alarms do not dispatch emits a synthesis-time warning
    * where the type can be determined.
    */
+  @MethodMetadata()
   public addAlarmAction(...actions: IAlarmAction[]) {
     this.addActions('alarmActions', AlarmState.ALARM, this._alarmActionArns, actions);
   }
@@ -546,6 +547,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * an action of a type log alarms do not dispatch emits a synthesis-time warning
    * where the type can be determined.
    */
+  @MethodMetadata()
   public addOkAction(...actions: IAlarmAction[]) {
     this.addActions('okActions', AlarmState.OK, this._okActionArns, actions);
   }
@@ -557,6 +559,7 @@ export class LogAlarm extends AlarmBase implements ILogAlarm {
    * an action of a type log alarms do not dispatch emits a synthesis-time warning
    * where the type can be determined.
    */
+  @MethodMetadata()
   public addInsufficientDataAction(...actions: IAlarmAction[]) {
     this.addActions('insufficientDataActions', AlarmState.INSUFFICIENT_DATA, this._insufficientDataActionArns, actions);
   }

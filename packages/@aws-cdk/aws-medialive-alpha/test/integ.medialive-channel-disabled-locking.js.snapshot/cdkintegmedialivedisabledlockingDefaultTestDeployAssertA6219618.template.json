@@ -32,7 +32,7 @@
      "EncoderSettings.GlobalConfiguration.OutputLockingMode",
      "EncoderSettings.GlobalConfiguration.OutputLockingMode"
     ],
-    "salt": "1797522016076"
+    "salt": "1797879242483"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -81,12 +81,12 @@
   "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F": {
    "Type": "AWS::Lambda::Function",
    "Properties": {
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Code": {
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4c97e6115faf0814cf85fba1e7d9483dce3bb6901f0d399a055a2c49ed552775.zip"
+     "S3Key": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip"
     },
     "Timeout": 120,
     "Handler": "index.handler",

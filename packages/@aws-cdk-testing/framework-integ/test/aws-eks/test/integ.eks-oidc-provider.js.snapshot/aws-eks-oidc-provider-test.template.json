@@ -91,7 +91,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65"
@@ -1197,7 +1197,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
    },
    "DependsOn": [
@@ -1223,7 +1223,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/c41b34ad95de91df4605c6fa238c70d889335257d632ca50eae5fdf4f8a4d0c0.json"
+       "/d859ea708a97a4795840fa1fb601f5abaeb680a3dd7f4af22501337386fe6bcc.json"
       ]
      ]
     }
@@ -1273,7 +1273,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/fa50851e390473d4b63e706c97f6a4e36ff25fc5e6b064ce9a6d7e62ca9f519f.json"
+       "/9fff45fa460eb3b0388a3a7bb06647993dcfc162d507ee35d43ee1f6d89b323f.json"
       ]
      ]
     }
