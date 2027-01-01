@@ -8,7 +8,7 @@ import * as lambda from '../../aws-lambda';
 import type { ISchemaRegistry } from '../../aws-lambda/lib/schema-registry';
 import type * as secretsmanager from '../../aws-secretsmanager';
 import type { Duration } from '../../core';
-import { Stack, Names, Annotations, UnscopedValidationError, ValidationError } from '../../core';
+import { Stack, Names, Annotations, Token, UnscopedValidationError, ValidationError } from '../../core';
 import { md5hash } from '../../core/lib/helpers-internal';
 import { lit } from '../../core/lib/private/literal-string';
 
@@ -277,7 +277,7 @@ export class ManagedKafkaEventSource extends StreamEventSource {
     }
 
     const eventSourceMapping = target.addEventSourceMapping(
-      `KafkaEventSource:${Names.nodeUniqueId(target.node)}${this.innerProps.topic}`,
+      `KafkaEventSource:${Names.nodeUniqueId(target.node)}${topicIdComponent(target, this.innerProps.topic)}`,
       this.enrichMappingOptions({
         eventSourceArn: this.innerProps.clusterArn,
         filters: this.innerProps.filters,
@@ -453,7 +453,7 @@ export class SelfManagedKafkaEventSource extends StreamEventSource {
 
   private mappingId(target: lambda.IFunction) {
     const idHash = md5hash(JSON.stringify(Stack.of(target).resolve(this.innerProps.bootstrapServers)));
-    return `KafkaEventSource:${idHash}:${this.innerProps.topic}`;
+    return `KafkaEventSource:${idHash}:${topicIdComponent(target, this.innerProps.topic)}`;
   }
 
   private sourceAccessConfigurations() {
@@ -501,4 +501,15 @@ export class SelfManagedKafkaEventSource extends StreamEventSource {
       ? undefined
       : sourceAccessConfigurations;
   }
+}
+
+/**
+ * Returns the part of the event source mapping ID that identifies the topic.
+ *
+ * Construct IDs cannot contain unresolved tokens, so a topic name that is only known
+ * at deploy time is replaced by a hash of the expression it resolves to. Literal topic
+ * names are returned as they are, which keeps existing logical IDs unchanged.
+ */
+function topicIdComponent(target: lambda.IFunction, topic: string): string {
+  return Token.isUnresolved(topic) ? md5hash(JSON.stringify(Stack.of(target).resolve(topic))) : topic;
 }
