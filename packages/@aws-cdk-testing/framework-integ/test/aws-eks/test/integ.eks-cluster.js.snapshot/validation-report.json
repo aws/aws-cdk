@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "title": "Validation Report",
   "pluginReports": [
     {
@@ -41,7 +41,7 @@
           "acknowledgedId": "CloudFormation-Validate::W2506",
           "reason": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.",
           "acknowledgedAt": "aws-cdk-eks-cluster",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1823:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
         },
         {
           "ruleName": "W2506",
@@ -60,7 +60,7 @@
           "acknowledgedId": "CloudFormation-Validate::W2506",
           "reason": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.",
           "acknowledgedAt": "aws-cdk-eks-cluster",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1823:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
         },
         {
           "ruleName": "W2506",
@@ -79,7 +79,7 @@
           "acknowledgedId": "CloudFormation-Validate::W2506",
           "reason": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.",
           "acknowledgedAt": "aws-cdk-eks-cluster",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1823:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
         },
         {
           "ruleName": "W2506",
@@ -98,7 +98,7 @@
           "acknowledgedId": "CloudFormation-Validate::W2506",
           "reason": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.",
           "acknowledgedAt": "aws-cdk-eks-cluster",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1823:59)\n    at EksClusterStack.assertNodeGroupCustomAmi (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:243:20)\n    at new EksClusterStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:93:14)\n    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-cluster.js:350:15)\n    ...node internals..."
         }
       ]
     }

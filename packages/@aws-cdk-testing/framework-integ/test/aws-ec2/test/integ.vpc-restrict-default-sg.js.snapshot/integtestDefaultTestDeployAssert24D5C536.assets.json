@@ -1,29 +1,30 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "files": {
-    "946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
       "source": {
-        "path": "asset.946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e.bundle",
-        "packaging": "zip"
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-9d20e77c": {
+        "current_account-current_region-d1620a79": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "946e68b30ce47876cc0267eb782ca51cf0f3d2de245858fb06b24c45a00afb3e.zip",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "d927442cf1d53fecfb53f39b548b19dddc0d9786b97f3618b9dbbeb3200673d5": {
+    "28a5f3041e93d6a7e597040efb3fb8a9d327ed0f9d2ef0164173220386f44b8c": {
       "displayName": "integtestDefaultTestDeployAssert24D5C536 Template",
       "source": {
         "path": "integtestDefaultTestDeployAssert24D5C536.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-5b2db0f8": {
+        "current_account-current_region-7a156b3b": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "d927442cf1d53fecfb53f39b548b19dddc0d9786b97f3618b9dbbeb3200673d5.json",
+          "objectKey": "28a5f3041e93d6a7e597040efb3fb8a9d327ed0f9d2ef0164173220386f44b8c.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

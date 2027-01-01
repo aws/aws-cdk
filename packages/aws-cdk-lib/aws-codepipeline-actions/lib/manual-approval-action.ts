@@ -87,7 +87,7 @@ export class ManualApprovalAction extends Action {
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantable the grantable to attach the permissions to
+   * @param grantable - the grantable to attach the permissions to
    */
   public grantManualApproval(grantable: iam.IGrantable): void {
     if (!this.stage) {

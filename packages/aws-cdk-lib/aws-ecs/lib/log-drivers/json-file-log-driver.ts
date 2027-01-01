@@ -45,7 +45,7 @@ export class JsonFileLogDriver extends LogDriver {
   /**
    * Constructs a new instance of the JsonFileLogDriver class.
    *
-   * @param props the json-file log driver configuration options.
+   * @param props - the json-file log driver configuration options.
    */
   constructor(private readonly props: JsonFileLogDriverProps = {}) {
     super();

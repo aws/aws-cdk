@@ -45,8 +45,8 @@ export class SnsTopicAction implements iot.IAction {
   private readonly messageFormat?: SnsActionMessageFormat;
 
   /**
-   * @param topic The Amazon SNS topic to publish data on. Must not be a FIFO topic.
-   * @param props Properties to configure the action.
+   * @param topic - The Amazon SNS topic to publish data on. Must not be a FIFO topic.
+   * @param props - Properties to configure the action.
    */
   constructor(topic: sns.ITopic, props: SnsTopicActionProps = {}) {
     if (topic.fifo) {

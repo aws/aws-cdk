@@ -249,6 +249,8 @@
       "MISTRAL_LARGE_2402_V1",
       "MISTRAL_LARGE_2407_V1",
       "MISTRAL_PIXTRAL_LARGE_2502_V1",
+      "OPENAI_GPT_6_2_ASTRA",
+      "OPENAI_GPT_6_2_SOL",
       "OPENAI_GPT_6_1_SOL",
       "OPENAI_GPT_6_ASTRA",
       "OPENAI_GPT_6_SOL",
@@ -1754,7 +1756,8 @@
       "V1_4_5_0",
       "V1_4_5_1",
       "V1_4_6_0",
-      "V1_4_6_1"
+      "V1_4_6_1",
+      "V1_5_0_0"
     ],
     "LogType": [
       "AUDIT"
@@ -1823,7 +1826,8 @@
       "NEPTUNE_1",
       "NEPTUNE_1_2",
       "NEPTUNE_1_3",
-      "NEPTUNE_1_4"
+      "NEPTUNE_1_4",
+      "NEPTUNE_1_5"
     ]
   },
   "aws-cdk/packages/@aws-cdk/aws-s3tables-alpha/lib/table.ts": {
@@ -2073,6 +2077,8 @@
       "AMAZON_NOVA_SONIC_V1_0",
       "AMAZON_NOVA_PREMIER_V1_0",
       "AMAZON_NOVA_2_MULTIMODAL_EMBEDDINGS_V1_0",
+      "AMAZON_NOVA_2_LITE_V1_0",
+      "AMAZON_NOVA_2_SONIC_V1_0",
       "AI21_J2_MID",
       "AI21_LABS_JURASSIC_2_MID_V1",
       "AI21_J2_ULTRA",
@@ -2144,6 +2150,7 @@
       "COHERE_EMBED_V4",
       "DEEP_SEEK_R1_V1_0",
       "DEEP_SEEK_V3_V1_0",
+      "DEEP_SEEK_V3_2",
       "OPENAI_GPT_OSS_120B_1",
       "OPENAI_GPT_OSS_20B_1",
       "OPENAI_GPT_OSS_SAFEGUARD_120B",
@@ -2159,6 +2166,8 @@
       "OPENAI_GPT_6_SOL",
       "OPENAI_GPT_6_LUNA",
       "OPENAI_GPT_6_1_SOL",
+      "OPENAI_GPT_6_2_ASTRA",
+      "OPENAI_GPT_6_2_SOL",
       "LUMA_RAY_V2_0",
       "META_LLAMA_2_13B_V1",
       "META_LLAMA_2_13B_V1_0_4K",
@@ -2192,6 +2201,9 @@
       "MISTRAL_LARGE_2_V0_1",
       "MISTRAL_PIXTRAL_LARGE_2502_V1_0",
       "QWEN_QWEN3_32B_V1_0",
+      "QWEN_QWEN3_CODER_NEXT",
+      "QWEN_QWEN3_NEXT_80B_A3B",
+      "QWEN_QWEN3_VL_235B_A22B",
       "QWEN_QWEN3_235B_A22B_2507_V1_0",
       "QWEN_QWEN3_CODER_30B_A3B_V1_0",
       "QWEN_QWEN3_CODER_480B_A35B_V1_0",
@@ -2210,6 +2222,8 @@
       "TWELVELABS_MARENGO_EMBED_2_7_V1_0",
       "TWELVELABS_PEGASUS_1_2_V1_0",
       "TWELVELABS_MARENGO_EMBED_3_0_V1_0",
+      "MOONSHOT_KIMI_K2_5",
+      "MOONSHOT_KIMI_K2_THINKING",
       "ZAI_GLM_4_7",
       "ZAI_GLM_4_7_FLASH",
       "ZAI_GLM_5"
@@ -2264,6 +2278,8 @@
   },
   "aws-cdk/packages/aws-cdk-lib/aws-bedrockagentcore/lib/gateway/protocol.ts": {
     "MCPProtocolVersion": [
+      "MCP_2026_07_28",
+      "MCP_2025_11_25",
       "MCP_2025_06_18",
       "MCP_2025_03_26"
     ],
@@ -2431,6 +2447,30 @@
       "API_ERROR_RATE"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/access-grant-permission.ts": {
+    "AccessGrantPermission": [
+      "READ",
+      "READ_WRITE_DELETE",
+      "SPACE_ADMIN"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/access-grant-scoped-action.ts": {
+    "ScopedResourceType": [
+      "DATASET",
+      "OMNI_DASHBOARD",
+      "ACCESS_PROFILE"
+    ],
+    "SignalType": [
+      "LOGS",
+      "TRACES"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/identity-provider.ts": {
+    "IdentityProvider": [
+      "IAM",
+      "IDC"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-cloudwatch/lib/variable.ts": {
     "DefaultValue": [
       "FIRST"
@@ -2452,6 +2492,7 @@
       "AMAZON_LINUX_2023_NODE_20",
       "AMAZON_LINUX_2023_NODE_22",
       "AMAZON_LINUX_2023_NODE_24",
+      "AMAZON_LINUX_2023_NODE_26",
       "AMAZON_LINUX_2_PYTHON_3_11",
       "AMAZON_LINUX_2023_PYTHON_3_12",
       "AMAZON_LINUX_2023_PYTHON_3_13",
@@ -2493,6 +2534,7 @@
       "AMAZON_LINUX_2023_NODE_20",
       "AMAZON_LINUX_2023_NODE_22",
       "AMAZON_LINUX_2023_NODE_24",
+      "AMAZON_LINUX_2023_NODE_26",
       "AMAZON_LINUX_2_PYTHON_3_11",
       "AMAZON_LINUX_2023_PYTHON_3_12",
       "AMAZON_LINUX_2023_PYTHON_3_13",
@@ -3284,6 +3326,8 @@
       "HEALTHLAKE",
       "IAM",
       "IAM_IDENTITY_CENTER",
+      "IAM_IDENTITY_CENTER_SSO",
+      "IAM_IDENTITY_CENTER_SSO_OAUTH",
       "IAM_ROLES_ANYWHERE",
       "IMAGE_BUILDER",
       "INSPECTOR",
@@ -3678,7 +3722,8 @@
       "V1_33",
       "V1_34",
       "V1_35",
-      "V1_36"
+      "V1_36",
+      "V1_37"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-eks/lib/access-entry.ts": {
@@ -3781,7 +3826,8 @@
       "V1_33",
       "V1_34",
       "V1_35",
-      "V1_36"
+      "V1_36",
+      "V1_37"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-elasticsearch/lib/domain.ts": {
@@ -3966,6 +4012,16 @@
       "ORC"
     ]
   },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/accelerator-config.ts": {
+    "AcceleratorMemorySize": [
+      "GIB_3",
+      "GIB_6",
+      "GIB_12",
+      "GIB_16",
+      "GIB_24",
+      "GIB_48"
+    ]
+  },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/adot-layers.ts": {
     "AdotLambdaLayerJavaSdkVersion": [
       "V1_32_0_1",
@@ -4038,6 +4094,10 @@
       "CLIENT_CERTIFICATE_TLS_AUTH",
       "SERVER_ROOT_CA_CERTIFICATE",
       "VIRTUAL_HOST"
+    ],
+    "KafkaConsumptionMode": [
+      "STREAM",
+      "QUEUE"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/lambda-insights.ts": {
@@ -4083,6 +4143,7 @@
       "NODEJS_LATEST",
       "NODEJS_22_X",
       "NODEJS_24_X",
+      "NODEJS_26_X",
       "PYTHON_2_7",
       "PYTHON_3_6",
       "PYTHON_3_7",
@@ -4093,6 +4154,7 @@
       "PYTHON_3_12",
       "PYTHON_3_13",
       "PYTHON_3_14",
+      "PYTHON_3_15",
       "JAVA_8",
       "JAVA_8_CORRETTO",
       "JAVA_11",
@@ -4151,6 +4213,13 @@
   "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/tenancy-config.ts": {
     "TenancyConfig": [
       "PER_TENANT"
+    ]
+  },
+  "aws-cdk/packages/aws-cdk-lib/aws-lambda/lib/webfunction-runtime.ts": {
+    "WebFunctionRuntime": [
+      "NODEJS_24_X",
+      "NODEJS_26_X",
+      "NODEJS_LATEST"
     ]
   },
   "aws-cdk/packages/aws-cdk-lib/aws-logs/lib/data-protection-policy.ts": {
@@ -4572,21 +4641,6 @@
   },
   "aws-cdk/packages/aws-cdk-lib/aws-rds/lib/instance-engine.ts": {
     "MariaDbEngineVersion": [
-      "VER_10_0",
-      "VER_10_0_17",
-      "VER_10_0_24",
-      "VER_10_0_28",
-      "VER_10_0_31",
-      "VER_10_0_32",
-      "VER_10_0_34",
-      "VER_10_0_35",
-      "VER_10_1",
-      "VER_10_1_14",
-      "VER_10_1_19",
-      "VER_10_1_23",
-      "VER_10_1_26",
-      "VER_10_1_31",
-      "VER_10_1_34",
       "VER_10_2",
       "VER_10_2_11",
       "VER_10_2_12",
@@ -4695,26 +4749,7 @@
       "VER_11_8_6"
     ],
     "MysqlEngineVersion": [
-      "VER_5_5",
-      "VER_5_5_46",
-      "VER_5_5_53",
       "VER_5_5_54",
-      "VER_5_5_57",
-      "VER_5_5_59",
-      "VER_5_5_61",
-      "VER_5_6",
-      "VER_5_6_34",
-      "VER_5_6_35",
-      "VER_5_6_37",
-      "VER_5_6_39",
-      "VER_5_6_40",
-      "VER_5_6_41",
-      "VER_5_6_43",
-      "VER_5_6_44",
-      "VER_5_6_46",
-      "VER_5_6_48",
-      "VER_5_6_49",
-      "VER_5_6_51",
       "VER_5_7",
       "VER_5_7_16",
       "VER_5_7_17",
@@ -4791,47 +4826,6 @@
       "VER_8_4_10"
     ],
     "PostgresEngineVersion": [
-      "VER_9_5",
-      "VER_9_5_2",
-      "VER_9_5_4",
-      "VER_9_5_6",
-      "VER_9_5_7",
-      "VER_9_5_9",
-      "VER_9_5_10",
-      "VER_9_5_12",
-      "VER_9_5_13",
-      "VER_9_5_14",
-      "VER_9_5_15",
-      "VER_9_5_16",
-      "VER_9_5_18",
-      "VER_9_5_19",
-      "VER_9_5_20",
-      "VER_9_5_21",
-      "VER_9_5_22",
-      "VER_9_5_23",
-      "VER_9_5_24",
-      "VER_9_5_25",
-      "VER_9_6",
-      "VER_9_6_1",
-      "VER_9_6_2",
-      "VER_9_6_3",
-      "VER_9_6_5",
-      "VER_9_6_6",
-      "VER_9_6_8",
-      "VER_9_6_9",
-      "VER_9_6_10",
-      "VER_9_6_11",
-      "VER_9_6_12",
-      "VER_9_6_14",
-      "VER_9_6_15",
-      "VER_9_6_16",
-      "VER_9_6_17",
-      "VER_9_6_18",
-      "VER_9_6_19",
-      "VER_9_6_20",
-      "VER_9_6_21",
-      "VER_9_6_22",
-      "VER_9_6_23",
       "VER_9_6_24",
       "VER_10",
       "VER_10_1",
@@ -5004,34 +4998,6 @@
       "VER_18_2",
       "VER_18_3"
     ],
-    "OracleLegacyEngineVersion": [
-      "VER_11_2",
-      "VER_11_2_0_2_V2",
-      "VER_11_2_0_4_V1",
-      "VER_11_2_0_4_V3",
-      "VER_11_2_0_4_V4",
-      "VER_11_2_0_4_V5",
-      "VER_11_2_0_4_V6",
-      "VER_11_2_0_4_V7",
-      "VER_11_2_0_4_V8",
-      "VER_11_2_0_4_V9",
-      "VER_11_2_0_4_V10",
-      "VER_11_2_0_4_V11",
-      "VER_11_2_0_4_V12",
-      "VER_11_2_0_4_V13",
-      "VER_11_2_0_4_V14",
-      "VER_11_2_0_4_V15",
-      "VER_11_2_0_4_V16",
-      "VER_11_2_0_4_V17",
-      "VER_11_2_0_4_V18",
-      "VER_11_2_0_4_V19",
-      "VER_11_2_0_4_V20",
-      "VER_11_2_0_4_V21",
-      "VER_11_2_0_4_V22",
-      "VER_11_2_0_4_V23",
-      "VER_11_2_0_4_V24",
-      "VER_11_2_0_4_V25"
-    ],
     "OracleEngineVersion": [
       "VER_12_1",
       "VER_12_1_0_2_V1",
@@ -5175,6 +5141,7 @@
       "VER_13_00_6460_7_V1",
       "VER_13_00_6465_1_V1",
       "VER_13_00_6470_1_V1",
+      "VER_13_00_6475_1_V1",
       "VER_14",
       "VER_14_00_1000_169_V1",
       "VER_14_00_3015_40_V1",
@@ -5198,10 +5165,10 @@
       "VER_14_00_3495_9_V1",
       "VER_14_00_3500_1_V1",
       "VER_14_00_3505_1_V1",
+      "VER_14_00_3515_1_V1",
       "VER_15",
       "VER_15_00_4043_16_V1",
       "VER_15_00_4355_3_V1",
-      "VER_15_00_4043_23_V1",
       "VER_15_00_4073_23_V1",
       "VER_15_00_4153_1_V1",
       "VER_15_00_4198_2_V1",
@@ -5254,8 +5221,6 @@
       "ORACLE_EE_CDB",
       "ORACLE_SE2",
       "ORACLE_SE2_CDB",
-      "ORACLE_SE1",
-      "ORACLE_SE",
       "POSTGRES",
       "SQL_SERVER_EE",
       "SQL_SERVER_SE",

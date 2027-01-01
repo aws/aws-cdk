@@ -24,7 +24,7 @@ import { UnscopedValidationError } from '../errors';
 import { FeatureFlags } from '../feature-flags';
 import { Lazy } from '../lazy';
 import { CfnReference, ReferenceRendering } from '../private/cfn-reference';
-import { stackOf } from '../private/core-construct-finders';
+import { templateStackOf } from '../private/core-construct-finders';
 import { lit } from '../private/literal-string';
 import type { IResolvable } from '../resolvable';
 import type { Validator } from '../runtime';
@@ -310,7 +310,7 @@ export interface FromCloudFormationOptions {
  * The context in which the parsing is taking place.
  *
  * Some fragments of CloudFormation templates behave differently than others
- * (for example, the 'Conditions' sections treats { "Condition": "NameOfCond" }
+ * (for example, the 'Conditions' sections treats `{ "Condition": "NameOfCond" }`
  * differently than the 'Resources' section).
  * This enum can be used to change the created `CfnParser` behavior,
  * based on the template context.
@@ -347,7 +347,7 @@ export interface ParseCfnOptions {
 
 /**
  * This class contains methods for translating from a pure CFN value
- * (like a JS object { "Ref": "Bucket" })
+ * (like a JS object `{ "Ref": "Bucket" }`)
  * to a form CDK understands
  * (like Fn.ref('Bucket')).
  *
@@ -367,7 +367,7 @@ export class CfnParser {
 
   public handleAttributes(resource: CfnResource, resourceAttributes: any, logicalId: string): void {
     const cfnOptions = resource.cfnOptions;
-    this.stack = stackOf(resource);
+    this.stack = templateStackOf(resource);
 
     const creationPolicy = this.parseCreationPolicy(resourceAttributes.CreationPolicy, logicalId);
     const updatePolicy = this.parseUpdatePolicy(resourceAttributes.UpdatePolicy, logicalId);
@@ -675,6 +675,10 @@ export class CfnParser {
       case 'Fn::ImportValue': {
         const value = this.parseValue(object[key]);
         return Fn.importValue(value);
+      }
+      case 'Fn::GetStackOutput': {
+        const value = this.parseValue(object[key]);
+        return Fn.getStackOutput(value.StackName, value.OutputName, value.Region, value.RoleArn);
       }
       case 'Fn::Split': {
         const value = this.parseValue(object[key]);

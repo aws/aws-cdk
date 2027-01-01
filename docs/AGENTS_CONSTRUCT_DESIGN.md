@@ -56,7 +56,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 ### Documentation
 
-- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example
+- You MUST include a `## Mixins` section in the service module README documenting each mixin with a brief description and usage example; the example SHOULD show the mixin applied to an L1 (`Cfn*`) construct
 
 ---
 
@@ -64,7 +64,7 @@ You MUST implement new features as building blocks first, optionally exposing th
 
 - You MUST use a Facade when the feature serves an external consumer (not the target resource)
 - Each Facade MUST be specific to a single resource type, named `{Resource}{Feature}` (e.g., `BucketGrants` not `Grants`)
-- Facades are standalone classes with a `static from{Resource}(resource: IFooRef)` factory method accepting the reference interface
+- Facades are standalone classes with a static `from{Resource}(resource: IFooRef)` factory method accepting the reference interface; Reflections use `of(resource: IFooRef)`
 - Facades are exposed as readonly properties on the construct interface
 - You SHOULD prefer auto-generation for Metrics, Grants, and Create Helpers Facade classes on simple resources — handwrite only when custom logic is needed
 - Reflections MUST derive state from the L1 configuration (construct tree), not from stored input values
@@ -259,11 +259,9 @@ These are design decisions about what interfaces and props every L2 construct MU
 - Expose an `addXxx` method on the construct interface that accepts the integration interface and calls `bind`
 - Include an optional array prop for declarative application
 
-### Stateful/Stateless & Removal Policy
+### Stateful resources & Removal Policy
 
-- You MUST annotate every resource construct with `@stateful` or `@stateless` JSDoc
-- You MUST implement the `stateful` property on `IResource`
-- You MUST include a `removalPolicy?: RemovalPolicy` prop (defaulting to `ORPHAN`) on stateful resources
+- You MUST include a `removalPolicy?: RemovalPolicy` prop on stateful resources, defaulting to `RemovalPolicy.RETAIN`, or `RemovalPolicy.SNAPSHOT` for resources that support snapshots (as the RDS constructs do)
 
 ### Tags
 

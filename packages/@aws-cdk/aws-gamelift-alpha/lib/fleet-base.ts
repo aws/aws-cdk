@@ -476,8 +476,8 @@ export abstract class FleetBase extends cdk.Resource implements IFleet {
    * });
    * ```
    *
-   * @param aliasName The name of the alias
-   * @param options Alias options
+   * @param aliasName - The name of the alias
+   * @param options - Alias options
    */
   public addAlias(aliasName: string, options: AliasOptions = {}) {
     return new Alias(this, `Alias${aliasName}`, {
@@ -554,7 +554,7 @@ export abstract class FleetBase extends cdk.Resource implements IFleet {
   /**
    * Adds a remote locations to deploy additional instances to and manage as part of the fleet.
    *
-   * @param region The AWS region to add
+   * @param region - The AWS region to add
    */
   public addLocation(region: string, desiredCapacity?: number, minSize?: number, maxSize?: number) {
     this.addInternalLocation({
@@ -570,7 +570,7 @@ export abstract class FleetBase extends cdk.Resource implements IFleet {
   /**
    * Adds a remote locations to deploy additional instances to and manage as part of the fleet.
    *
-   * @param location The location to add
+   * @param location - The location to add
    */
   public addInternalLocation(location: Location) {
     if (this.locations.length == 100) {

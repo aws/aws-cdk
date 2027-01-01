@@ -1193,7 +1193,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/672b7e32ed2aaa8b5caacbb01c54e6197995da2328c68629461a701e80e78b3b.json"
+       "/2aa10e3eac2a4ac617119692f6c8b4ae3926fb2ee2720e94620b619264b1e054.json"
       ]
      ]
     }
@@ -1243,7 +1243,7 @@
        {
         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
        },
-       "/63819351c9cf19395fd7b661e2744744a1a5348a90d22f9732ba61e70a3e6fdb.json"
+       "/93fc0360704b9d580cf0606ce435574c09735a58ec4e5228eaf396899926d2ea.json"
       ]
      ]
     }
@@ -1880,7 +1880,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65"
@@ -1926,7 +1926,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "AWSCDKCfnUtilsProviderCustomResourceProviderRoleFE0EE867"

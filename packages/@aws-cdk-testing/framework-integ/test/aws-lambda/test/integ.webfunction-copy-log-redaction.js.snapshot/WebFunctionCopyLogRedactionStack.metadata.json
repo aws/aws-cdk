@@ -26,7 +26,12 @@
   "/WebFunctionCopyLogRedactionStack/Function": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "code": "*",
+        "runtime": "*",
+        "defaultEndpointAuth": "IamAuth",
+        "environment": "*"
+      }
     }
   ],
   "/WebFunctionCopyLogRedactionStack/AWSCDKWebFunctionAssetBucket": [
@@ -166,7 +171,12 @@
   "/WebFunctionCopyLogRedactionStack/Function/Endpoint": [
     {
       "type": "aws:cdk:analytics:construct",
-      "data": "*"
+      "data": {
+        "authType": "IamAuth",
+        "endpointName": "*",
+        "webFunction": "*",
+        "traffic": "*"
+      }
     }
   ],
   "/WebFunctionCopyLogRedactionStack/AWSCDKWebFunctionAssetBucket/Resource": [

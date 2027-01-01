@@ -34,6 +34,10 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "awscdkdynamodbglobalreplicasprovisionedawscdkawsdynamodbReplicaProviderEA32CB30.nested.template.json"
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "awscdkdynamodbglobalreplicasprovisionedawscdkawsdynamodbReplicaProviderEA32CB30.nested.template.json"
     }
   ],
   "/aws-cdk-dynamodb-global-replicas-provisioned/BootstrapVersion": [

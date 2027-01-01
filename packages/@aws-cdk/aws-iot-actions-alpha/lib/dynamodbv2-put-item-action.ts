@@ -17,8 +17,8 @@ export class DynamoDBv2PutItemAction implements iot.IAction {
   private readonly role?: iam.IRole;
 
   /**
-   * @param table the DynamoDB table in which to put the items.
-   * @param props Optional properties to not use default
+   * @param table - the DynamoDB table in which to put the items.
+   * @param props - Optional properties to not use default
    */
   constructor(private readonly table: dynamodb.ITable, props: DynamoDBv2PutItemActionProps = {}) {
     this.role = props.role;

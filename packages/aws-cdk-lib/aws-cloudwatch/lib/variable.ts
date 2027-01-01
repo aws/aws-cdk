@@ -100,8 +100,8 @@ export abstract class Values {
   /**
    * Create values from a search expression
    *
-   * @param expression search expression that specifies a namespace, dimension name(s) and a metric name. For example `{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"`
-   * @param populateFrom dimension the dimension name, that the search expression retrieves, whose values will be used to populate the values to choose from. For example `InstanceId`
+   * @param expression - search expression that specifies a namespace, dimension name(s) and a metric name. For example `{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"`
+   * @param populateFrom - dimension the dimension name, that the search expression retrieves, whose values will be used to populate the values to choose from. For example `InstanceId`
    */
   public static fromSearch(expression: string, populateFrom: string): Values {
     return new SearchValues(expression, populateFrom);
@@ -136,8 +136,8 @@ class SearchValues extends Values {
   /**
    * Create a search expression for use
    *
-   * @param expression search expression that specifies a namespace, dimension name(s) and a metric name. For example `{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"`
-   * @param populateFrom dimension the dimension name, that the search expression retrieves, whose values will be used to populate the values to choose from. For example `InstanceId`
+   * @param expression - search expression that specifies a namespace, dimension name(s) and a metric name. For example `{AWS/EC2,InstanceId} MetricName=\"CPUUtilization\"`
+   * @param populateFrom - dimension the dimension name, that the search expression retrieves, whose values will be used to populate the values to choose from. For example `InstanceId`
    */
   public constructor(public readonly expression: string, public readonly populateFrom: string) {
     super();
@@ -162,7 +162,7 @@ export class DefaultValue {
 
   /**
    * Create a default value
-   * @param value the value to be used as default
+   * @param value - the value to be used as default
    */
   public static value(value: any) {
     return new DefaultValue(value);

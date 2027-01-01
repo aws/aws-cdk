@@ -33,7 +33,7 @@ export interface AttributeGroupAssociationProps {
 
   /**
    * A JSON of nested key-value pairs that represent the attributes in the group.
-   * Attributes maybe an empty JSON '{}', but must be explicitly stated.
+   * Attributes maybe an empty JSON `'{}'`, but must be explicitly stated.
    */
   readonly attributes: { [key: string]: any };
 }
@@ -63,15 +63,15 @@ export interface IApplication extends cdk.IResource {
   /**
    * Associate this application with an attribute group.
    *
-   * @param attributeGroup AppRegistry attribute group
+   * @param attributeGroup - AppRegistry attribute group
    */
   associateAttributeGroup(attributeGroup: IAttributeGroup): void;
 
   /**
    * Create an attribute group and associate this application with the created attribute group.
    *
-   * @param id name of the AttributeGroup construct to be created.
-   * @param attributeGroupProps AppRegistry attribute group props
+   * @param id - name of the AttributeGroup construct to be created.
+   * @param attributeGroupProps - AppRegistry attribute group props
    */
   addAttributeGroup(id: string, attributeGroupProps: AttributeGroupAssociationProps): IAttributeGroup;
 
@@ -79,22 +79,22 @@ export interface IApplication extends cdk.IResource {
    * Associate this application with a CloudFormation stack.
    *
    * @deprecated Use `associateApplicationWithStack` instead.
-   * @param stack a CFN stack
+   * @param stack - a CFN stack
    */
   associateStack(stack: cdk.Stack): void;
 
   /**
    * Associate a Cloudformation stack with the application in the given stack.
    *
-   * @param stack a CFN stack
+   * @param stack - a CFN stack
    */
   associateApplicationWithStack(stack: cdk.Stack): void;
 
   /**
    * Share this application with other IAM entities, accounts, or OUs.
    *
-   * @param id The construct name for the share.
-   * @param shareOptions The options for the share.
+   * @param id - The construct name for the share.
+   * @param shareOptions - The options for the share.
    */
   shareApplication(id: string, shareOptions: ShareOptions): void;
 
@@ -103,7 +103,7 @@ export interface IApplication extends cdk.IResource {
    * NOTE: This method won't automatically register stacks under pipeline stages,
    * and requires association of each pipeline stage by calling this method with stage Construct.
    *
-   * @param construct cdk Construct
+   * @param construct - cdk Construct
    */
   associateAllStacksInScope(construct: Construct): void;
 
@@ -209,8 +209,8 @@ abstract class ApplicationBase extends cdk.Resource implements IApplication {
    * Share an application with accounts, organizations and OUs, and IAM roles and users.
    * The application will become available to end users within those principals.
    *
-   * @param id The construct name for the share.
-   * @param shareOptions The options for the share.
+   * @param id - The construct name for the share.
+   * @param shareOptions - The options for the share.
    */
   public shareApplication(id: string, shareOptions: ShareOptions): void {
     const principals = getPrincipalsforSharing(shareOptions);
@@ -282,9 +282,9 @@ export class Application extends ApplicationBase {
   /**
    * Imports an Application construct that represents an external application.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param applicationArn the Amazon Resource Name of the existing AppRegistry Application
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param applicationArn - the Amazon Resource Name of the existing AppRegistry Application
    */
   public static fromApplicationArn(scope: Construct, id: string, applicationArn: string): IApplication {
     const arn = cdk.Stack.of(scope).splitArn(applicationArn, cdk.ArnFormat.SLASH_RESOURCE_SLASH_RESOURCE_NAME);

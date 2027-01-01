@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+// eslint-disable-next-line import/no-extraneous-dependencies
+const client_lambda_1 = require("@aws-sdk/client-lambda");
+exports.handler = async (event, context) => {
+    const client = new client_lambda_1.LambdaClient();
+    const input = {
+        Resource: context.invokedFunctionArn,
+        Tags: {
+            Identifier: event[0].body, // event is received in batches, we just take the first message to update the tag. See https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-targets-specifics.html
+        },
+    };
+    const command = new client_lambda_1.TagResourceCommand(input);
+    await client.send(command);
+};
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiaGFuZGxlci5qcyIsInNvdXJjZXMiOlsiaGFuZGxlci50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiOztBQUFBLDZEQUE2RDtBQUM3RCwwREFBMEU7QUFFMUUsT0FBTyxDQUFDLE9BQU8sR0FBRyxLQUFLLEVBQUUsS0FBVSxFQUFFLE9BQVksRUFBRSxFQUFFO0lBQ25ELE1BQU0sTUFBTSxHQUFHLElBQUksNEJBQVksRUFBRSxDQUFDO0lBQ2xDLE1BQU0sS0FBSyxHQUFHO1FBQ1osUUFBUSxFQUFFLE9BQU8sQ0FBQyxrQkFBa0I7UUFDcEMsSUFBSSxFQUFFO1lBQ0osVUFBVSxFQUFFLEtBQUssQ0FBQyxDQUFDLENBQUMsQ0FBQyxJQUFJLEVBQUUsNEtBQTRLO1NBQ3hNO0tBQ0YsQ0FBQztJQUNGLE1BQU0sT0FBTyxHQUFHLElBQUksa0NBQWtCLENBQUMsS0FBSyxDQUFDLENBQUM7SUFDOUMsTUFBTSxNQUFNLENBQUMsSUFBSSxDQUFDLE9BQU8sQ0FBQyxDQUFDO0FBQzdCLENBQUMsQ0FBQyIsInNvdXJjZXNDb250ZW50IjpbIi8vIGVzbGludC1kaXNhYmxlLW5leHQtbGluZSBpbXBvcnQvbm8tZXh0cmFuZW91cy1kZXBlbmRlbmNpZXNcbmltcG9ydCB7IExhbWJkYUNsaWVudCwgVGFnUmVzb3VyY2VDb21tYW5kIH0gZnJvbSAnQGF3cy1zZGsvY2xpZW50LWxhbWJkYSc7XG5cbmV4cG9ydHMuaGFuZGxlciA9IGFzeW5jIChldmVudDogYW55LCBjb250ZXh0OiBhbnkpID0+IHtcbiAgY29uc3QgY2xpZW50ID0gbmV3IExhbWJkYUNsaWVudCgpO1xuICBjb25zdCBpbnB1dCA9IHtcbiAgICBSZXNvdXJjZTogY29udGV4dC5pbnZva2VkRnVuY3Rpb25Bcm4sXG4gICAgVGFnczoge1xuICAgICAgSWRlbnRpZmllcjogZXZlbnRbMF0uYm9keSwgLy8gZXZlbnQgaXMgcmVjZWl2ZWQgaW4gYmF0Y2hlcywgd2UganVzdCB0YWtlIHRoZSBmaXJzdCBtZXNzYWdlIHRvIHVwZGF0ZSB0aGUgdGFnLiBTZWUgaHR0cHM6Ly9kb2NzLmF3cy5hbWF6b24uY29tL2V2ZW50YnJpZGdlL2xhdGVzdC91c2VyZ3VpZGUvcGlwZXMtdGFyZ2V0cy1zcGVjaWZpY3MuaHRtbFxuICAgIH0sXG4gIH07XG4gIGNvbnN0IGNvbW1hbmQgPSBuZXcgVGFnUmVzb3VyY2VDb21tYW5kKGlucHV0KTtcbiAgYXdhaXQgY2xpZW50LnNlbmQoY29tbWFuZCk7XG59O1xuIl19

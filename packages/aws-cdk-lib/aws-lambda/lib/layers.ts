@@ -92,11 +92,11 @@ export interface ILayerVersion extends IResource, ILayerVersionRef {
    * the same account where the layer is defined is always allowed and does not
    * require calling this method. Note that the principal that creates the
    * Lambda function using the layer (for example, a CloudFormation changeset
-   * execution role) also needs to have the ``lambda:GetLayerVersion``
+   * execution role) also needs to have the `lambda:GetLayerVersion`
    * permission on the layer version.
    *
-   * @param id the ID of the grant in the construct tree.
-   * @param permission the identification of the grantee.
+   * @param id - the ID of the grant in the construct tree.
+   * @param permission - the identification of the grantee.
    */
   addPermission(id: string, permission: LayerVersionPermission): void;
 }
@@ -133,15 +133,15 @@ abstract class LayerVersionBase extends Resource implements ILayerVersion {
  */
 export interface LayerVersionPermission {
   /**
-   * The AWS Account id of the account that is authorized to use a Lambda Layer Version. The wild-card ``'*'`` can be
-   * used to grant access to "any" account (or any account in an organization when ``organizationId`` is specified).
+   * The AWS Account id of the account that is authorized to use a Lambda Layer Version. The wild-card `'*'` can be
+   * used to grant access to "any" account (or any account in an organization when `organizationId` is specified).
    */
   readonly accountId: string;
 
   /**
    * The ID of the AWS Organization to which the grant is restricted.
    *
-   * Can only be specified if ``accountId`` is ``'*'``
+   * Can only be specified if `accountId` is `'*'`
    */
   readonly organizationId?: string;
 }
@@ -182,9 +182,9 @@ export class LayerVersion extends LayerVersionBase {
   /**
    * Imports a Layer that has been defined externally.
    *
-   * @param scope the parent Construct that will use the imported layer.
-   * @param id    the id of the imported layer in the construct tree.
-   * @param attrs the properties of the imported layer.
+   * @param scope - the parent Construct that will use the imported layer.
+   * @param id - the id of the imported layer in the construct tree.
+   * @param attrs - the properties of the imported layer.
    */
   public static fromLayerVersionAttributes(scope: Construct, id: string, attrs: LayerVersionAttributes): ILayerVersion {
     if (attrs.compatibleRuntimes && attrs.compatibleRuntimes.length === 0) {

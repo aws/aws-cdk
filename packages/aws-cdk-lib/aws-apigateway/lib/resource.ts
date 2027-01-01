@@ -8,7 +8,7 @@ import { Integration, IntegrationType } from './integration';
 import { MockIntegration } from './integrations';
 import type { MethodOptions } from './method';
 import { AuthorizationType, Method } from './method';
-import type { IRestApi, RestApi } from './restapi';
+import type { IRestApi } from './restapi';
 import type { IResource as IResourceBase } from '../../core';
 import { Resource as ResourceConstruct } from '../../core';
 import { ValidationError } from '../../core/lib/errors';
@@ -21,13 +21,6 @@ export interface IResource extends IResourceBase, IResourceRef {
    * The parent of this resource or undefined for the root resource.
    */
   readonly parentResource?: IResource;
-
-  /**
-   * The rest API that this resource is part of.
-   *
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  readonly restApi: RestApi;
 
   /**
    * The rest API that this resource is part of.
@@ -73,15 +66,15 @@ export interface IResource extends IResourceBase, IResourceRef {
    * - Path may only start with "/" if this method is called on the root resource.
    * - All resources are created using default options.
    *
-   * @param path The relative path
+   * @param path - The relative path
    * @returns a new or existing resource.
    */
   resourceForPath(path: string): Resource;
 
   /**
    * Defines a new child resource where this resource is the parent.
-   * @param pathPart The path part for the child resource
-   * @param options Resource options
+   * @param pathPart - The path part for the child resource
+   * @param options - Resource options
    * @returns A Resource object
    */
   addResource(pathPart: string, options?: ResourceOptions): Resource;
@@ -89,22 +82,22 @@ export interface IResource extends IResourceBase, IResourceRef {
   /**
    * Retrieves a child resource by path part.
    *
-   * @param pathPart The path part of the child resource
+   * @param pathPart - The path part of the child resource
    * @returns the child resource or undefined if not found
    */
   getResource(pathPart: string): IResource | undefined;
 
   /**
-   * Adds a greedy proxy resource ("{proxy+}") and an ANY method to this route.
-   * @param options Default integration and method options.
+   * Adds a greedy proxy resource `("{proxy+}")` and an ANY method to this route.
+   * @param options - Default integration and method options.
    */
   addProxy(options?: ProxyResourceOptions): ProxyResource;
 
   /**
    * Defines a new method for this resource.
-   * @param httpMethod The HTTP method
-   * @param target The target backend integration for this method
-   * @param options Method options, such as authentication.
+   * @param httpMethod - The HTTP method
+   * @param target - The target backend integration for this method
+   * @param options - Method options, such as authentication.
    *
    * @returns The newly created `Method` object.
    */
@@ -122,7 +115,7 @@ export interface IResource extends IResourceBase, IResourceRef {
    * own.
    *
    * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
-   * @param options CORS options
+   * @param options - CORS options
    * @returns a `Method` object
    */
   addCorsPreflight(options: CorsOptions): Method;
@@ -159,7 +152,7 @@ export interface ResourceOptions {
 export interface ResourceProps extends ResourceOptions {
   /**
    * The parent resource of this resource. You can either pass another
-   * `Resource` object or a `RestApi` object here.
+   * `Resource` object or the root resource of a `RestApi` (`api.root`) here.
    */
   readonly parent: IResource;
 
@@ -171,10 +164,6 @@ export interface ResourceProps extends ResourceOptions {
 
 export abstract class ResourceBase extends ResourceConstruct implements IResource {
   public abstract readonly parentResource?: IResource;
-  /**
-   * @deprecated -  Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public abstract readonly restApi: RestApi;
   public abstract readonly api: IRestApi;
   public abstract readonly resourceId: string;
   public abstract readonly path: string;
@@ -383,13 +372,6 @@ export abstract class ResourceBase extends ResourceConstruct implements IResourc
     return resource.resourceForPath(parts.join('/'));
   }
 
-  /**
-   * @deprecated - Throws error in some use cases that have been enabled since this deprecation notice. Use `RestApi.urlForPath()` instead.
-   */
-  public get url(): string {
-    return this.restApi.urlForPath(this.path);
-  }
-
   public get resourceRef(): ResourceReference {
     return {
       resourceId: this.resourceId,
@@ -437,10 +419,6 @@ export class Resource extends ResourceBase {
 
       public get parentResource(): IResource {
         throw new ValidationError(lit`ParentResourceConfiguredImportedResource`, 'parentResource is not configured for imported resource.', scope);
-      }
-
-      public get restApi(): RestApi {
-        throw new ValidationError(lit`RestApiConfiguredImportedResource`, 'restApi is not configured for imported resource.', scope);
       }
     }
 
@@ -503,17 +481,6 @@ export class Resource extends ResourceBase {
       this.addCorsPreflight(this.defaultCorsPreflightOptions);
     }
   }
-
-  /**
-   * The RestApi associated with this Resource
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    if (!this.parentResource) {
-      throw new ValidationError(lit`ParentResourceUnexpectedlyDefined`, 'parentResource was unexpectedly not defined', this);
-    }
-    return this.parentResource.restApi;
-  }
 }
 
 export interface ProxyResourceOptions extends ResourceOptions {
@@ -553,7 +520,7 @@ export interface ProxyResourceOptions extends ResourceOptions {
 export interface ProxyResourceProps extends ProxyResourceOptions {
   /**
    * The parent resource of this resource. You can either pass another
-   * `Resource` object or a `RestApi` object here.
+   * `Resource` object or the root resource of a `RestApi` (`api.root`) here.
    */
   readonly parent: IResource;
 }
@@ -593,7 +560,7 @@ class AutoProxyIntegration extends Integration {
 }
 
 /**
- * Defines a {proxy+} greedy resource and an ANY method on a route.
+ * Defines a `{proxy+}` greedy resource and an ANY method on a route.
  * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-set-up-simple-proxy.html
  */
 @propertyInjectable

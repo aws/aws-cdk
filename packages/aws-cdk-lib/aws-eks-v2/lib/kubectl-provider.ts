@@ -149,8 +149,8 @@ export class KubectlProvider extends Construct implements IKubectlProvider {
   /**
    * Take existing provider on cluster
    *
-   * @param scope Construct
-   * @param cluster k8s cluster
+   * @param scope - Construct
+   * @param cluster - k8s cluster
    */
   public static getKubectlProvider(scope: Construct, cluster: ICluster) {
     // if this is an "owned" cluster, we need to wait for the kubectl barrier
@@ -165,9 +165,9 @@ export class KubectlProvider extends Construct implements IKubectlProvider {
   /**
    * Import an existing provider
    *
-   * @param scope Construct
-   * @param id an id of resource
-   * @param attrs attributes for the provider
+   * @param scope - Construct
+   * @param id - an id of resource
+   * @param attrs - attributes for the provider
    */
   public static fromKubectlProviderAttributes(scope: Construct, id: string, attrs: KubectlProviderAttributes): IKubectlProvider {
     class Import extends Construct implements IKubectlProvider {

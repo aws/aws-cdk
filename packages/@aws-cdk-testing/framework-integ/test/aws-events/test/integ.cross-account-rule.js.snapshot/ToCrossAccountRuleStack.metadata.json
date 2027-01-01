@@ -1,0 +1,80 @@
+{
+  "/ToCrossAccountRuleStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ToCrossAccountRuleStack.template.json"
+    }
+  ],
+  "/ToCrossAccountRuleStack/Queue": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Queue"
+    }
+  ],
+  "/ToCrossAccountRuleStack/FromCrossAccountRuleStackMyRule68A189ED-Target0": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "targets": "*",
+        "eventPattern": {
+          "detail": "*",
+          "detailType": "*",
+          "source": "*"
+        },
+        "schedule": "*",
+        "description": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          {
+            "detail": "*",
+            "detailType": "*",
+            "source": "*"
+          }
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "targets": "*",
+        "eventPattern": {
+          "detail": "*",
+          "detailType": "*",
+          "source": "*"
+        },
+        "schedule": "*",
+        "description": "*"
+      }
+    }
+  ],
+  "/ToCrossAccountRuleStack/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/ToCrossAccountRuleStack/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/ToCrossAccountRuleStack/FromCrossAccountRuleStackMyRule68A189ED-Target0/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FromCrossAccountRuleStackMyRule68A189EDTarget0890232E4"
+    }
+  ]
+}

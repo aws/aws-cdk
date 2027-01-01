@@ -22,7 +22,7 @@ export interface IPipeline extends IResource, IPipelineRef {
 
   /**
    * Permits an IAM principal to start this pipeline execution
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   grantStartPipelineExecution(grantee: IGrantable): Grant;
 }

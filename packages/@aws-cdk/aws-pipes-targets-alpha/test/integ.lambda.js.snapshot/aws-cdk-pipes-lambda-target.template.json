@@ -43,7 +43,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "17f11fcd08888571765fa70b9736c3bbb0d5098be088eadfa080ecba1f52b09b.zip"
+     "S3Key": "1d4f25a7f77e286ef3dd35c1ba0e802386f817fe4c214074aae5a758be9764a7.zip"
     },
     "FunctionName": "TestCdkPipesTargetLambdaFunction",
     "Handler": "handler.handler",
@@ -54,7 +54,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x"
+    "Runtime": "nodejs26.x"
    },
    "DependsOn": [
     "TargetLambdaFunctionServiceRole2FBA8508"

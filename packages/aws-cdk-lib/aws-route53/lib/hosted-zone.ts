@@ -126,9 +126,9 @@ export class HostedZone extends Resource implements IHostedZone {
    * Use when hosted zone ID is known. If a HostedZone is imported with this method the zoneName cannot be referenced.
    * If the zoneName is needed then the HostedZone should be imported with `fromHostedZoneAttributes()` or `fromLookup()`
    *
-   * @param scope the parent Construct for this Construct
-   * @param id  the logical name of this Construct
-   * @param hostedZoneId the ID of the hosted zone to import
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param hostedZoneId - the ID of the hosted zone to import
    */
   public static fromHostedZoneId(scope: Construct, id: string, hostedZoneId: string): IHostedZone {
     class Import extends Resource implements IHostedZone {
@@ -158,9 +158,9 @@ export class HostedZone extends Resource implements IHostedZone {
    *
    * Use when both hosted zone ID and hosted zone name are known.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id  the logical name of this Construct
-   * @param attrs the HostedZoneAttributes (hosted zone ID and hosted zone name)
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param attrs - the HostedZoneAttributes (hosted zone ID and hosted zone name)
    */
   public static fromHostedZoneAttributes(scope: Construct, id: string, attrs: HostedZoneAttributes): IHostedZone {
     class Import extends Resource implements IHostedZone {
@@ -282,7 +282,7 @@ export class HostedZone extends Resource implements IHostedZone {
   /**
    * Add another VPC to this private hosted zone.
    *
-   * @param vpc the other VPC to add.
+   * @param vpc - the other VPC to add.
    */
   @MethodMetadata()
   public addVpc(vpc: ec2.IVpc) {
@@ -399,9 +399,9 @@ export class PublicHostedZone extends HostedZone implements IPublicHostedZone {
    * Use when hosted zone ID is known. If a PublicHostedZone is imported with this method the zoneName cannot be referenced.
    * If the zoneName is needed then the PublicHostedZone should be imported with `fromPublicHostedZoneAttributes()`.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id the logical name of this Construct
-   * @param publicHostedZoneId the ID of the public hosted zone to import
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param publicHostedZoneId - the ID of the public hosted zone to import
    */
   public static fromPublicHostedZoneId(scope: Construct, id: string, publicHostedZoneId: string): IPublicHostedZone {
     class Import extends Resource implements IPublicHostedZone {
@@ -428,9 +428,9 @@ export class PublicHostedZone extends HostedZone implements IPublicHostedZone {
    *
    * Use when both hosted zone ID and hosted zone name are known.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id  the logical name of this Construct
-   * @param attrs the PublicHostedZoneAttributes (hosted zone ID and hosted zone name)
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param attrs - the PublicHostedZoneAttributes (hosted zone ID and hosted zone name)
    */
   public static fromPublicHostedZoneAttributes(scope: Construct, id: string, attrs: PublicHostedZoneAttributes): IPublicHostedZone {
     class Import extends Resource implements IPublicHostedZone {
@@ -515,8 +515,8 @@ export class PublicHostedZone extends HostedZone implements IPublicHostedZone {
   /**
    * Adds a delegation from this zone to a designated zone.
    *
-   * @param delegate the zone being delegated to.
-   * @param opts     options for creating the DNS record, if any.
+   * @param delegate - the zone being delegated to.
+   * @param opts - options for creating the DNS record, if any.
    */
   @MethodMetadata()
   public addDelegation(delegate: IPublicHostedZone, opts: ZoneDelegationOptions = {}): void {
@@ -586,9 +586,9 @@ export class PrivateHostedZone extends HostedZone implements IPrivateHostedZone 
    * Use when hosted zone ID is known. If a HostedZone is imported with this method the zoneName cannot be referenced.
    * If the zoneName is needed then you cannot import a PrivateHostedZone.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id the logical name of this Construct
-   * @param privateHostedZoneId the ID of the private hosted zone to import
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param privateHostedZoneId - the ID of the private hosted zone to import
    */
   public static fromPrivateHostedZoneId(scope: Construct, id: string, privateHostedZoneId: string): IPrivateHostedZone {
     class Import extends Resource implements IPrivateHostedZone {
@@ -615,9 +615,9 @@ export class PrivateHostedZone extends HostedZone implements IPrivateHostedZone 
    *
    * Use when both hosted zone ID and hosted zone name are known.
    *
-   * @param scope the parent Construct for this Construct
-   * @param id  the logical name of this Construct
-   * @param attrs the PrivateHostedZoneAttributes (hosted zone ID and hosted zone name)
+   * @param scope - the parent Construct for this Construct
+   * @param id - the logical name of this Construct
+   * @param attrs - the PrivateHostedZoneAttributes (hosted zone ID and hosted zone name)
    */
   public static fromPrivateHostedZoneAttributes(scope: Construct, id: string, attrs: PrivateHostedZoneAttributes): IPrivateHostedZone {
     class Import extends Resource implements IPrivateHostedZone {

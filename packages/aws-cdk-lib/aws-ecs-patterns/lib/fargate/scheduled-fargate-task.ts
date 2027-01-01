@@ -40,11 +40,9 @@ export interface ScheduledFargateTaskImageOptions extends ScheduledTaskImageProp
  */
 export interface ScheduledFargateTaskDefinitionOptions {
   /**
-   * The task definition to use for tasks in the service. Image or taskDefinition must be specified, but not both.
+   * The task definition to use for tasks in the service.
    *
    * [disable-awslint:ref-via-interface]
-   *
-   * @default - none
    */
   readonly taskDefinition: FargateTaskDefinition;
 }

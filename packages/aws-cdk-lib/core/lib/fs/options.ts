@@ -52,7 +52,7 @@ export enum IgnoreMode {
    *
    * This is the default for file assets.
    *
-   * It is also the default for Docker image assets, unless the '@aws-cdk/aws-ecr-assets:dockerIgnoreSupport'
+   * It is also the default for Docker image assets, unless the `'@aws-cdk/aws-ecr-assets:dockerIgnoreSupport'`
    * context flag is set.
    */
   GLOB = 'glob',
@@ -65,7 +65,7 @@ export enum IgnoreMode {
   /**
    * Ignores file paths based on the [`.dockerignore specification`](https://docs.docker.com/engine/reference/builder/#dockerignore-file).
    *
-   * This is the default for Docker image assets if the '@aws-cdk/aws-ecr-assets:dockerIgnoreSupport'
+   * This is the default for Docker image assets if the `'@aws-cdk/aws-ecr-assets:dockerIgnoreSupport'`
    * context flag is set.
    */
   DOCKER = 'docker',
@@ -154,11 +154,31 @@ export interface CopyOptions extends FileOptions {
  */
 export interface FileCopyOptions extends FileOptions {
   /**
-   * A strategy for how to handle symlinks.
+   * A strategy for how to handle symlinks during asset staging
    *
-   * Symlinks may be copied, materialized or rejected. Note that if symlinks are
-   * copied they should be relative; absolute symlinks will lose their
-   * meaning if the cloud assembly is moved to another machine.
+   * Symlinks may be copied, materialized or rejected.
+   *
+   * File assets go through 2 different operations before they end up in
+   * S3, staging and publishing, which do not necessarily happen on the
+   * same machine:
+   *
+   * ```text
+   * ┌──────────┐           ┌──────────┐            ┌──────────┐
+   * │          │  staging  │  Cloud   │ publishing │          │
+   * │  Source  │──────────▶│ Assembly │───────────▶│    S3    │
+   * │          │  (app)    │          │   (cli)    │          │
+   * └──────────┘    ^      └──────────┘            └──────────┘
+   *                 |
+   *           followSymlinks
+   * ```
+   *
+   * The `followSymlinks` flag controls the behavior of how symlinks are handled
+   * during the staging operation. If symlinks are copied they should be
+   * relative; absolute symlinks will lose their meaning if the cloud assembly
+   * is moved to another machine.
+   *
+   * The handling of symlinks during the publishing operation is controlled
+   * by the `allowExternalSymlinks` option.
    *
    * ## Without bundling
    *

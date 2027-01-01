@@ -93,7 +93,7 @@ const deployment = new s3deploy.BucketDeployment(this, 'DeployFiles', {
   destinationBucket,
 });
 
-deployment.handlerRole.addToPolicy(
+deployment.handlerRole.addToPrincipalPolicy(
   new iam.PolicyStatement({
     actions: ['kms:Decrypt', 'kms:DescribeKey'],
     effect: iam.Effect.ALLOW,

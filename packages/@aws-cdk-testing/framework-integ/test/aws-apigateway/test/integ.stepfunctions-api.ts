@@ -1,47 +1,119 @@
 import * as sfn from 'aws-cdk-lib/aws-stepfunctions';
 import * as cdk from 'aws-cdk-lib';
-import { IntegTest } from '@aws-cdk/integ-tests-alpha';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import { ExpectedResult, IntegTest, Match } from '@aws-cdk/integ-tests-alpha';
 import type { Construct } from 'constructs';
 import * as apigw from 'aws-cdk-lib/aws-apigateway';
 
-/**
- * Stack verification steps:
- * * `curl -X POST 'https://<api-id>.execute-api.<region>.amazonaws.com/prod' \
- * * -d '{"key":"Hello"}' -H 'Content-Type: application/json'`
- * The above should return a "Hello" response
- */
-
 class StepFunctionsRestApiDeploymentStack extends cdk.Stack {
+  public readonly stage: apigw.Stage;
+
   constructor(scope: Construct) {
     super(scope, 'StepFunctionsRestApiDeploymentStack');
 
-    const passTask = new sfn.Pass(this, 'PassTask', {
-      result: { value: 'Hello' },
+    // A workflow over the request the integration forwards. It greets a path parameter, the body field `name`,
+    // or a stranger, and carries the body, a header, authorizer identity, query string and request context through.
+    const greet = new sfn.Pass(this, 'Greet', {
+      parameters: {
+        greeting: sfn.JsonPath.format('Hello, {}!', sfn.JsonPath.stringAt('$.body.name')),
+        body: sfn.JsonPath.objectAt('$.body'),
+        querystring: sfn.JsonPath.objectAt('$.querystring'),
+        displayName: sfn.JsonPath.stringAt("$.header['x-display-name']"),
+        userAgent: sfn.JsonPath.stringAt('$.requestContext.userAgent'),
+        caller: sfn.JsonPath.stringAt('$.authorizer.userId'),
+        principalId: sfn.JsonPath.stringAt('$.requestContext.authorizerPrincipalId'),
+        requestedBy: sfn.JsonPath.format(
+          '{} as [{}] in account [{}]',
+          sfn.JsonPath.stringAt('$.requestContext.userAgent'),
+          sfn.JsonPath.stringAt('$.requestContext.userArn'),
+          sfn.JsonPath.stringAt('$.requestContext.accountId'),
+        ),
+      },
+    });
+    const finish = new sfn.Pass(this, 'Finish', {
+      parameters: {
+        message: sfn.JsonPath.stringAt('$.greeting'),
+        body: sfn.JsonPath.objectAt('$.body'),
+        querystring: sfn.JsonPath.objectAt('$.querystring'),
+        displayName: sfn.JsonPath.stringAt('$.displayName'),
+        userAgent: sfn.JsonPath.stringAt('$.userAgent'),
+        caller: sfn.JsonPath.stringAt('$.caller'),
+        principalId: sfn.JsonPath.stringAt('$.principalId'),
+        requestedBy: sfn.JsonPath.stringAt('$.requestedBy'),
+      },
+    });
+    const greetStranger = new sfn.Pass(this, 'GreetStranger', {
+      parameters: {
+        // The body is written as JSON text, so the test can compare the exact value that arrived.
+        message: sfn.JsonPath.format('Hello, stranger! You sent {}', sfn.JsonPath.jsonToString(sfn.JsonPath.objectAt('$.body'))),
+      },
     });
 
+    const greetPath = new sfn.Pass(this, 'GreetPath', {
+      parameters: {
+        message: sfn.JsonPath.format('Oh, you are trying a new path {}, eh?', sfn.JsonPath.stringAt('$.path.name')),
+      },
+    });
+
+    // An empty or non-JSON body has no `name`, so it gets the stranger greeting.
+    const hasName = new sfn.Choice(this, 'HasName')
+      .when(sfn.Condition.isPresent('$.body.name'), greet.next(finish))
+      .otherwise(greetStranger);
+
+    // Only the `/{name}` resource forwards path parameters.
+    const hasPath = new sfn.Choice(this, 'HasPath')
+      .when(sfn.Condition.isPresent('$.path.name'), greetPath)
+      .otherwise(hasName);
+
     const stateMachine = new sfn.StateMachine(this, 'StateMachine', {
-      definitionBody: sfn.DefinitionBody.fromChainable(passTask),
+      definitionBody: sfn.DefinitionBody.fromChainable(hasPath),
       stateMachineType: sfn.StateMachineType.EXPRESS,
     });
 
+    // A REQUEST authorizer that copies the `x-display-name` request header into the principal ID and
+    // the authorizer context, so the workflow can read it via `$.authorizer.userId` and the request context.
+    const authFn = new lambda.Function(this, 'AuthFn', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'index.handler',
+      code: lambda.Code.fromInline([
+        'exports.handler = async (event) => {',
+        '  const h = {};',
+        '  for (const k in (event.headers || {})) h[k.toLowerCase()] = event.headers[k];',
+        "  const name = h['x-display-name'] || 'anonymous';",
+        '  return {',
+        '    principalId: name,',
+        "    policyDocument: { Version: '2012-10-17', Statement: [{ Action: 'execute-api:Invoke', Effect: 'Allow', Resource: event.methodArn }] },",
+        '    context: { userId: name },',
+        '  };',
+        '};',
+      ].join('\n')),
+    });
+    const authorizer = new apigw.RequestAuthorizer(this, 'Authorizer', {
+      handler: authFn,
+      identitySources: [apigw.IdentitySource.header('x-display-name')],
+      resultsCacheTtl: cdk.Duration.seconds(0),
+    });
+
     const api = new apigw.StepFunctionsRestApi(this, 'StepFunctionsRestApi', {
-      deploy: false,
       cloudWatchRole: true,
       stateMachine: stateMachine,
       headers: true,
       path: false,
-      querystring: false,
+      querystring: true,
+      authorizer: true,
       requestContext: {
         accountId: true,
         userArn: true,
+        userAgent: true,
+        authorizerPrincipalId: true,
+      },
+      defaultMethodOptions: {
+        authorizationType: apigw.AuthorizationType.CUSTOM,
+        authorizer,
       },
     });
-
-    api.deploymentStage = new apigw.Stage(this, 'stage', {
-      deployment: new apigw.Deployment(this, 'deployment', {
-        api,
-      }),
-    });
+    api.root.addResource('{name}').addMethod('POST', apigw.StepFunctionsIntegration.startExecution(stateMachine, { path: true }));
+    this.stage = api.deploymentStage;
 
     new cdk.CfnOutput(this, 'ApiEndpoint', {
       value: api.url,
@@ -52,7 +124,114 @@ class StepFunctionsRestApiDeploymentStack extends cdk.Stack {
 const app = new cdk.App();
 const testCase = new StepFunctionsRestApiDeploymentStack(app);
 
-new IntegTest(app, 'step-functions-restapi', {
+const integ = new IntegTest(app, 'step-functions-restapi', {
   testCases: [testCase],
 });
+
+const url = testCase.stage.urlForPath('/');
+
+// A simple body with a query string: the greeting is built from the body field, the caller
+// identity from the authorizer, the query string, and the User-Agent (requestContext) all
+// flow through to the result.
+const invoke = integ.assertions.httpApiCall(`${url}?q=hello`, {
+  method: 'POST',
+  body: JSON.stringify({ name: 'there' }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'alice', 'User-Agent': 'integ-test/1.0' },
+});
+invoke.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({
+    message: 'Hello, there!',
+    body: { name: 'there' },
+    querystring: { q: 'hello' },
+    displayName: 'alice',
+    userAgent: 'integ-test/1.0',
+    caller: 'alice',
+    principalId: 'alice',
+    // Under the REQUEST authorizer `userArn` and `accountId` are unset, so they render empty.
+    requestedBy: 'integ-test/1.0 as [] in account []',
+  }),
+}));
+
+// A nested body: `$.body` keeps its object shape, so a nested field survives the mapping.
+const invokeNested = integ.assertions.httpApiCall(url, {
+  method: 'POST',
+  body: JSON.stringify({ name: 'who dis?', details: { team: 'cdk' } }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'bob' },
+});
+invokeNested.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({
+    message: 'Hello, who dis?!',
+    body: { name: 'who dis?', details: { team: 'cdk' } },
+    caller: 'bob',
+  }),
+}));
+
+// A raw body, because JSON.stringify would drop the trailing zeros. Each number stays a number.
+const invokeDecimal = integ.assertions.httpApiCall(url, {
+  method: 'POST',
+  body: '{"name":"n","whole":10,"zeros":10.00,"cents":10.01}',
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'frank' },
+});
+invokeDecimal.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({ body: { name: 'n', whole: 10, zeros: 10, cents: 10.01 } }),
+}));
+
+// An empty body carries no `name`, so the workflow greets a stranger.
+const invokeEmpty = integ.assertions.httpApiCall(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'carol' },
+});
+invokeEmpty.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({ message: 'Hello, stranger! You sent {}' }),
+}));
+
+// A body that is not JSON carries no `name`, so the workflow greets a stranger.
+const invokePlain = integ.assertions.httpApiCall(url, {
+  method: 'POST',
+  body: 'just plain text',
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'dave' },
+});
+invokePlain.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({ message: 'Hello, stranger! You sent "just plain text"' }),
+}));
+
+// These values arrive unchanged through the body, query string, header, authorizer and request context.
+// The authorizer copies the header into the principal ID, so the same value also goes through the request context.
+// The value is also sent as a query string name, the one parameter name a caller fully controls.
+const quoted = 'O\'Brien says "hi" \\ bye';
+const invokeQuoted = integ.assertions.httpApiCall(`${url}?q=${encodeURIComponent(quoted)}&${encodeURIComponent(quoted)}=named`, {
+  method: 'POST',
+  body: JSON.stringify({ name: quoted }),
+  headers: { 'Content-Type': 'application/json', 'x-display-name': quoted },
+});
+invokeQuoted.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({
+    message: `Hello, ${quoted}!`,
+    querystring: { q: quoted, [quoted]: 'named' },
+    displayName: quoted,
+    caller: quoted,
+    principalId: quoted,
+  }),
+}));
+
+// A path parameter takes the path branch of the workflow.
+// API Gateway passes path values still URL-encoded, so this one uses plain characters.
+const invokePath = integ.assertions.httpApiCall(testCase.stage.urlForPath('/scenic-route'), {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'x-display-name': 'erin' },
+});
+invokePath.expect(ExpectedResult.objectLike({
+  status: 200,
+  body: Match.objectLike({ message: 'Oh, you are trying a new path scenic-route, eh?' }),
+}));
+
+// Run the calls one after another. Sent together, they can go over an account's Lambda concurrency limit.
+invoke.next(invokeNested).next(invokeDecimal).next(invokeEmpty).next(invokePlain).next(invokeQuoted).next(invokePath);
+
 app.synth();

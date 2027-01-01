@@ -1,0 +1,17 @@
+{
+  "version": "55.0.0",
+  "testCases": {
+    "OmniSpaceInteg/DefaultTest": {
+      "stacks": [
+        "OmniSpaceIntegStack"
+      ],
+      "regions": [
+        "us-east-1"
+      ],
+      "assertionStack": "OmniSpaceInteg/DefaultTest/DeployAssert",
+      "assertionStackName": "OmniSpaceIntegDefaultTestDeployAssert0071CB10"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1149.0"
+}

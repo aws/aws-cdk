@@ -108,7 +108,7 @@ export enum SslPolicy {
    *
    * This policy includes TLS 1.3, and is backwards compatible with TLS 1.2
    *
-   * When feature flag @aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy is enabled,
+   * When feature flag `@aws-cdk/aws-elasticloadbalancingv2:usePostQuantumTlsPolicy` is enabled,
    * listeners automatically use the post-quantum policy instead.
    */
   RECOMMENDED_TLS = 'ELBSecurityPolicy-TLS13-1-2-2021-06',

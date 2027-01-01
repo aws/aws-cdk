@@ -160,9 +160,9 @@ export function walkDirectory(directory: string, options: WalkOptions, visitor: 
   walk(directory, directory, realPathOrSelf(directory));
 
   /**
-   * @param symbolicPath where this directory sits in the tree
-   * @param realPath the path to read it from
-   * @param canonicalPath `realPath` with symlinks resolved, used to detect cycles
+   * @param symbolicPath - where this directory sits in the tree
+   * @param realPath - the path to read it from
+   * @param canonicalPath - `realPath` with symlinks resolved, used to detect cycles
    */
   function walk(symbolicPath: string, realPath: string, canonicalPath: string) {
     // We are already inside this directory, so going in again would never finish. Two

@@ -1,4 +1,10 @@
 {
+  "/aws-cdk-agentcore-memory-stream-delivery": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-agentcore-memory-stream-delivery.template.json"
+    }
+  ],
   "/aws-cdk-agentcore-memory-stream-delivery/MemoryEventStream": [
     {
       "type": "aws:cdk:analytics:construct",

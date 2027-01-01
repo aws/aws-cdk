@@ -1,5 +1,5 @@
 {
-  "version": "55.0.0",
+  "version": "56.0.0",
   "title": "Validation Report",
   "pluginReports": [
     {
@@ -25,7 +25,7 @@
           "acknowledgedId": "CloudFormation-Validate::W2506",
           "reason": "SSM parameter is typed as String instead of AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> for historical reasons.",
           "acknowledgedAt": "aws-cdk-eks-asg-graviton-test",
-          "acknowledgedStackTrace": "    at Validations.acknowledge (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1831:59)\n    at new LaunchTemplate (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-ec2/lib/launch-template.js:403:53)\n    at new AutoScalingGroup (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:896:48)\n    at PropertyInjectable.addAutoScalingGroupCapacity (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1291:25)\n    at PropertyInjectable.<anonymous> (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new EksAsgGravitonStack (/workplace/ozelali/worktrees/aws-cdk/eks-helm-ecr-registry-host/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-asg-graviton.js:65:31)"
+          "acknowledgedStackTrace": "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)\n    at EksOptimizedImage.getImage (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1823:59)\n    at new LaunchTemplate (/workspace/packages/aws-cdk-lib/aws-ec2/lib/launch-template.js:403:53)\n    at new AutoScalingGroup (/workspace/packages/aws-cdk-lib/aws-autoscaling/lib/auto-scaling-group.js:888:48)\n    at PropertyInjectable.addAutoScalingGroupCapacity (/workspace/packages/aws-cdk-lib/aws-eks/lib/cluster.js:1286:25)\n    at PropertyInjectable.<anonymous> (/workspace/packages/aws-cdk-lib/core/lib/metadata-resource.js:67:35)\n    at new EksAsgGravitonStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.eks-asg-graviton.js:65:31)"
         }
       ]
     }

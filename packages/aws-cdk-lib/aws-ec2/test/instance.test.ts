@@ -363,6 +363,11 @@ describe('instance', () => {
     });
 
     test('warns if throughput is specified for an EBS volume', () => {
+      Validations.of(stack).acknowledge({
+        id: 'CloudFormation-Validate::F3002',
+        reason: 'Throughput on EC2 Instance Ebs is a newly launched property not yet in the bundled schema',
+      });
+
       // WHEN
       new Instance(stack, 'Instance', {
         vpc,

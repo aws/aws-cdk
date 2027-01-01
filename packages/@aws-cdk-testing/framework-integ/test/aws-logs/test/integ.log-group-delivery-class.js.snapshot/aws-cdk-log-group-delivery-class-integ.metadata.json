@@ -1,9 +1,15 @@
 {
+  "/aws-cdk-log-group-delivery-class-integ": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-cdk-log-group-delivery-class-integ.template.json"
+    }
+  ],
   "/aws-cdk-log-group-delivery-class-integ/DeliveryLogGroup": [
     {
       "type": "aws:cdk:analytics:construct",
       "data": {
-        "logGroupClass": "*"
+        "logGroupClass": "DELIVERY"
       }
     }
   ],

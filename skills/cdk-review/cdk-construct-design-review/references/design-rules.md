@@ -47,7 +47,7 @@ an ARN and no `fromFooArn`; a `from*` method defined on a class other than the r
 
 **[CD-REMOVAL-POLICY] (BLOCKING)** — A new stateful resource (database, table, bucket) that lacks a
 `removalPolicy?` prop. See
-[`AGENTS_CONSTRUCT_DESIGN.md § Stateful/Stateless & Removal Policy`](https://github.com/aws/aws-cdk/blob/main/docs/AGENTS_CONSTRUCT_DESIGN.md#statefulstateless--removal-policy).
+[`AGENTS_CONSTRUCT_DESIGN.md § Stateful resources & Removal Policy`](https://github.com/aws/aws-cdk/blob/main/docs/AGENTS_CONSTRUCT_DESIGN.md#stateful-resources--removal-policy).
 
 **[CD-TAGS] (BLOCKING)** — An L2 that implements `ITaggable`/`ITaggableV2` or exposes a `TagManager`; or a
 new L2 of a taggable resource with no `tags` prop, or one that does not pass `props.tags` to the L1. See
@@ -65,7 +65,7 @@ CloudFormation property requiring replacement, whose JSDoc does not say that cha
 resource. See
 [CloudFormation § Update behaviors — Replacement](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-update-behaviors.html#update-replacement)
 for the update-behavior classes and
-[`AGENTS_CONSTRUCT_DESIGN.md § Stateful/Stateless & Removal Policy`](https://github.com/aws/aws-cdk/blob/main/docs/AGENTS_CONSTRUCT_DESIGN.md#statefulstateless--removal-policy)
+[`AGENTS_CONSTRUCT_DESIGN.md § Stateful resources & Removal Policy`](https://github.com/aws/aws-cdk/blob/main/docs/AGENTS_CONSTRUCT_DESIGN.md#stateful-resources--removal-policy)
 for the stateful classification.
 
 **[CD-AWSLINT-SUPPRESSION] (RECOMMENDED)** — Flag every `awslint.exclude` entry the diff adds or broadens,

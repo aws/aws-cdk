@@ -90,7 +90,7 @@ export interface AppSyncBaseDataSourceProps {
    */
   readonly api: IApiRef;
   /**
-   * The name of the data source. The only allowed pattern is: {[_A-Za-z][_0-9A-Za-z]*}.
+   * The name of the data source. The only allowed pattern is: `{[_A-Za-z][_0-9A-Za-z]*}`.
    * Any invalid characters will be automatically removed.
    *
    * @default - id of data source

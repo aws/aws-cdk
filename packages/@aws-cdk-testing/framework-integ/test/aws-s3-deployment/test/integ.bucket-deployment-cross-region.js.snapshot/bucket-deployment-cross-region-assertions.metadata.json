@@ -1,0 +1,110 @@
+{
+  "/bucket-deployment-cross-region-assertions": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "bucket-deployment-cross-region-assertions.template.json"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Role": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81Role37ABCE73"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/SingletonFunction1488541a7b23466481b69b4408076b81/Handler": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "SingletonFunction1488541a7b23466481b69b4408076b81HandlerCD40AE9F"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2/Default": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2/AssertionResults": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AssertionResultsAwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallS3listObjectsV2d0b155997c88f24bc2e8a64d06653c53"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallS3headObject85b01a21d9d56935b7731efa4235b8f6"
+    }
+  ],
+  "/bucket-deployment-cross-region-assertions/AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2/Default/Default": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AwsApiCallS3headObjectb98fb32cbcec464016aea943511c48c2"
+    }
+  ]
+}

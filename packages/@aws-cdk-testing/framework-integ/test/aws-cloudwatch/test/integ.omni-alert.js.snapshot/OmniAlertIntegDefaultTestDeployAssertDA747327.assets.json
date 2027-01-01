@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "d6eda0a248cdf1ebf781c64edc7d59d65a39182e61b2ed14fe824d9d427f2d99": {
+      "source": {
+        "path": "asset.d6eda0a248cdf1ebf781c64edc7d59d65a39182e61b2ed14fe824d9d427f2d99.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-97a0781c": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "d6eda0a248cdf1ebf781c64edc7d59d65a39182e61b2ed14fe824d9d427f2d99.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "5e39a4cf6ce42a56bb88e63e23f5e5d54e2ed7b4341949fe9292eb72124eaf6d": {
+      "displayName": "OmniAlertIntegDefaultTestDeployAssertDA747327 Template",
+      "source": {
+        "path": "OmniAlertIntegDefaultTestDeployAssertDA747327.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-3f06f566": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "5e39a4cf6ce42a56bb88e63e23f5e5d54e2ed7b4341949fe9292eb72124eaf6d.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

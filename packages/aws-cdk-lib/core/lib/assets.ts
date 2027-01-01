@@ -96,13 +96,6 @@ export enum AssetHashType {
   SOURCE = 'source',
 
   /**
-   * Base the asset hash on the contents of the bundled path
-   *
-   * @deprecated use `OUTPUT` instead
-   */
-  BUNDLE = 'bundle',
-
-  /**
    * Base the asset hash on the contents of the bundling output
    *
    * Use `OUTPUT` when it is hard to isolate the full set of source files that
@@ -186,6 +179,19 @@ export interface FileAssetSource {
    * @default - The asset hash is used to display the asset
    */
   readonly displayName?: string;
+
+  /**
+   * Whether or not to allow external symlinks when packaging the asset.
+   *
+   * External symlinks are symlinks that point outside the directory
+   * represented by `fileName`.
+   *
+   * By default, external symlinks are not allowed, which means bundling
+   * the asset will fail.
+   *
+   * @default false
+   */
+  readonly allowExternalSymlinks?: boolean;
 }
 
 export interface DockerImageAssetSource {
@@ -284,18 +290,6 @@ export interface DockerImageAssetSource {
   readonly dockerFile?: string;
 
   /**
-   * ECR repository name
-   *
-   * Specify this property if you need to statically address the image, e.g.
-   * from a Kubernetes Pod. Note, this is only the repository name, without the
-   * registry and the tag parts.
-   *
-   * @default - automatically derived from the asset's ID.
-   * @deprecated repository name should be specified at the environment-level and not at the image level
-   */
-  readonly repositoryName?: string;
-
-  /**
    * Networking mode for the RUN commands during build. _Requires Docker Engine API v1.25+_.
    *
    * Specify this property to build images on a specific networking mode.
@@ -391,13 +385,6 @@ export interface FileAssetLocation {
    * The Amazon S3 object key.
    */
   readonly objectKey: string;
-
-  /**
-   * The HTTP URL of this asset on Amazon S3.
-   * @default - value specified in `httpUrl` is used.
-   * @deprecated use `httpUrl`
-   */
-  readonly s3Url?: string;
 
   /**
    * The HTTP URL of this asset on Amazon S3.

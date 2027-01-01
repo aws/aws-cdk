@@ -34,7 +34,7 @@ function resolvedTraverse(obj: any, path: string): TraverseResult {
 export class PropertyReflection {
   /**
    * Traverse a dot-separated property path on an object.
-   * If `obj` is `undefined` or `null`, the result is treated as 'missing' (not 'unknown').`
+   * If `obj` is `undefined` or `null`, the result is treated as 'missing' (not 'unknown').
    * @param obj - The root object to traverse.
    * @param path - Dot-separated property path.
    */
