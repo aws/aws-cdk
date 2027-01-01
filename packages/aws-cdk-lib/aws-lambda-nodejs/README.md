@@ -184,6 +184,42 @@ new nodejs.NodejsFunction(this, 'my-handler', {
 });
 ```
 
+### ES modules and Lambda layers
+
+To use [top-level `await` in a Lambda handler](https://docs.aws.amazon.com/lambda/latest/dg/nodejs-handler.html),
+set `bundling.format` to `OutputFormat.ESM`. This tells esbuild to emit `index.mjs`.
+The CDK app can keep using CommonJS.
+
+For example, suppose `handler/index.ts` imports `cool-module` from a
+[Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/nodejs-layers.html).
+Place the package under `layer/nodejs/node_modules/cool-module`. Attach the layer
+to the function and list the package in `externalModules` so esbuild leaves the
+import in the bundle for Lambda to resolve.
+
+```ts
+const layer = new lambda.LayerVersion(this, 'Dependencies', {
+  code: lambda.Code.fromAsset('layer'),
+});
+
+new nodejs.NodejsFunction(this, 'Handler', {
+  runtime: lambda.Runtime.NODEJS_22_X,
+  entry: 'handler/index.ts',
+  layers: [layer],
+  bundling: {
+    format: nodejs.OutputFormat.ESM,
+    externalModules: ['cool-module'],
+    tsconfig: 'handler/tsconfig.json',
+  },
+});
+```
+
+If the CDK app's TypeScript project uses CommonJS, exclude the handler directory
+from that project. Type-check the handler separately with `tsc -p handler --noEmit`.
+For example, set `module` to `ESNext`, `moduleResolution` to `bundler` and `target`
+to `ES2022` in `handler/tsconfig.json`. Make the package's types available to the
+handler project. The `tsconfig` option above selects the configuration for esbuild,
+which does not type-check the handler.
+
 ### Install modules
 
 By default, all node modules referenced in your Lambda code will be bundled by `esbuild`.
