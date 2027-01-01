@@ -24,7 +24,7 @@ import {
 import { addConstructMetadata } from '../../core/lib/metadata-resource';
 import { lit } from '../../core/lib/private/literal-string';
 import { propertyInjectable } from '../../core/lib/prop-injectable';
-import { S3_CREATE_DEFAULT_LOGGING_POLICY } from '../../cx-api';
+import { EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS, S3_CREATE_DEFAULT_LOGGING_POLICY } from '../../cx-api';
 
 /**
  * Name tag constant
@@ -964,8 +964,17 @@ export class FlowLog extends FlowLogBase {
       trafficType = undefined;
     }
 
+    const isPascalCaseDestinationOptions = FeatureFlags.of(this).isEnabled(EC2_FLOW_LOG_PASCAL_CASE_DESTINATION_OPTIONS);
+    const destinationOptions = destinationConfig.destinationOptions;
+
     const flowLog = new CfnFlowLog(this, 'FlowLog', {
-      destinationOptions: destinationConfig.destinationOptions,
+      destinationOptions: isPascalCaseDestinationOptions && destinationOptions !== undefined
+        ? {
+          FileFormat: destinationOptions.fileFormat,
+          PerHourPartition: destinationOptions.perHourPartition,
+          HiveCompatiblePartitions: destinationOptions.hiveCompatiblePartitions,
+        }
+        : destinationOptions,
       deliverLogsPermissionArn: this.iamRole ? this.iamRole.roleArn : undefined,
       logDestinationType: destinationConfig.logDestinationType,
       logGroupName: this._logGroup?.logGroupRef.logGroupName,
@@ -992,13 +1001,15 @@ export class FlowLog extends FlowLogBase {
     this.flowLogId = flowLog.ref;
     this.node.defaultChild = flowLog;
 
-    Validations.of(this).acknowledge({
-      id: 'CloudFormation-Validate::F3002',
-      reason: 'AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec',
-    });
-    Validations.of(this).acknowledge({
-      id: 'CloudFormation-Validate::F3003',
-      reason: 'AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec',
-    });
+    if (!isPascalCaseDestinationOptions) {
+      Validations.of(this).acknowledge({
+        id: 'CloudFormation-Validate::F3002',
+        reason: 'AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec',
+      });
+      Validations.of(this).acknowledge({
+        id: 'CloudFormation-Validate::F3003',
+        reason: 'AWS::EC2::FlowLog DestinationOptions accepts properties in camelCase, even they are listed as PascalCase in the spec',
+      });
+    }
   }
 }
