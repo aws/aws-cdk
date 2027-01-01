@@ -232,7 +232,7 @@ test('local bundling receives the effective excludes, platform tags, and environ
       runtime: Runtime.PYTHON_3_11,
       localBundling: {
         platformTags: [PlatformTag.MANYLINUX2014],
-        additionalPlatformTags: [PlatformTag.manylinux2(26)],
+        additionalPlatformTags: [PlatformTag.manylinuxGlibc2(26)],
       },
       environment,
       assetExcludes: ['.ignorefile'],
@@ -272,7 +272,7 @@ describe('platformTags override', () => {
       entry: ENTRY_PIP,
       runtime: Runtime.PYTHON_3_12,
       architecture: Architecture.X86_64,
-      platformTags: [PlatformTag.manylinux2(24)],
+      platformTags: [PlatformTag.manylinuxGlibc2(24)],
     });
 
     local.tryBundle(outputDir);

@@ -64,7 +64,7 @@ describe('validateArchitecture', () => {
 
 test('the same platform tags resolve for each target architecture', () => {
   const options = {
-    platformTags: [PlatformTag.manylinux2(28), PlatformTag.MANYLINUX2014],
+    platformTags: [PlatformTag.manylinuxGlibc2(28), PlatformTag.MANYLINUX2014],
     additionalPlatformTags: [PlatformTag.LINUX],
   };
   expect(resolvePlatformTags(Runtime.PYTHON_3_12, Architecture.ARM_64, options)).toEqual([

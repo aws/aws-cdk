@@ -836,7 +836,7 @@ describe('local bundling wiring', () => {
       }).assetHash;
       const originalHash = stage('Original', original);
       expect(stage('Copy', copy)).toBe(originalHash);
-      expect(stage('OtherTags', copy, [PlatformTag.manylinux2(17)])).not.toBe(originalHash);
+      expect(stage('OtherTags', copy, [PlatformTag.manylinuxGlibc2(17)])).not.toBe(originalHash);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

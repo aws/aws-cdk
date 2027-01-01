@@ -223,7 +223,7 @@ new python.PythonFunction(this, 'function', {
 
 `additionalPlatformTags` appends tags after the defaults. Use `platformTags` to replace the defaults. If you set both, the extra tags follow your replacement list.
 
-`PlatformTag.LINUX`, `PlatformTag.MANYLINUX2014`, and `PlatformTag.manylinux2(28)` infer the architecture from the function or layer. The last example selects wheels built for glibc 2.28. For an explicit tag, use `new python.PlatformTag('manylinux2010_x86_64')`. For `{arch}`, use `x86_64` for `Architecture.X86_64` and `aarch64` for `Architecture.ARM_64`. Only add a generic `linux_{arch}` tag after verifying that the wheel works on the target runtime.
+`PlatformTag.LINUX`, `PlatformTag.MANYLINUX2014`, and `PlatformTag.manylinuxGlibc2(28)` infer the architecture from the function or layer. The last example produces `manylinux_2_28_{arch}` for glibc 2.28. For an explicit tag, use `new python.PlatformTag('manylinux2010_x86_64')`. For `{arch}`, use `x86_64` for `Architecture.X86_64` and `aarch64` for `Architecture.ARM_64`. Only add a generic `linux_{arch}` tag after verifying that the wheel works on the target runtime.
 
 The defaults list the runtime's versioned manylinux tags from newest to oldest and finish with `manylinux2014_{arch}`.
 

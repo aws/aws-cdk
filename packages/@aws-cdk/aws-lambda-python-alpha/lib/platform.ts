@@ -25,8 +25,8 @@ export class PlatformTag {
   /** Generic Linux wheels. Verify compatibility with the target runtime before use. */
   public static readonly LINUX = new PlatformTag('linux_{arch}');
 
-  /** A manylinux wheel requiring glibc 2.x, e.g. 28 for glibc 2.28. */
-  public static manylinux2(minor: number): PlatformTag {
+  /** A PEP 600 manylinux tag for glibc 2.x. For example, pass 28 for `manylinux_2_28`. */
+  public static manylinuxGlibc2(minor: number): PlatformTag {
     return new PlatformTag(`manylinux_2_${minor}_{arch}`);
   }
 
