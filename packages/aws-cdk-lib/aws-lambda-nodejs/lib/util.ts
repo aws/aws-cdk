@@ -137,6 +137,37 @@ export function tryGetModuleDetailsFromRequire(mod: string): ModuleDetails | und
 }
 
 /**
+ * Returns true when the file at `filePath` is a native executable (ELF, Mach-O
+ * or PE), rather than a JavaScript or shell script. esbuild's install script
+ * replaces the JS shim in `bin/esbuild` with a native executable on macOS and
+ * Linux for npm/pnpm installs, so such a path must not be spawned through node.
+ */
+export function isNativeBinary(filePath: string): boolean {
+  let fileDescriptor: number | undefined;
+  try {
+    fileDescriptor = fs.openSync(filePath, 'r');
+    const header = Buffer.alloc(20);
+    const bytesRead = fs.readSync(fileDescriptor, header, 0, header.length, 0);
+    if (bytesRead < 4) {
+      return false;
+    }
+
+    const isElf = header[0] === 0x7f && header[1] === 0x45 && header[2] === 0x4c && header[3] === 0x46;
+    const isMachO = (header[0] === 0xfe && header[1] === 0xed && header[2] === 0xfa && (header[3] === 0xce || header[3] === 0xcf))
+      || (header[0] === 0xcf && header[1] === 0xfa && header[2] === 0xed && header[3] === 0xfe);
+    const isPe = header[0] === 0x4d && header[1] === 0x5a;
+
+    return isElf || isMachO || isPe;
+  } catch {
+    return false;
+  } finally {
+    if (fileDescriptor !== undefined) {
+      fs.closeSync(fileDescriptor);
+    }
+  }
+}
+
+/**
  * Whether the given TypeScript version needs `--ignoreConfig` to compile
  * files passed on the command line while a `tsconfig.json` is present.
  *

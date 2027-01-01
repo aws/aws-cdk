@@ -7,7 +7,7 @@ import { PackageInstallation } from './package-installation';
 import { LockFile, PackageManager } from './package-manager';
 import type { BundlingOptions } from './types';
 import { OutputFormat, SourceMapMode } from './types';
-import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isSdkV2Runtime, tscRequiresIgnoreConfig } from './util';
+import { exec, extractDependencies, findUp, getTsconfigCompilerOptionsArray, isNativeBinary, isSdkV2Runtime, tscRequiresIgnoreConfig } from './util';
 import type { Architecture, AssetCode } from '../../aws-lambda';
 import { Code, Runtime } from '../../aws-lambda';
 import * as cdk from '../../core';
@@ -479,14 +479,14 @@ export class Bundling implements cdk.BundlingOptions {
         const esbuildRunner = this.props.esbuildBinaryPath
           ? [this.props.esbuildBinaryPath]
           : esbuild.binPath
-            ? [process.execPath, esbuild.binPath]
+            ? getBinRunner(esbuild.binPath)
             : esbuild.isWorkspacePackage
               ? this.packageManager.runBinCommand('esbuild')
               : ['esbuild'];
 
         const tscRunner = tsc && (
           tsc.binPath
-            ? [process.execPath, tsc.binPath]
+            ? getBinRunner(tsc.binPath)
             : tsc.isWorkspacePackage
               ? this.packageManager.runBinCommand('tsc')
               : ['tsc']
@@ -844,6 +844,24 @@ export function needsWindowsShell(executable: string): boolean {
     return false;
   }
   return true;
+}
+
+/**
+ * Returns the command used to run a resolved module binary. Native executables
+ * (including the native esbuild binary installed by npm/pnpm on macOS/Linux)
+ * are spawned directly; JavaScript entrypoints are run with the current node
+ * runtime. Windows command and executable shims are spawned directly so the
+ * existing shell routing in executeBundlingSteps can handle them.
+ */
+function getBinRunner(binPath: string): string[] {
+  const lower = binPath.toLowerCase();
+  if (lower.endsWith('.cmd') || lower.endsWith('.bat') || lower.endsWith('.exe')) {
+    return [binPath];
+  }
+  if (isNativeBinary(binPath)) {
+    return [binPath];
+  }
+  return [process.execPath, binPath];
 }
 
 /**

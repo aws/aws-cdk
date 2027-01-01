@@ -1223,6 +1223,64 @@ test('esbuild local bundling uses resolved binPath directly with node', () => {
   spawnSyncMock.mockRestore();
 });
 
+test('esbuild local bundling runs a native esbuild binary directly on non-Windows', () => {
+  const osMock = jest.spyOn(os, 'platform').mockReturnValue('linux');
+  const spawnSyncMock = jest.spyOn(child_process, 'spawnSync').mockReturnValue({
+    status: 0,
+    stderr: Buffer.from('stderr'),
+    stdout: Buffer.from('stdout'),
+    pid: 123,
+    output: ['stdout', 'stderr'],
+    signal: null,
+  });
+
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-esbuild-native-'));
+  const nativeEsbuild = path.join(directory, 'esbuild');
+  const header = Buffer.alloc(20);
+  header.write('\x7fELF', 0, 4, 'binary');
+  fs.writeFileSync(nativeEsbuild, header);
+
+  try {
+    detectPackageInstallationMock.mockReturnValueOnce({
+      isWorkspacePackage: true,
+      version: '0.8.8',
+      binPath: nativeEsbuild,
+    });
+
+    const bundler = new Bundling(stack, {
+      entry,
+      projectRoot,
+      depsLockFilePath,
+      runtime: STANDARD_RUNTIME,
+      architecture: Architecture.X86_64,
+    });
+
+    expect(bundler.local).toBeDefined();
+    const tryBundle = bundler.local?.tryBundle('/outdir', { image: STANDARD_RUNTIME.bundlingDockerImage });
+    expect(tryBundle).toBe(true);
+
+    expect(spawnSyncMock).toHaveBeenCalledWith(
+      nativeEsbuild,
+      expect.arrayContaining([
+        '--bundle', entry,
+        `--target=${STANDARD_TARGET}`,
+        '--platform=node',
+        '--outfile=/outdir/index.js',
+      ]),
+      expect.anything(),
+    );
+    expect(spawnSyncMock).not.toHaveBeenCalledWith(
+      process.execPath,
+      expect.arrayContaining([nativeEsbuild]),
+      expect.anything(),
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+    spawnSyncMock.mockRestore();
+    osMock.mockRestore();
+  }
+});
+
 test('esbuild local bundling uses custom esbuildBinaryPath', () => {
   const spawnSyncMock = jest.spyOn(child_process, 'spawnSync').mockReturnValue({
     status: 0,
