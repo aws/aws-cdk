@@ -567,10 +567,12 @@ describe('python binary resolution', () => {
 });
 
 test.each([false, true])('removes the generated Poetry requirements after bundling (pip failure: %s)', pipFails => {
-  const requirements = path.join(outputDir, 'requirements.txt');
-  mockedSpawnSync.mockImplementation((_cmd: string, args: string[]) => {
+  const targetDir = path.join(outputDir, 'python');
+  const requirements = path.join(targetDir, 'requirements.txt');
+  mockedSpawnSync.mockImplementation((_cmd: string, args: string[], options: { cwd: string }) => {
     if (args[1] === Packaging.withPoetry().exportCommand) {
-      fs.writeFileSync(requirements, '--index-url https://user:placeholder@example.test/simple');
+      expect(options.cwd).toBe(targetDir);
+      fs.writeFileSync(path.join(options.cwd, 'requirements.txt'), '--index-url https://user:placeholder@example.test/simple');
     }
     if (args[2] === 'install') {
       expect(fs.existsSync(requirements)).toBe(true);
@@ -582,6 +584,7 @@ test.each([false, true])('removes the generated Poetry requirements after bundli
   });
   const local = makeLocalBundling({
     entry: ENTRY_POETRY,
+    outputPathSuffix: 'python',
     runtime: Runtime.PYTHON_3_12,
     architecture: Architecture.X86_64,
   });
