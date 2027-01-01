@@ -17,16 +17,16 @@ Shout out to our top contributors!
 - [pahud](https://github.com/pahud)
 - [go-to-k](https://github.com/go-to-k)
 - [aemada-aws](https://github.com/aemada-aws)
-- [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
 - [comcalvi](https://github.com/comcalvi)
+- [TheRealAmazonKendra](https://github.com/TheRealAmazonKendra)
 - [madeline-k](https://github.com/madeline-k)
 - [NetaNir](https://github.com/NetaNir)
 - [robertd](https://github.com/robertd)
 - [MrArnoldPalmer](https://github.com/MrArnoldPalmer)
+- [ozelalisen](https://github.com/ozelalisen)
 - [lpizzinidev](https://github.com/lpizzinidev)
 - [phuhung273](https://github.com/phuhung273)
 - [msambol](https://github.com/msambol)
-- [GavinZZ](https://github.com/GavinZZ)
 
 
-_Last updated: Tue, 01 Dec 26 00:15:24 +0000_
+_Last updated: Fri, 01 Jan 27 00:11:21 +0000_
