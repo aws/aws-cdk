@@ -138,7 +138,7 @@ export abstract class UserData {
   /**
    * Adds commands to download a file from S3
    *
-   * @returns: The local path that the file will be downloaded to
+   * @returns The local path that the file will be downloaded to
    */
   public abstract addS3DownloadCommand(params: S3DownloadOptions): string;
 
@@ -356,8 +356,8 @@ export abstract class MultipartBody {
    *
    * For more information about content types see `MultipartBodyOptions.contentType`.
    *
-   * @param userData user data to wrap into body part
-   * @param contentType optional content type, if default one should not be used
+   * @param userData - user data to wrap into body part
+   * @param contentType - optional content type, if default one should not be used
    */
   public static fromUserData(userData: UserData, contentType?: string): MultipartBody {
     return new MultipartBodyUserDataWrapper(userData, contentType);
@@ -379,7 +379,7 @@ export abstract class MultipartBody {
   /**
    * Render body part as the string.
    *
-   * Subclasses should not add leading nor trailing new line characters (\r \n)
+   * Subclasses should not add leading nor trailing new line characters (`\r` `\n`)
    */
   public abstract renderBodyPart(): string[];
 }
@@ -451,7 +451,7 @@ export interface MultipartUserDataOptions {
    *
    * This string should contain [a-zA-Z0-9()+,-./:=?] characters only, and should not be present in any part, or in text content of archive.
    *
-   * @default `+AWS+CDK+User+Data+Separator==`
+   * @default '+AWS+CDK+User+Data+Separator=='
    */
   readonly partsSeparator?: string;
 }

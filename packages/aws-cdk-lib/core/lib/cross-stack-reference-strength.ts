@@ -46,7 +46,7 @@ export class CrossStackReferences {
   /**
    * Returns a `CrossStackReferences` configurator for the given construct.
    *
-   * @param scope The construct to configure.
+   * @param scope - The construct to configure.
    */
   public static of(scope: IConstruct): CrossStackReferences {
     return new CrossStackReferences(scope);

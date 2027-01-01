@@ -38,10 +38,10 @@ export class AwsAuth extends Construct {
 
     /**
      * Throw if the cluster does not support ConfigMap.
-     * AuthenticationMode.API => support API only
-     * AuthenticationMode.API_AND_CONFIG_MAP => support both API and ConfigMap
-     * AuthenticationMode.CONFIG_MAP => support ConfigMap only
-     * AuthenticationMode undefined => support ConfigMap only
+     * AuthenticationMode.API `=>` support API only
+     * AuthenticationMode.API_AND_CONFIG_MAP `=>` support both API and ConfigMap
+     * AuthenticationMode.CONFIG_MAP `=>` support ConfigMap only
+     * AuthenticationMode undefined `=>` support ConfigMap only
      *
      * As AwsAuth is designed to handle the ConfigMap by creating the KubernetesManifest.
      * We should throw when ConfigMap is not supported and that is only when authenticationMode is
@@ -80,8 +80,8 @@ export class AwsAuth extends Construct {
    * Adds the specified IAM role to the `system:masters` RBAC group, which means
    * that anyone that can assume it will be able to administer this Kubernetes system.
    *
-   * @param role The IAM role to add
-   * @param username Optional user (defaults to the role ARN)
+   * @param role - The IAM role to add
+   * @param username - Optional user (defaults to the role ARN)
    */
   public addMastersRole(role: iam.IRole, username?: string) {
     this.addRoleMapping(role, {
@@ -93,8 +93,8 @@ export class AwsAuth extends Construct {
   /**
    * Adds a mapping between an IAM role to a Kubernetes user and groups.
    *
-   * @param role The IAM role to map
-   * @param mapping Mapping to k8s user name and groups
+   * @param role - The IAM role to map
+   * @param mapping - Mapping to k8s user name and groups
    */
   public addRoleMapping(role: iam.IRole, mapping: AwsAuthMapping) {
     this.assertSameStack(role);
@@ -104,8 +104,8 @@ export class AwsAuth extends Construct {
   /**
    * Adds a mapping between an IAM user to a Kubernetes user and groups.
    *
-   * @param user The IAM user to map
-   * @param mapping Mapping to k8s user name and groups
+   * @param user - The IAM user to map
+   * @param mapping - Mapping to k8s user name and groups
    */
   public addUserMapping(user: iam.IUser, mapping: AwsAuthMapping) {
     this.assertSameStack(user);
@@ -114,7 +114,7 @@ export class AwsAuth extends Construct {
 
   /**
    * Additional AWS account to add to the aws-auth configmap.
-   * @param accountId account number
+   * @param accountId - account number
    */
   public addAccount(accountId: string) {
     this.accounts.push(accountId);

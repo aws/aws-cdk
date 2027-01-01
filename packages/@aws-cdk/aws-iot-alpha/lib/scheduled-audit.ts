@@ -185,7 +185,7 @@ export class DayOfMonth {
 
   /**
    * Custom day of the month
-   * @param day the day of the month
+   * @param day - the day of the month
    */
   public static of(day: number): DayOfMonth {
     if (day < 1 || day > 31) {
@@ -199,7 +199,7 @@ export class DayOfMonth {
 
   /**
    *
-   * @param day The day of the month
+   * @param day - The day of the month
    */
   private constructor(public readonly day: string) {}
 }
@@ -287,9 +287,9 @@ export class ScheduledAudit extends Resource implements IScheduledAudit {
   /**
    * Import an existing AWS IoT Scheduled Audit from its ARN.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param scheduledAuditArn The ARN of the scheduled audit
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param scheduledAuditArn - The ARN of the scheduled audit
    */
   public static fromScheduledAuditArn(scope: Construct, id: string, scheduledAuditArn: string): IScheduledAudit {
     const name = Stack.of(scope).splitArn(scheduledAuditArn, ArnFormat.SLASH_RESOURCE_NAME).resourceName;
@@ -303,9 +303,9 @@ export class ScheduledAudit extends Resource implements IScheduledAudit {
   /**
    * Import an existing AWS IoT Scheduled Audit from its attributes.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs The scheduled audit attributes
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - The scheduled audit attributes
    */
   public static fromScheduledAuditAttributes(scope: Construct, id: string, attrs: ScheduledAuditAttributes): IScheduledAudit {
     class Import extends Resource implements IScheduledAudit {

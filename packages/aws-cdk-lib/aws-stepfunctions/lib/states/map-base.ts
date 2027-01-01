@@ -148,7 +148,7 @@ export interface MapBaseProps extends StateBaseProps, MapBaseOptions, MapBaseJso
 
 /**
  * Returns true if the value passed is a positive integer
- * @param value the value to validate
+ * @param value - the value to validate
  */
 export const isPositiveInteger = (value: number) => {
   const isFloat = Math.floor(value) !== value;

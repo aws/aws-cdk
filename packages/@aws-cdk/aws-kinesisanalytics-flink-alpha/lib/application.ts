@@ -46,8 +46,8 @@ export interface IApplication extends core.IResource, ec2.IConnectable, iam.IGra
   /**
    * Return a CloudWatch metric associated with this Flink application.
    *
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions): cloudwatch.Metric;
 
@@ -382,8 +382,8 @@ abstract class ApplicationBase extends core.Resource implements IApplication {
   /**
    * Return a CloudWatch metric associated with this Flink application.
    *
-   * @param metricName The name of the metric
-   * @param props Customization properties
+   * @param metricName - The name of the metric
+   * @param props - Customization properties
    */
   metric(metricName: string, props?: cloudwatch.MetricOptions) {
     return new cloudwatch.Metric({
@@ -810,7 +810,7 @@ export interface ApplicationProps {
    * Describes the granularity of the CloudWatch metrics for an application.
    * Use caution with Parallelism level metrics. Parallelism granularity logs
    * metrics for each parallel thread and can quickly become expensive when
-   * parallelism is high (e.g. > 64).
+   * parallelism is high (e.g. `>` 64).
    *
    * @default MetricsLevel.APPLICATION
    */

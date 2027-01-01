@@ -62,7 +62,6 @@ class Test extends cdk.Stack {
     const key = api.addApiKey('ApiKey');
     const plan = api.addUsagePlan('UsagePlan', {
       name: 'Basic',
-      apiKey: key,
       description: 'Free tier monthly usage plan',
       throttle: { rateLimit: 5 },
       quota: {
@@ -70,6 +69,7 @@ class Test extends cdk.Stack {
         period: apigateway.Period.MONTH,
       },
     });
+    plan.addApiKey(key);
     plan.addApiStage({
       stage: api.deploymentStage,
       throttle: [

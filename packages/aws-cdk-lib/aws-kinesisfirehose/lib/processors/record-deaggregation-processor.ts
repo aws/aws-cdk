@@ -47,7 +47,7 @@ export class RecordDeAggregationProcessor implements IDataProcessor {
   /**
    * Perform deaggregation based on a specified custom delimiter.
    *
-   * @param delimiter The custom delimiter.
+   * @param delimiter - The custom delimiter.
    */
   public static delimited(delimiter: string): RecordDeAggregationProcessor {
     return new RecordDeAggregationProcessor({ subRecordType: SubRecordType.DELIMITED, delimiter: Buffer.from(delimiter).toString('base64') });

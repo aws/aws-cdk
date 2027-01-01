@@ -1,4 +1,10 @@
 {
+  "/ProxyAutoConfigureStack": [
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "ProxyAutoConfigureStack.template.json"
+    }
+  ],
   "/ProxyAutoConfigureStack/EchoHandler": [
     {
       "type": "aws:cdk:analytics:construct",
@@ -387,6 +393,7 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "parent": "*",
+        "autoConfigurePathParameter": true,
         "defaultIntegration": "*"
       }
     },
@@ -464,6 +471,7 @@
       "type": "aws:cdk:analytics:construct",
       "data": {
         "parent": "*",
+        "autoConfigurePathParameter": true,
         "defaultIntegration": "*"
       }
     },

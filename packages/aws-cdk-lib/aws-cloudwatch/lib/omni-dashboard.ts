@@ -127,7 +127,6 @@ export interface OmniDashboardAttributes {
  * A CloudWatch Omni dashboard: a saved arrangement of panels in a space.
  *
  * @resource AWS::CloudWatch::OmniDashboard
- * @stateless
  */
 @propertyInjectable
 export class OmniDashboard extends cdk.Resource implements IOmniDashboard {
@@ -140,9 +139,9 @@ export class OmniDashboard extends cdk.Resource implements IOmniDashboard {
    * The ARN does not carry the ID of the dashboard's space, so the space of a dashboard
    * referenced this way is not known, and reading its `omniDashboardRef` throws.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param omniDashboardArn The ARN of the dashboard
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param omniDashboardArn - The ARN of the dashboard
    */
   public static fromOmniDashboardArn(scope: Construct, id: string, omniDashboardArn: string): IOmniDashboard {
     const omniDashboardId = parseOmniDashboardId(scope, omniDashboardArn);
@@ -163,9 +162,9 @@ export class OmniDashboard extends cdk.Resource implements IOmniDashboard {
   /**
    * Reference an existing dashboard by its space and ID.
    *
-   * @param scope The parent creating construct (usually `this`)
-   * @param id The construct's name
-   * @param attrs The attributes of the dashboard
+   * @param scope - The parent creating construct (usually `this`)
+   * @param id - The construct's name
+   * @param attrs - The attributes of the dashboard
    */
   public static fromOmniDashboardAttributes(scope: Construct, id: string, attrs: OmniDashboardAttributes): IOmniDashboard {
     const spaceEnv = attrs.space.env;

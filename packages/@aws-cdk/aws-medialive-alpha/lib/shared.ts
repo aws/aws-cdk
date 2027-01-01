@@ -6,8 +6,8 @@ import { SegmentLengthUnits } from './enums';
  * Parse the trailing `:<id>` resource name out of a MediaLive ARN
  * (`arn:<partition>:medialive:<region>:<account>:<resourceType>:<id>`).
  *
- * @param arn The full resource ARN.
- * @param resourceType The MediaLive resource type, used only in the error message
+ * @param arn - The full resource ARN.
+ * @param resourceType - The MediaLive resource type, used only in the error message
  * (e.g. `'Channel'`, `'Input'`).
  * @internal
  */
@@ -32,7 +32,7 @@ export function extractResourceId(arn: string, resourceType: string): string {
 export class Segment {
   /**
    * A segment length in whole seconds.
-   * @param value Number of seconds (non-negative integer).
+   * @param value - Number of seconds (non-negative integer).
    */
   public static seconds(value: number): Segment {
     return new Segment(value, SegmentLengthUnits.SECONDS);
@@ -40,7 +40,7 @@ export class Segment {
 
   /**
    * A segment length in milliseconds.
-   * @param value Number of milliseconds (non-negative integer).
+   * @param value - Number of milliseconds (non-negative integer).
    */
   public static milliseconds(value: number): Segment {
     return new Segment(value, SegmentLengthUnits.MILLISECONDS);
@@ -104,8 +104,8 @@ export class PixelAspectRatio {
   /**
    * Define a pixel aspect ratio.
    *
-   * @param numerator Numerator of the ratio.
-   * @param denominator Denominator of the ratio.
+   * @param numerator - Numerator of the ratio.
+   * @param denominator - Denominator of the ratio.
    */
   public static of(numerator: number, denominator: number): PixelAspectRatio {
     if (!Token.isUnresolved(numerator) && (!Number.isInteger(numerator) || numerator <= 0)) {
@@ -123,8 +123,8 @@ export class PixelAspectRatio {
   private readonly _denominatorValue: number;
 
   /**
-   * @param numerator Numerator of the ratio.
-   * @param denominator Denominator of the ratio.
+   * @param numerator - Numerator of the ratio.
+   * @param denominator - Denominator of the ratio.
    */
   private constructor(numerator: number, denominator: number) {
     this._numeratorValue = numerator;

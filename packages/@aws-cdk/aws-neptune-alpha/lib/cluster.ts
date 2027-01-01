@@ -155,7 +155,7 @@ export class EngineVersion {
   public static readonly V1_5_0_0 = new EngineVersion('1.5.0.0');
   /**
    * Constructor for specifying a custom engine version
-   * @param version the engine version of Neptune
+   * @param version - the engine version of Neptune
    */
   public constructor(public readonly version: string) { }
 }
@@ -175,7 +175,7 @@ export class LogType {
 
   /**
    * Constructor for specifying a custom log type
-   * @param value the log type
+   * @param value - the log type
    */
   public constructor(public readonly value: string) { }
 }
@@ -282,7 +282,7 @@ export interface DatabaseClusterProps {
   /**
    * Indicates whether the DB cluster should have deletion protection enabled.
    *
-   * @default - true if ``removalPolicy`` is RETAIN, false otherwise
+   * @default - true if `removalPolicy` is RETAIN, false otherwise
    */
   readonly deletionProtection?: boolean;
 
@@ -438,8 +438,8 @@ export interface IDatabaseCluster extends IResource, ec2.IConnectable {
 
   /**
    * Grant the given identity the specified actions
-   * @param grantee the identity to be granted the actions
-   * @param actions the data-access actions
+   * @param grantee - the identity to be granted the actions
+   * @param actions - the data-access actions
    *
    * @see https://docs.aws.amazon.com/neptune/latest/userguide/iam-dp-actions.html
    */

@@ -50,7 +50,6 @@ import type {
 } from './vpc-endpoint';
 import {
   GatewayVpcEndpoint,
-  GatewayVpcEndpointAwsService,
   InterfaceVpcEndpoint,
 } from './vpc-endpoint';
 import type { FlowLogOptions } from './vpc-flow-logs';
@@ -121,7 +120,7 @@ export interface ISubnet extends IResource, ISubnetRef {
   /**
    * Associate a Network ACL with this subnet
    *
-   * @param acl The Network ACL to associate
+   * @param acl - The Network ACL to associate
    */
   associateNetworkAcl(id: string, acl: INetworkAcl): void;
 }
@@ -264,21 +263,6 @@ export enum SubnetType {
   PRIVATE_ISOLATED = 'Isolated',
 
   /**
-   * Isolated Subnets do not route traffic to the Internet (in this VPC),
-   * and as such, do not require NAT gateways.
-   *
-   * Isolated subnets can only connect to or be connected to from other
-   * instances in the same VPC. A default VPC configuration will not include
-   * isolated subnets.
-   *
-   * This can be good for subnets with RDS or Elasticache instances,
-   * or which route Internet traffic through a peer VPC.
-   *
-   * @deprecated use `SubnetType.PRIVATE_ISOLATED`
-   */
-  ISOLATED = 'Deprecated_Isolated',
-
-  /**
    * Subnet that routes to the internet, but not vice versa.
    *
    * Instances in a private subnet can connect to the Internet, but will not
@@ -314,25 +298,6 @@ export enum SubnetType {
    * @deprecated use `PRIVATE_WITH_EGRESS`
    */
   PRIVATE_WITH_NAT = 'Deprecated_Private_NAT',
-
-  /**
-   * Subnet that routes to the internet, but not vice versa.
-   *
-   * Instances in a private subnet can connect to the Internet, but will not
-   * allow connections to be initiated from the Internet. NAT Gateway(s) are
-   * required with this subnet type to route the Internet traffic through.
-   * If a NAT Gateway is not required or desired, use `SubnetType.PRIVATE_ISOLATED` instead.
-   *
-   * By default, a NAT gateway is created in every public subnet for maximum availability.
-   * Be aware that you will be charged for NAT gateways.
-   *
-   * Normally a Private subnet will use a NAT gateway in the same AZ, but
-   * if `natGateways` is used to reduce the number of NAT gateways, a NAT
-   * gateway from another AZ will be used instead.
-   *
-   * @deprecated use `PRIVATE_WITH_EGRESS`
-   */
-  PRIVATE = 'Deprecated_Private',
 
   /**
    * Subnet connected to the Internet
@@ -395,17 +360,6 @@ export interface SubnetSelection {
    * @default - Selection by type instead of by name
    */
   readonly subnetGroupName?: string;
-
-  /**
-   * Alias for `subnetGroupName`
-   *
-   * Select the subnet group with the given name. This only needs
-   * to be used if you have multiple subnet groups of the same type
-   * and you need to distinguish between them.
-   *
-   * @deprecated Use `subnetGroupName` instead
-   */
-  readonly subnetName?: string;
 
   /**
    * If true, return at most one subnet per AZ
@@ -519,13 +473,6 @@ abstract class VpcBase extends Resource implements IVpc {
    * Dependencies for internet connectivity
    */
   public abstract readonly internetConnectivityEstablished: IDependable;
-
-  /**
-   * Dependencies for NAT connectivity
-   *
-   * @deprecated - This value is no longer used.
-   */
-  protected readonly natDependencies = new Array<IConstruct>();
 
   /**
    * If this is set to true, don't error out on trying to select subnets
@@ -706,10 +653,8 @@ abstract class VpcBase extends Resource implements IVpc {
   private selectSubnetObjectsByType(subnetType: SubnetType) {
     const allSubnets = {
       [SubnetType.PRIVATE_ISOLATED]: this.isolatedSubnets,
-      [SubnetType.ISOLATED]: this.isolatedSubnets,
       [SubnetType.PRIVATE_WITH_NAT]: this.privateSubnets,
       [SubnetType.PRIVATE_WITH_EGRESS]: this.privateSubnets,
-      [SubnetType.PRIVATE]: this.privateSubnets,
       [SubnetType.PUBLIC]: this.publicSubnets,
     };
 
@@ -733,15 +678,6 @@ abstract class VpcBase extends Resource implements IVpc {
    * PUBLIC (in that order) that has any subnets.
    */
   private reifySelectionDefaults(placement: SubnetSelection): SubnetSelection {
-    if (placement.subnetName !== undefined) {
-      if (placement.subnetGroupName !== undefined) {
-        throw new ValidationError(lit`PleaseOnlySubnetgroupnameSubnetname`, 'Please use only \'subnetGroupName\' (\'subnetName\' is deprecated and has the same behavior)', this);
-      } else {
-        Annotations.of(this).addWarningV2('@aws-cdk/aws-ec2:subnetNameDeprecated', 'Usage of \'subnetName\' in SubnetSelection is deprecated, use \'subnetGroupName\' instead');
-      }
-      placement = { ...placement, subnetGroupName: placement.subnetName };
-    }
-
     const exclusiveSelections: Array<keyof SubnetSelection> = ['subnets', 'subnetType', 'subnetGroupName'];
     const providedSelections = exclusiveSelections.filter(key => placement[key] !== undefined);
     if (providedSelections.length > 1) {
@@ -1337,7 +1273,7 @@ export class Vpc extends VpcBase {
   /**
    * The default CIDR range used when creating VPCs.
    * This can be overridden using VpcProps when creating a VPCNetwork resource.
-   * e.g. new VpcResource(this, { cidr: '192.168.0.0./16' })
+   * e.g. new VpcResource(this, `{ cidr: '192.168.0.0./16' }`)
    *
    * Note this is specific to the IPv4 CIDR.
    */
@@ -1447,7 +1383,7 @@ export class Vpc extends VpcBase {
     return new LookedUpVpc(scope, id, attributes ?? DUMMY_VPC_PROPS, attributes === undefined);
 
     /**
-     * Prefixes all keys in the argument with `tag:`.`
+     * Prefixes all keys in the argument with `tag:`.
      */
     function makeTagFilter(tags: { [name: string]: string } | undefined): { [name: string]: string } {
       const result: { [name: string]: string } = {};
@@ -1734,7 +1670,7 @@ export class Vpc extends VpcBase {
 
     const createInternetGateway = props.createInternetGateway ?? true;
     const allowOutbound = this.subnetConfiguration.filter(
-      subnet => (subnet.subnetType !== SubnetType.PRIVATE_ISOLATED && subnet.subnetType !== SubnetType.ISOLATED && !subnet.reserved)).length > 0;
+      subnet => (subnet.subnetType !== SubnetType.PRIVATE_ISOLATED && !subnet.reserved)).length > 0;
 
     // Create an Internet Gateway and attach it if necessary
     if (allowOutbound && createInternetGateway) {
@@ -1827,34 +1763,6 @@ export class Vpc extends VpcBase {
     if ((restrictFlag && props.restrictDefaultSecurityGroup !== false) || props.restrictDefaultSecurityGroup) {
       this.restrictDefaultSecurityGroup();
     }
-  }
-
-  /**
-   * Adds a new S3 gateway endpoint to this VPC
-   *
-   * @deprecated use `addGatewayEndpoint()` instead
-   */
-  @MethodMetadata()
-  public addS3Endpoint(id: string, subnets?: SubnetSelection[]): GatewayVpcEndpoint {
-    return new GatewayVpcEndpoint(this, id, {
-      service: GatewayVpcEndpointAwsService.S3,
-      vpc: this,
-      subnets,
-    });
-  }
-
-  /**
-   * Adds a new DynamoDB gateway endpoint to this VPC
-   *
-   * @deprecated use `addGatewayEndpoint()` instead
-   */
-  @MethodMetadata()
-  public addDynamoDbEndpoint(id: string, subnets?: SubnetSelection[]): GatewayVpcEndpoint {
-    return new GatewayVpcEndpoint(this, id, {
-      service: GatewayVpcEndpointAwsService.DYNAMODB,
-      vpc: this,
-      subnets,
-    });
   }
 
   private createNatGateways(provider: NatProvider, natCount: number, placement: SubnetSelection): void {
@@ -2014,13 +1922,11 @@ export class Vpc extends VpcBase {
           break;
         case SubnetType.PRIVATE_WITH_EGRESS:
         case SubnetType.PRIVATE_WITH_NAT:
-        case SubnetType.PRIVATE:
           const privateSubnet = new PrivateSubnet(this, subnetConstructId, subnetProps);
           this.privateSubnets.push(privateSubnet);
           subnet = privateSubnet;
           break;
         case SubnetType.PRIVATE_ISOLATED:
-        case SubnetType.ISOLATED:
           const isolatedSubnet = new PrivateSubnet(this, subnetConstructId, subnetProps);
           this.isolatedSubnets.push(isolatedSubnet);
           subnet = isolatedSubnet;
@@ -2089,10 +1995,8 @@ function subnetTypeTagValue(type: SubnetType) {
     case SubnetType.PUBLIC: return 'Public';
     case SubnetType.PRIVATE_WITH_EGRESS:
     case SubnetType.PRIVATE_WITH_NAT:
-    case SubnetType.PRIVATE:
       return 'Private';
     case SubnetType.PRIVATE_ISOLATED:
-    case SubnetType.ISOLATED:
       return 'Isolated';
   }
 }
@@ -2341,8 +2245,8 @@ export class Subnet extends Resource implements ISubnet {
    * Create a default route that points to a passed IGW, with a dependency
    * on the IGW's attachment to the VPC.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
-   * @param gatewayAttachment the gateway attachment construct to be added as a dependency
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayAttachment - the gateway attachment construct to be added as a dependency
    */
   @MethodMetadata()
   public addDefaultInternetRoute(gatewayId: string, gatewayAttachment: IDependable) {
@@ -2362,8 +2266,8 @@ export class Subnet extends Resource implements ISubnet {
    * Create a default IPv6 route that points to a passed IGW, with a dependency
    * on the IGW's attachment to the VPC.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
-   * @param gatewayAttachment the gateway attachment construct to be added as a dependency
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayAttachment - the gateway attachment construct to be added as a dependency
    */
   @MethodMetadata()
   public addIpv6DefaultInternetRoute(gatewayId: string, gatewayAttachment?: IDependable) {
@@ -2384,7 +2288,7 @@ export class Subnet extends Resource implements ISubnet {
   /**
    * Create a default IPv6 route that points to a passed EIGW.
    *
-   * @param gatewayId the logical ID (ref) of the gateway attached to your VPC
+   * @param gatewayId - the logical ID (ref) of the gateway attached to your VPC
    */
   @MethodMetadata()
   public addIpv6DefaultEgressOnlyInternetRoute(gatewayId: string) {
@@ -2412,7 +2316,7 @@ export class Subnet extends Resource implements ISubnet {
 
   /**
    * Adds an entry to this subnets route table that points to the passed NATGatewayId
-   * @param natGatewayId The ID of the NAT gateway
+   * @param natGatewayId - The ID of the NAT gateway
    */
   @MethodMetadata()
   public addDefaultNatRoute(natGatewayId: string) {
@@ -2426,7 +2330,7 @@ export class Subnet extends Resource implements ISubnet {
   /**
    * Adds an entry to this subnets route table that points to the passed NATGatewayId.
    * Uses the known 64:ff9b::/96 prefix.
-   * @param natGatewayId The ID of the NAT gateway
+   * @param natGatewayId - The ID of the NAT gateway
    */
   @MethodMetadata()
   public addIpv6Nat64Route(natGatewayId: string) {
@@ -2634,8 +2538,8 @@ export class PublicSubnet extends Subnet implements IPublicSubnet {
    * Creates a new managed NAT gateway attached to this public subnet.
    * Also adds the EIP for the managed NAT.
    *
-   * @param eipAllocationId Allocation ID of an Elastic IP address to assign to the NAT gateway. A new EIP is allocated when omitted.
-   * @param options Additional options for the NAT gateway
+   * @param eipAllocationId - Allocation ID of an Elastic IP address to assign to the NAT gateway. A new EIP is allocated when omitted.
+   * @param options - Additional options for the NAT gateway
    * @returns A ref to the NAT Gateway ID
    */
   @MethodMetadata()
@@ -2937,8 +2841,8 @@ class ImportedSubnet extends Resource implements ISubnet, IPublicSubnet, IPrivat
  *
  * We have the following requirements:
  *
- * - NatGatewayCount = 0 ==> there are no private subnets
- * - NatGatewayCount > 0 ==> there must be public subnets
+ * - NatGatewayCount = 0 `==>` there are no private subnets
+ * - NatGatewayCount `>` 0 `==>` there must be public subnets
  *
  * Do we want to require that there are private subnets if there are NatGateways?
  * They seem pointless but I see no reason to prevent it.
@@ -2958,7 +2862,7 @@ function determineNatGatewayCount(
   }
 
   const hasPrivateSubnets = subnetConfig.some(c => (c.subnetType === SubnetType.PRIVATE_WITH_EGRESS
-    || c.subnetType === SubnetType.PRIVATE || c.subnetType === SubnetType.PRIVATE_WITH_NAT) && !c.reserved);
+    || c.subnetType === SubnetType.PRIVATE_WITH_NAT) && !c.reserved);
   const hasPublicSubnets = subnetConfig.some(c => c.subnetType === SubnetType.PUBLIC && !c.reserved);
   const hasCustomEgress = subnetConfig.some(c => c.subnetType === SubnetType.PRIVATE_WITH_EGRESS);
 

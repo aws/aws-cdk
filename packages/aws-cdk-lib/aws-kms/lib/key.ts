@@ -58,8 +58,8 @@ export interface IKey extends IResource, IKeyRef {
 
   /**
    * Adds a statement to the KMS key resource policy.
-   * @param statement The policy statement to add
-   * @param allowNoOp If this is set to `false` and there is no policy
+   * @param statement - The policy statement to add
+   * @param allowNoOp - If this is set to `false` and there is no policy
    * defined (i.e. external key), the operation will fail. Otherwise, it will
    * no-op.
    */
@@ -178,8 +178,8 @@ abstract class KeyBase extends Resource implements IKey {
 
   /**
    * Adds a statement to the KMS key resource policy.
-   * @param statement The policy statement to add
-   * @param allowNoOp If this is set to `false` and there is no policy
+   * @param statement - The policy statement to add
+   * @param allowNoOp - If this is set to `false` and there is no policy
    * defined (i.e. external key), the operation will fail. Otherwise, it will
    * no-op.
    */
@@ -583,9 +583,9 @@ export class Key extends KeyBase {
   /**
    * Import an externally defined KMS Key using its ARN.
    *
-   * @param scope  the construct that will "own" the imported key.
-   * @param id     the id of the imported key in the construct tree.
-   * @param keyArn the ARN of an existing KMS key.
+   * @param scope - the construct that will "own" the imported key.
+   * @param id - the id of the imported key in the construct tree.
+   * @param keyArn - the ARN of an existing KMS key.
    */
   public static fromKeyArn(scope: Construct, id: string, keyArn: string): IKey {
     const keyResourceName = Stack.of(scope).splitArn(keyArn, ArnFormat.SLASH_RESOURCE_NAME).resourceName;

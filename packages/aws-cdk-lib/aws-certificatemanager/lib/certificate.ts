@@ -45,7 +45,7 @@ export interface CertificateProps {
   /**
    * Fully-qualified domain name to request a certificate for.
    *
-   * May contain wildcards, such as ``*.domain.com``.
+   * May contain wildcards, such as `*.domain.com`.
    */
   readonly domainName: string;
 
@@ -205,7 +205,7 @@ export class CertificateValidation {
    * manually and the stack will not complete creating until the records are
    * added.
    *
-   * @param hostedZone the hosted zone where DNS records must be created
+   * @param hostedZone - the hosted zone where DNS records must be created
    */
   public static fromDns(hostedZone?: route53.IHostedZone) {
     return new CertificateValidation({
@@ -218,7 +218,7 @@ export class CertificateValidation {
    * Validate the certificate with automatically created DNS records in multiple
    * Amazon Route 53 hosted zones.
    *
-   * @param hostedZones a map of hosted zones where DNS records must be created
+   * @param hostedZones - a map of hosted zones where DNS records must be created
    * for the domains in the certificate
    */
   public static fromDnsMultiZone(hostedZones: { [domainName: string]: route53.IHostedZone }) {
@@ -237,15 +237,15 @@ export class CertificateValidation {
    *
    * ACM will send validation emails to the following addresses:
    *
-   *  admin@domain.com
-   *  administrator@domain.com
-   *  hostmaster@domain.com
-   *  postmaster@domain.com
-   *  webmaster@domain.com
+   *  `admin@domain.com`
+   *  `administrator@domain.com`
+   *  `hostmaster@domain.com`
+   *  `postmaster@domain.com`
+   *  `webmaster@domain.com`
    *
    * For every domain that you register.
    *
-   * @param validationDomains a map of validation domains to use for domains in the certificate
+   * @param validationDomains - a map of validation domains to use for domains in the certificate
    */
   public static fromEmail(validationDomains?: { [domainName: string]: string }) {
     return new CertificateValidation({
@@ -259,7 +259,7 @@ export class CertificateValidation {
    */
   public readonly method: ValidationMethod;
 
-  /** @param props Certification validation properties */
+  /** @param props - Certification validation properties */
   private constructor(public readonly props: CertificationValidationProps) {
     this.method = props.method ?? ValidationMethod.EMAIL;
   }

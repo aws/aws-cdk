@@ -7,7 +7,6 @@ import { App } from './app';
 import type { ArnComponents, ArnFormat } from './arn';
 import { Arn } from './arn';
 import { Aspects } from './aspect';
-import type { DockerImageAssetLocation, DockerImageAssetSource, FileAssetLocation, FileAssetSource } from './assets';
 import { CfnElement } from './cfn-element';
 import { Fn } from './cfn-fn';
 import { Aws, ScopedAws } from './cfn-pseudo';
@@ -234,7 +233,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * Will return the closest containing `Stack` or `NestedStack`.
    *
-   * @param construct The construct to start the search from.
+   * @param construct - The construct to start the search from.
    */
   public static of(construct: IConstruct): Stack {
     return templateStackOf(construct);
@@ -262,8 +261,8 @@ export class Stack extends Construct implements ITaggable {
    * });
    * ```
    *
-   * @param value A tokenized string reference (e.g. `bucket.bucketArn`).
-   * @param strength The reference strength to use. Defaults to `BOTH`.
+   * @param value - A tokenized string reference (e.g. `bucket.bucketArn`).
+   * @param strength - The reference strength to use. Defaults to `BOTH`.
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeReference(value: string, strength: ReferenceStrength = ReferenceStrength.BOTH): string {
@@ -275,8 +274,8 @@ export class Stack extends Construct implements ITaggable {
    *
    * This is the string list equivalent of `consumeReference`.
    *
-   * @param value A tokenized string list reference.
-   * @param strength The reference strength to use. Defaults to `BOTH`.
+   * @param value - A tokenized string list reference.
+   * @param strength - The reference strength to use. Defaults to `BOTH`.
    * @returns A token that resolves to the same value but uses the overridden strength.
    */
   public static consumeListReference(value: string[], strength: ReferenceStrength = ReferenceStrength.BOTH): string[] {
@@ -455,11 +454,11 @@ export class Stack extends Construct implements ITaggable {
   /**
    * Creates a new stack.
    *
-   * @param scope Parent of this stack, usually an `App` or a `Stage`, but could be any construct.
-   * @param id The construct ID of this stack. If `stackName` is not explicitly
+   * @param scope - Parent of this stack, usually an `App` or a `Stage`, but could be any construct.
+   * @param id - The construct ID of this stack. If `stackName` is not explicitly
    * defined, this id (and any parent IDs) will be used to determine the
    * physical ID of the stack.
-   * @param props Stack properties.
+   * @param props - Stack properties.
    */
   public constructor(scope?: Construct, id?: string, props: StackProps = {}) {
     // For unit test scope and id are optional for stacks, but we still want an App
@@ -577,17 +576,21 @@ export class Stack extends Construct implements ITaggable {
    *
    * For example:
    *
+   * ```
    * const stage = new Stage(app, 'stage', {
    *   permissionsBoundary: PermissionsBoundary.fromName('stage-pb'),
    * });
+   * ```
    *
+   * ```
    * const stack = new Stack(stage, 'Stack', {
    *   permissionsBoundary: PermissionsBoundary.fromName('some-other-pb'),
    * });
+   * ```
    *
-   *  Stack.permissionsBoundaryArn === 'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb';
+   *  Stack.permissionsBoundaryArn === `'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/some-other-pb'`;
    *
-   * @param scope the construct scope to retrieve the permissions boundary name from
+   * @param scope - the construct scope to retrieve the permissions boundary name from
    * @returns the name of the permissions boundary or undefined if not set
    */
   private get permissionsBoundaryArn(): string | undefined {
@@ -680,23 +683,12 @@ export class Stack extends Construct implements ITaggable {
   }
 
   /**
-   * DEPRECATED
-   * @deprecated use `reportMissingContextKey()`
-   */
-  public reportMissingContext(report: cxapi.MissingContext) {
-    if (!Object.values(cxschema.ContextProvider).includes(report.provider as cxschema.ContextProvider)) {
-      throw new ValidationError(lit`UnknownContextProvider`, `Unknown context provider requested in: ${JSON.stringify(report)}`, this);
-    }
-    this.reportMissingContextKey(report as cxschema.MissingContext);
-  }
-
-  /**
    * Indicate that a context key was expected
    *
    * Contains instructions which will be emitted into the cloud assembly on how
    * the key should be supplied.
    *
-   * @param report The set of parameters needed to obtain the context
+   * @param report - The set of parameters needed to obtain the context
    */
   public reportMissingContextKey(report: cxschema.MissingContext) {
     this._missingContext.push(report);
@@ -724,7 +716,7 @@ export class Stack extends Construct implements ITaggable {
    * logical ID for an element. To modify the naming scheme, extend the `Stack`
    * class and override this method.
    *
-   * @param element The CloudFormation element for which a logical identity is
+   * @param element - The CloudFormation element for which a logical identity is
    * needed.
    */
   public getLogicalId(element: CfnElement): string {
@@ -861,7 +853,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The ARN will be formatted as follows:
    *
-   *   arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}
+   *   `arn:{partition}:{service}:{region}:{account}:{resource}{sep}{resource-name}`
    *
    * The required ARN pieces that are omitted will be taken from the stack that
    * the 'scope' is attached to. If all ARN pieces are supplied, the supplied scope
@@ -872,58 +864,14 @@ export class Stack extends Construct implements ITaggable {
   }
 
   /**
-   * Given an ARN, parses it and returns components.
-   *
-   * IF THE ARN IS A CONCRETE STRING...
-   *
-   * ...it will be parsed and validated. The separator (`sep`) will be set to '/'
-   * if the 6th component includes a '/', in which case, `resource` will be set
-   * to the value before the '/' and `resourceName` will be the rest. In case
-   * there is no '/', `resource` will be set to the 6th components and
-   * `resourceName` will be set to the rest of the string.
-   *
-   * IF THE ARN IS A TOKEN...
-   *
-   * ...it cannot be validated, since we don't have the actual value yet at the
-   * time of this function call. You will have to supply `sepIfToken` and
-   * whether or not ARNs of the expected format usually have resource names
-   * in order to parse it properly. The resulting `ArnComponents` object will
-   * contain tokens for the subexpressions of the ARN, not string literals.
-   *
-   * If the resource name could possibly contain the separator char, the actual
-   * resource name cannot be properly parsed. This only occurs if the separator
-   * char is '/', and happens for example for S3 object ARNs, IAM Role ARNs,
-   * IAM OIDC Provider ARNs, etc. To properly extract the resource name from a
-   * Tokenized ARN, you must know the resource type and call
-   * `Arn.extractResourceName`.
-   *
-   * @param arn The ARN string to parse
-   * @param sepIfToken The separator used to separate resource from resourceName
-   * @param hasName Whether there is a name component in the ARN at all. For
-   * example, SNS Topics ARNs have the 'resource' component contain the topic
-   * name, and no 'resourceName' component.
-   *
-   * @returns an ArnComponents object which allows access to the various
-   * components of the ARN.
-   *
-   * @returns an ArnComponents object which allows access to the various
-   *      components of the ARN.
-   *
-   * @deprecated use splitArn instead
-   */
-  public parseArn(arn: string, sepIfToken: string = '/', hasName: boolean = true): ArnComponents {
-    return Arn.parse(arn, sepIfToken, hasName);
-  }
-
-  /**
    * Splits the provided ARN into its components.
    * Works both if 'arn' is a string like 'arn:aws:s3:::bucket',
    * and a Token representing a dynamic CloudFormation expression
    * (in which case the returned components will also be dynamic CloudFormation expressions,
    * encoded as Tokens).
    *
-   * @param arn the ARN to split into its components
-   * @param arnFormat the expected format of 'arn' - depends on what format the service 'arn' represents uses
+   * @param arn - the ARN to split into its components
+   * @param arnFormat - the expected format of 'arn' - depends on what format the service 'arn' represents uses
    */
   public splitArn(arn: string, arnFormat: ArnFormat): ArnComponents {
     return Arn.split(arn, arnFormat);
@@ -968,39 +916,10 @@ export class Stack extends Construct implements ITaggable {
   }
 
   /**
-   * Register a file asset on this Stack
-   *
-   * @deprecated Use `stack.synthesizer.addFileAsset()` if you are calling,
-   * and a different IStackSynthesizer class if you are implementing.
-   */
-  public addFileAsset(asset: FileAssetSource): FileAssetLocation {
-    return this.synthesizer.addFileAsset(asset);
-  }
-
-  /**
-   * Register a docker image asset on this Stack
-   *
-   * @deprecated Use `stack.synthesizer.addDockerImageAsset()` if you are calling,
-   * and a different `IStackSynthesizer` class if you are implementing.
-   */
-  public addDockerImageAsset(asset: DockerImageAssetSource): DockerImageAssetLocation {
-    return this.synthesizer.addDockerImageAsset(asset);
-  }
-
-  /**
    * If this is a nested stack, returns its parent stack.
    */
   public get nestedStackParent() {
     return this.nestedStackResource && Stack.of(this.nestedStackResource);
-  }
-
-  /**
-   * Returns the parent of a nested stack.
-   *
-   * @deprecated use `nestedStackParent`
-   */
-  public get parentStack() {
-    return this.nestedStackParent;
   }
 
   /**
@@ -1010,7 +929,7 @@ export class Stack extends Construct implements ITaggable {
    * Duplicate values are removed when stack is synthesized.
    *
    * @see https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-section-structure.html
-   * @param transform The transform to add
+   * @param transform - The transform to add
    *
    * @example
    * declare const stack: Stack;
@@ -1047,6 +966,9 @@ export class Stack extends Construct implements ITaggable {
   public _addStackDependency(target: Stack, reason: StackDependencyReason) {
     if (!reason.reason) {
       throw new ValidationError(lit`MissingDependencyReason`, 'A stack dependency reason must be provided', this);
+    }
+    if (!this._producesArtifact || !target._producesArtifact) {
+      throw new ValidationError(lit`InvalidStack`, 'Can only add stack dependencies between Stack instances that represent standalone CloudFormation stacks', this);
     }
 
     const cycle = target.stackDependencyReasons(this);
@@ -1376,7 +1298,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * @internal
    */
-  public get _isTopLevelStack(): boolean {
+  public get _producesArtifact(): boolean {
     return true;
   }
 
@@ -1392,7 +1314,7 @@ export class Stack extends Construct implements ITaggable {
    *
    * The result will be:
    *
-   *   <path.join('')><md5(path.join('/')>
+   *   `<path.join('')><md5(path.join('/')>`
    *     "human"      "hash"
    *
    * If the "human" part of the ID exceeds 240 characters, we simply trim it so
@@ -1418,7 +1340,7 @@ export class Stack extends Construct implements ITaggable {
    *   path, but included in the hash. This reduces visual noise in the human readable
    *   part of the identifier.
    *
-   * @param cfnElement The element for which the logical ID is allocated.
+   * @param cfnElement - The element for which the logical ID is allocated.
    */
   protected allocateLogicalId(cfnElement: CfnElement): string {
     const scopes = cfnElement.node.scopes;
@@ -1450,11 +1372,6 @@ export class Stack extends Construct implements ITaggable {
   protected _toCloudFormation() {
     let transform: string | string[] | undefined;
 
-    if (this.templateOptions.transform) {
-      Annotations.of(this).addWarningV2('@aws-cdk/core:stackDeprecatedTransform', 'This stack is using the deprecated `templateOptions.transform` property. Consider switching to `addTransform()`.');
-      this.addTransform(this.templateOptions.transform);
-    }
-
     if (this.templateOptions.transforms) {
       if (this.templateOptions.transforms.length === 1) { // Extract single value
         transform = this.templateOptions.transforms[0];
@@ -1484,17 +1401,6 @@ export class Stack extends Construct implements ITaggable {
     this._logicalIds.assertAllRenamesApplied();
 
     return ret;
-  }
-
-  /**
-   * Deprecated.
-   *
-   * @see https://github.com/aws/aws-cdk/pull/7187
-   * @returns reference itself without any change
-   * @deprecated cross reference handling has been moved to `App.prepare()`.
-   */
-  protected prepareCrossReference(_sourceStack: Stack, reference: Reference): IResolvable {
-    return reference;
   }
 
   /**
@@ -1803,13 +1709,6 @@ export interface ITemplateOptions {
   templateFormatVersion?: string;
 
   /**
-   * Gets or sets the top-level template transform for this stack (e.g. "AWS::Serverless-2016-10-31").
-   *
-   * @deprecated use `transforms` instead.
-   */
-  transform?: string;
-
-  /**
    * Gets or sets the top-level template transform(s) for this stack (e.g. `["AWS::Serverless-2016-10-31"]`).
    */
   transforms?: string[];
@@ -1823,8 +1722,8 @@ export interface ITemplateOptions {
 /**
  * Collect all CfnElements from a Stack.
  *
- * @param node Root node to collect all CfnElements from
- * @param into Array to append CfnElements to
+ * @param node - Root node to collect all CfnElements from
+ * @param into - Array to append CfnElements to
  * @returns The same array as is being collected into
  */
 function cfnElements(node: IConstruct, into: CfnElement[] = []): CfnElement[] {
@@ -1988,7 +1887,6 @@ import { CfnOutput } from './cfn-output';
 import { ReferenceStrength } from './cross-stack-reference-strength';
 import { Names } from './names';
 import { Reference } from './reference';
-import type { IResolvable } from './resolvable';
 import type { IStackSynthesizer, ISynthesisSession } from './stack-synthesizers';
 import { DefaultStackSynthesizer, LegacyStackSynthesizer, BOOTSTRAP_QUALIFIER_CONTEXT, isReusableStackSynthesizer } from './stack-synthesizers';
 import { StringSpecializer } from './helpers-internal/string-specializer';

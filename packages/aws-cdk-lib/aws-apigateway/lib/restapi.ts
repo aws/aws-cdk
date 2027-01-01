@@ -86,9 +86,9 @@ export interface IRestApi extends IResourceBase, IRestApiRef {
    * @returns The "execute-api" ARN.
    * @default "*" returns the execute API ARN for all methods/resources in
    * this API.
-   * @param method The method (default `*`)
-   * @param path The resource path. Must start with '/' (default `*`)
-   * @param stage The stage (default `*`)
+   * @param method - The method (default `*`)
+   * @param path - The resource path. Must start with '/' (default `*`)
+   * @param stage - The stage (default `*`)
    */
   arnForExecuteApi(method?: string, path?: string, stage?: string): string;
 }
@@ -233,16 +233,9 @@ export interface RestApiBaseProps {
 }
 
 /**
- * Represents the props that all Rest APIs share.
- * @deprecated - superseded by `RestApiBaseProps`
- */
-export interface RestApiOptions extends RestApiBaseProps, ResourceOptions {
-}
-
-/**
  * Props to create a new instance of RestApi
  */
-export interface RestApiProps extends RestApiOptions {
+export interface RestApiProps extends RestApiBaseProps, ResourceOptions {
 
   /**
    * The list of binary media mime-types that are supported by the RestApi
@@ -480,8 +473,8 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
 
   /**
    * Defines an API Gateway domain name and maps it to this API.
-   * @param id The construct id
-   * @param options custom domain options
+   * @param id - The construct id
+   * @param options - custom domain options
    */
   public addDomainName(id: string, options: DomainNameOptions): DomainName {
     const domainName = new DomainName(this, id, {
@@ -543,7 +536,7 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies-examples.html#apigateway-resource-policies-source-vpc-example
    *
-   * @param vpcEndpoints the interface VPC endpoints to grant access to
+   * @param vpcEndpoints - the interface VPC endpoints to grant access to
    */
   public grantInvokeFromVpcEndpointsOnly(vpcEndpoints: ec2.IVpcEndpoint[]): void {
     vpcEndpoints.forEach(endpoint => this.allowedVpcEndpoints.add(endpoint));
@@ -717,20 +710,6 @@ export abstract class RestApiBase extends Resource implements IRestApi, iam.IRes
   }
 
   /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureCloudWatchRole(apiResource: CfnRestApi) {
-    this._configureCloudWatchRole(apiResource);
-  }
-
-  /**
-   * @deprecated This method will be made internal. No replacement
-   */
-  protected configureDeployment(props: RestApiBaseProps) {
-    this._configureDeployment(props);
-  }
-
-  /**
    * @internal
    */
   protected _configureDeployment(props: RestApiBaseProps) {
@@ -875,7 +854,7 @@ export class SpecRestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
@@ -1039,7 +1018,7 @@ export class RestApi extends RestApiBase {
    *
    * Note that this does not work with imported rest api.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
@@ -1218,8 +1197,6 @@ class RootResource extends ResourceBase {
   public readonly defaultMethodOptions?: MethodOptions | undefined;
   public readonly defaultCorsPreflightOptions?: CorsOptions | undefined;
 
-  private readonly _restApi?: RestApi;
-
   constructor(api: RestApiBase, props: ResourceOptions, resourceId: string) {
     super(api, 'Default');
     props = applyInjectors(RootResource.PROPERTY_INJECTION_ID, props, {
@@ -1237,24 +1214,9 @@ class RootResource extends ResourceBase {
     this.resourceId = resourceId;
     this.path = '/';
 
-    if (api instanceof RestApi) {
-      this._restApi = api;
-    }
-
     if (this.defaultCorsPreflightOptions) {
       this.addCorsPreflight(this.defaultCorsPreflightOptions);
     }
-  }
-
-  /**
-   * Get the RestApi associated with this Resource.
-   * @deprecated - Throws an error if this Resource is not associated with an instance of `RestApi`. Use `api` instead.
-   */
-  public get restApi(): RestApi {
-    if (!this._restApi) {
-      throw new ValidationError(lit`RestapiAvailableResourceConnected`, 'RestApi is not available on Resource not connected to an instance of RestApi. Use `api` instead', this);
-    }
-    return this._restApi;
   }
 }
 

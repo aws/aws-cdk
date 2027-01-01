@@ -1900,18 +1900,18 @@ const role = new iam.Role(this, 'S3FilesRole', {
 });
 
 // S3 permissions: read/write access to the bucket and objects
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:ListBucket*'],
   resources: [bucket.bucketArn],
 }));
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['s3:AbortMultipartUpload', 's3:DeleteObject', 's3:GetObject*', 's3:List*', 's3:PutObject*'],
   resources: [bucket.arnForObjects('*')],
 }));
 
 // EventBridge permissions: S3 Files creates rules prefixed "DO-NOT-DELETE-S3-Files"
 // to detect S3 object changes and trigger data synchronization.
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: [
     'events:DeleteRule', 'events:DisableRule', 'events:EnableRule',
     'events:PutRule', 'events:PutTargets', 'events:RemoveTargets',
@@ -1919,7 +1919,7 @@ role.addToPolicy(new iam.PolicyStatement({
   resources: [`arn:${cdk.Aws.PARTITION}:events:*:*:rule/DO-NOT-DELETE-S3-Files*`],
   conditions: { StringEquals: { 'events:ManagedBy': 'elasticfilesystem.amazonaws.com' } },
 }));
-role.addToPolicy(new iam.PolicyStatement({
+role.addToPrincipalPolicy(new iam.PolicyStatement({
   actions: ['events:DescribeRule', 'events:ListRuleNamesByTarget', 'events:ListRules', 'events:ListTargetsByRule'],
   resources: [`arn:${cdk.Aws.PARTITION}:events:*:*:rule/*`],
 }));

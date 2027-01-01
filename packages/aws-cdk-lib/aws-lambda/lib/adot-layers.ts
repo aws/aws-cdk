@@ -57,10 +57,10 @@ interface AdotLambdaLayerBindConfig {
  * at synthesis time, it will generate a map in the CloudFormation template and perform the look
  * up at deployment time.
  *
- * @param scope the parent Construct that will use the imported layer.
- * @param type the type of the ADOT Lambda layer
- * @param version The version of the ADOT Lambda layer
- * @param architecture the architecture of the Lambda layer ('amd64' or 'arm64')
+ * @param scope - the parent Construct that will use the imported layer.
+ * @param type - the type of the ADOT Lambda layer
+ * @param version - The version of the ADOT Lambda layer
+ * @param architecture - the architecture of the Lambda layer ('amd64' or 'arm64')
  */
 function getLayerArn(scope: IConstruct, type: string, version: string, architecture: string): string {
   const scopeStack = Stack.of(scope);
@@ -115,7 +115,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Java SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaSdkLayerVersion(version: AdotLambdaLayerJavaSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -124,7 +124,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Java auto instrumentation
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaAutoInstrumentationLayerVersion(
     version: AdotLambdaLayerJavaAutoInstrumentationVersion,
@@ -135,7 +135,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for JavaScript SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromJavaScriptSdkLayerVersion(version: AdotLambdaLayerJavaScriptSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -144,7 +144,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for Python SDK
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromPythonSdkLayerVersion(version: AdotLambdaLayerPythonSdkVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -153,7 +153,7 @@ export abstract class AdotLayerVersion {
   /**
    * The ADOT Lambda layer for generic use cases
    *
-   * @param version The version of the Lambda layer to use
+   * @param version - The version of the Lambda layer to use
    */
   public static fromGenericLayerVersion(version: AdotLambdaLayerGenericVersion): AdotLayerVersion {
     return AdotLayerVersion.fromAdotVersion(version);
@@ -220,8 +220,8 @@ abstract class AdotLambdaLayerVersion {
   /**
    * The ARN of the Lambda layer
    *
-   * @param scope The binding scope. Usually this is the stack where the Lambda layer is bound to
-   * @param architecture The architecture of the Lambda layer (either X86_64 or ARM_64)
+   * @param scope - The binding scope. Usually this is the stack where the Lambda layer is bound to
+   * @param architecture - The architecture of the Lambda layer (either X86_64 or ARM_64)
    */
   public layerArn(scope: IConstruct, architecture: Architecture): string {
     return getLayerArn(scope, this.type, this.version, architecture.name);

@@ -246,8 +246,8 @@ export class ServiceManagedVolume extends Construct {
 
   /**
    *  Mounts the service managed volume to a specified container at a defined mount point.
-   * @param container The container to mount the volume on.
-   * @param mountPoint The mounting point details within the container.
+   * @param container - The container to mount the volume on.
+   * @param mountPoint - The mounting point details within the container.
    */
   public mountIn(container: ContainerDefinition, mountPoint: ContainerMountPoint) {
     container.addMountPoints({

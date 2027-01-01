@@ -13,28 +13,28 @@ export class KeyCondition {
   }
 
   /**
-   * Condition k < arg, true if the key attribute k is less than the Query argument
+   * Condition k `<` arg, true if the key attribute k is less than the Query argument
    */
   public static lt(keyName: string, arg: string): KeyCondition {
     return new KeyCondition(new BinaryCondition(keyName, '<', arg));
   }
 
   /**
-   * Condition k <= arg, true if the key attribute k is less than or equal to the Query argument
+   * Condition k `<=` arg, true if the key attribute k is less than or equal to the Query argument
    */
   public static le(keyName: string, arg: string): KeyCondition {
     return new KeyCondition(new BinaryCondition(keyName, '<=', arg));
   }
 
   /**
-   * Condition k > arg, true if the key attribute k is greater than the Query argument
+   * Condition k `>` arg, true if the key attribute k is greater than the Query argument
    */
   public static gt(keyName: string, arg: string): KeyCondition {
     return new KeyCondition(new BinaryCondition(keyName, '>', arg));
   }
 
   /**
-   * Condition k >= arg, true if the key attribute k is greater or equal to the Query argument
+   * Condition k `>=` arg, true if the key attribute k is greater or equal to the Query argument
    */
   public static ge(keyName: string, arg: string): KeyCondition {
     return new KeyCondition(new BinaryCondition(keyName, '>=', arg));
@@ -48,7 +48,7 @@ export class KeyCondition {
   }
 
   /**
-   * Condition k BETWEEN arg1 AND arg2, true if k >= arg1 and k <= arg2.
+   * Condition k BETWEEN arg1 AND arg2, true if k `>=` arg1 and k `<=` arg2.
    */
   public static between(keyName: string, arg1: string, arg2: string): KeyCondition {
     return new KeyCondition(new Between(keyName, arg1, arg2));

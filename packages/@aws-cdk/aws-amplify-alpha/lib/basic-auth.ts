@@ -55,8 +55,8 @@ export class BasicAuth {
   /**
    * Creates a Basic Auth configuration from a username and a password
    *
-   * @param username The username
-   * @param password The password
+   * @param username - The username
+   * @param password - The password
    */
   public static fromCredentials(username: string, password: SecretValue) {
     return new BasicAuth({ username, password });
@@ -66,8 +66,8 @@ export class BasicAuth {
    * Creates a Basic Auth configuration with a password generated in Secrets
    * Manager.
    *
-   * @param username The username
-   * @param encryptionKey The encryption key to use to encrypt the password in
+   * @param username - The username
+   * @param encryptionKey - The encryption key to use to encrypt the password in
    * Secrets Manager
    */
   public static fromGeneratedPassword(username: string, encryptionKey?: kms.IKey) {

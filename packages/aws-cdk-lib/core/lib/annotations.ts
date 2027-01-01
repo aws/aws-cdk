@@ -32,7 +32,7 @@ export interface WarningOptions {
 export class Annotations {
   /**
    * Returns the annotations API for a construct scope.
-   * @param scope The scope
+   * @param scope - The scope
    */
   public static of(scope: IConstruct) {
     return new Annotations(scope);
@@ -59,7 +59,7 @@ export class Annotations {
    * Annotations.of(myConstruct).acknowledgeWarning('SomeWarningId', 'This warning can be ignored because...');
    *
    * @param id - the id of the warning message to acknowledge
-   * @param message optional message to explain the reason for acknowledgement
+   * @param message - optional message to explain the reason for acknowledgement
    */
   public acknowledgeWarning(id: string, message?: string): void {
     this._acknowledgeWarning(id, undefined, message);
@@ -104,9 +104,9 @@ export class Annotations {
    * declare const myConstruct: Construct;
    * Annotations.of(myConstruct).addWarningV2('my-library:Construct.someWarning', 'Some message explaining the warning');
    *
-   * @param id the unique identifier for the warning. This can be used to acknowledge the warning
-   * @param message The warning message.
-   * @param options optional settings, including structured `context` describing this
+   * @param id - the unique identifier for the warning. This can be used to acknowledge the warning
+   * @param message - The warning message.
+   * @param options - optional settings, including structured `context` describing this
    * occurrence. A `Validations.acknowledge({ where })` filter is matched against that
    * context (as an objectLike partial match) to selectively suppress a subset of the
    * occurrences of this id.
@@ -132,7 +132,7 @@ export class Annotations {
    * running in `--strict` mode until the deal with the warning, which makes it
    * effectively not very different from `addError`. Prefer using `addWarningV2` instead.
    *
-   * @param message The warning message.
+   * @param message - The warning message.
    */
   public addWarning(message: string) {
     this.addMessage(cxschema.ArtifactMetadataEntryType.WARN, message);
@@ -149,7 +149,7 @@ export class Annotations {
    * Annotations.of(myConstruct).acknowledgeInfo('SomeInfoId', 'This info can be ignored because...');
    *
    * @param id - the id of the info message to acknowledge
-   * @param message optional message to explain the reason for acknowledgement
+   * @param message - optional message to explain the reason for acknowledgement
    */
   public acknowledgeInfo(id: string, message?: string): void {
     Acknowledgements.of(this.scope).add(this.scope, id);
@@ -174,8 +174,8 @@ export class Annotations {
    * declare const myConstruct: Construct;
    * Annotations.of(myConstruct).addInfoV2('my-library:Construct.someInfo', 'Some message explaining the info');
    *
-   * @param id the unique identifier for the info. This can be used to acknowledge the info
-   * @param message The info message.
+   * @param id - the unique identifier for the info. This can be used to acknowledge the info
+   * @param message - The info message.
    */
   public addInfoV2(id: string, message: string) {
     if (!Acknowledgements.of(this.scope).has(this.scope, id)) {
@@ -188,17 +188,17 @@ export class Annotations {
    *
    * The CLI will display the info message when apps are synthesized.
    *
-   * @param message The info message.
+   * @param message - The info message.
    */
   public addInfo(message: string): void {
     this.addMessage(cxschema.ArtifactMetadataEntryType.INFO, message);
   }
 
   /**
-   * Adds an { "error": <message> } metadata entry to this construct.
+   * Adds an `{ "error": <message> }` metadata entry to this construct.
    * The toolkit will fail deployment of any stack that has errors reported against it.
    * Prefer using `Validations.of(scope).addError()` instead.
-   * @param message The error message.
+   * @param message - The error message.
    */
   public addError(message: string) {
     this.addMessage(cxschema.ArtifactMetadataEntryType.ERROR, message);
@@ -212,8 +212,8 @@ export class Annotations {
    * The error code will be tracked by telemetry; this method should only be used
    * by CDK source code.
    *
-   * @param id The error ID.
-   * @param message The error message.
+   * @param id - The error ID.
+   * @param message - The error message.
    * @internal
    */
   public _addTrackableError(id: LiteralString, message: string) {
@@ -236,9 +236,9 @@ export class Annotations {
    * If the environment variable `CDK_BLOCK_DEPRECATIONS` is set, this method
    * will throw an error instead with the deprecation message.
    *
-   * @param api The API being deprecated in the format `module.Class.property`
+   * @param api - The API being deprecated in the format `module.Class.property`
    * (e.g. `@aws-cdk/core.Construct.node`).
-   * @param message The deprecation message to display, with information about
+   * @param message - The deprecation message to display, with information about
    * alternatives.
    */
   public addDeprecation(api: string, message: string) {
@@ -256,8 +256,8 @@ export class Annotations {
    * Adds a message metadata entry to the construct node, to be displayed by the CDK CLI.
    *
    * Records the message once per construct.
-   * @param level The message level
-   * @param message The message itself
+   * @param level - The message level
+   * @param message - The message itself
    */
   private addMessage(level: string, message: string) {
     const isNew = !this.scope.node.metadata.find((x) => x.data === message);

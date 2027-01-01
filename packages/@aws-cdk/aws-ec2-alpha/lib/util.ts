@@ -21,7 +21,7 @@ export function defaultSubnetName(type: SubnetType) {
 /**
  * Return a subnet name from its construct ID
  *
- * All subnet names look like NAME <> "Subnet" <> INDEX
+ * All subnet names look like NAME `<>` "Subnet" `<>` INDEX
  */
 export function subnetGroupNameFromConstructId(subnet: ISubnetRef) {
   return subnet.node.id.replace(/Subnet\d+$/, '');
@@ -81,7 +81,7 @@ export class NetworkUtils {
   /**
    * Validates an IPv4 address string.
    *
-   * @param ipAddress The IPv4 address string to be validated.
+   * @param ipAddress - The IPv4 address string to be validated.
    * @returns True if the string is a valid IPv4 address, false otherwise.
    * Validates an IPv4 string
    *
@@ -104,7 +104,7 @@ export class NetworkUtils {
    * (first octet * 256³) + (second octet * 256²) + (third octet * 256) +
    * (fourth octet)
    *
-   * @param  ipAddress the IP address (e.g. 174.66.173.168)
+   * @param  ipAddress - the IP address (e.g. 174.66.173.168)
    * @returns the integer value of the IP address (e.g 2923605416)
    */
   public static ipToNum(ipAddress: string): number {
@@ -126,7 +126,7 @@ export class NetworkUtils {
    * Takes a number (e.g 2923605416) and converts it to an IPv4 address string
    * currently only supports IPv4
    *
-   * @param ipNum integer value of the IP address (e.g 2923605416)
+   * @param ipNum - integer value of the IP address (e.g 2923605416)
    * @returns IPv4 address (e.g. 174.66.173.168)
    */
   public static numToIp(ipNum: number): string {
@@ -163,7 +163,7 @@ export class CidrBlock {
    * For example:
    * CidrBlock.calculateNetmask(24) returns '255.255.255.0'
    *
-   * @param mask The CIDR prefix length (between 0 and 32) for which to calculate the netmask.
+   * @param mask - The CIDR prefix length (between 0 and 32) for which to calculate the netmask.
     // Calculate the netmask by performing a bitwise NOT on the result of (2^32 - 2^(32 - mask))
    * @returns The netmask string in IPv4 address format.
    */
@@ -177,7 +177,7 @@ export class CidrBlock {
    * For example:
    * CidrBlock.calculateNetsize(16) returns 65536
    *
-   * @param mask The CIDR prefix length (between 0 and 32) for which to calculate the network size.
+   * @param mask - The CIDR prefix length (between 0 and 32) for which to calculate the network size.
    * CidrBlock.calculateNetsize(24) returns 256
    */
   public static calculateNetsize(mask: number): number {
@@ -299,8 +299,8 @@ export class CidrBlock {
   /**
    * Checks if two IPv4 address ranges overlap.
    *
-   * @param range1 The first IP address range represented as an array [start, end].
-   * @param range2 The second IP address range represented as an array [start, end].
+   * @param range1 - The first IP address range represented as an array [start, end].
+   * @param range2 - The second IP address range represented as an array [start, end].
    * @returns True if the two IP address ranges overlap, false otherwise.
    *
    * Note: This method assumes that the start and end addresses are valid IPv4 addresses.
@@ -381,7 +381,7 @@ export class CidrBlockIpv6 {
     /**
      * If there are remaining bits in last network block,
      * create appropriate bitmask and apply to last network block
-     * e.g. for /56: mask = (1 << (16-8)) - 1 = 0x00FF
+     * e.g. for /56: mask = (1 `<<` (16-8)) - 1 = 0x00FF
      */
     if (remainingBits > 0) {
       const lastNetworkIndex = networkPartLength - 1;
@@ -413,8 +413,8 @@ export class CidrBlockIpv6 {
 
   /**
    *
-   * @param range1 Ipv6 CIDR range to compare
-   * @param range2 Ipv6 CIDR range to compare
+   * @param range1 - Ipv6 CIDR range to compare
+   * @param range2 - Ipv6 CIDR range to compare
    * @returns true if two ranges overlap, false otherwise
    */
   public rangesOverlap(range1: string, range2: string): boolean {

@@ -2219,7 +2219,7 @@ describe('metrics', () => {
       partitionKey: { name: 'id', type: AttributeType.STRING },
     });
 
-    expect(table.metricSystemErrors({ dimensions: { Operation: 'GetItem' } }).dimensions).toEqual({
+    expect(table.metricSystemErrors({ dimensionsMap: { Operation: 'GetItem' } }).dimensions).toEqual({
       TableName: table.tableName,
       Operation: 'GetItem',
     });
@@ -2231,7 +2231,7 @@ describe('metrics', () => {
       partitionKey: { name: 'id', type: AttributeType.STRING },
     });
 
-    expect(() => table.metricSystemErrors({ dimensions: { TableName: table.tableName } }))
+    expect(() => table.metricSystemErrors({ dimensionsMap: { TableName: table.tableName } }))
       .toThrow(/'Operation' dimension must be passed for the 'SystemErrors' metric./);
   });
   test('Can use metricSystemErrorsForOperations on a Dynamodb Table', () => {
@@ -2291,16 +2291,6 @@ describe('metrics', () => {
       statistic: 'Sum',
     });
   });
-  test('Using metricUserErrors with dimensions will fail', () => {
-    // GIVEN
-    const stack = new Stack();
-    const table = new Table(stack, 'Table', {
-      partitionKey: { name: 'id', type: AttributeType.STRING },
-    });
-
-    expect(() => table.metricUserErrors({ dimensions: { TableName: table.tableName } })).toThrow(/'dimensions' is not supported for the 'UserErrors' metric/);
-  });
-
   test('Can use metricUserErrors on a Dynamodb Table', () => {
     // GIVEN
     const stack = new Stack();
@@ -4477,7 +4467,7 @@ function testGrant(expectedActions: string[], invocation: (user: iam.IPrincipal,
 
   for (const statement of capture.asArray()) {
     if (statement.Effect === 'Allow' &&
-        JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
+      JSON.stringify(statement.Resource) === JSON.stringify([tableResource])) {
       if (Array.isArray(statement.Action)) {
         allActions.push(...statement.Action);
       } else {

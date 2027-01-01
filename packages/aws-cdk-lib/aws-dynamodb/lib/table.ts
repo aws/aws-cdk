@@ -449,7 +449,7 @@ export interface TableOptions extends SchemaOptions {
 
   /**
    * Whether CloudWatch contributor insights is enabled.
-   * @deprecated use `contributorInsightsSpecification instead
+   * @deprecated use `contributorInsightsSpecification` instead
    * @default false
    */
   readonly contributorInsightsEnabled?: boolean;
@@ -760,8 +760,8 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * separately using the `table.encryptionKey.grant*` methods.
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:PutItem", "dynamodb:GetItem", ...)
    */
   public grant(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return this.grants.actions(grantee, ...actions);
@@ -778,8 +778,8 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal (no-op if undefined)
-   * @param actions The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
+   * @param grantee - The principal (no-op if undefined)
+   * @param actions - The set of actions to allow (i.e. "dynamodb:DescribeStream", "dynamodb:GetRecords", ...)
    */
   public grantStream(grantee: iam.IGrantable, ...actions: string[]): iam.Grant {
     return this.streamGrants.actions(grantee, ...actions);
@@ -797,7 +797,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantReadData(grantee: iam.IGrantable): iam.Grant {
     return this.grants.readData(grantee);
@@ -811,7 +811,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal (no-op if undefined)
+   * @param grantee - The principal (no-op if undefined)
    */
   public grantTableListStreams(grantee: iam.IGrantable): iam.Grant {
     return this.streamGrants.list(grantee);
@@ -830,7 +830,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantStreamRead(grantee: iam.IGrantable): iam.Grant {
     return this.streamGrants.read(grantee);
@@ -848,7 +848,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantWriteData(grantee: iam.IGrantable): iam.Grant {
     return this.grants.writeData(grantee);
@@ -867,7 +867,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantReadWriteData(grantee: iam.IGrantable): iam.Grant {
     return this.grants.readWriteData(grantee);
@@ -884,7 +884,7 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    *
    * [disable-awslint:no-grants]
    *
-   * @param grantee The principal to grant access to
+   * @param grantee - The principal to grant access to
    */
   public grantFullAccess(grantee: iam.IGrantable) {
     return this.grants.fullAccess(grantee);
@@ -935,10 +935,6 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricUserErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (props?.dimensions) {
-      throw new ValidationError(lit`DimensionsNotSupported`, "'dimensions' is not supported for the 'UserErrors' metric", this);
-    }
-
     // overriding 'dimensions' here because this metric is an account metric.
     // see 'UserErrors' in https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/metrics-dimensions.html
     return this.metric('UserErrors', { statistic: 'sum', ...props, dimensionsMap: {} });
@@ -972,13 +968,13 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * You can customize this by using the `statistic` and `period` properties.
    */
   public metricSuccessfulRequestLatency(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SuccessfulRequestLatency' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      Operation: props.dimensionsMap?.Operation ?? props.dimensions?.Operation,
+      Operation: props.dimensionsMap.Operation,
     };
 
     return new cloudwatch.Metric({
@@ -1017,15 +1013,14 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * @deprecated use `metricSystemErrorsForOperations`.
    */
   public metricSystemErrors(props?: cloudwatch.MetricOptions): cloudwatch.Metric {
-    if (!props?.dimensions?.Operation && !props?.dimensionsMap?.Operation) {
+    if (!props?.dimensionsMap?.Operation) {
       // 'Operation' must be passed because its an operational metric.
       throw new ValidationError(lit`OperationDimensionRequired`, "'Operation' dimension must be passed for the 'SystemErrors' metric.", this);
     }
 
     const dimensionsMap = {
       TableName: this.tableName,
-      ...props?.dimensions ?? {},
-      ...props?.dimensionsMap ?? {},
+      ...props.dimensionsMap,
     };
 
     return this.metric('SystemErrors', { statistic: 'sum', ...props, dimensionsMap });
@@ -1045,15 +1040,11 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
   /**
    * Create a math expression for operations.
    *
-   * @param metricName The metric name.
-   * @param expressionLabel Label for expression
-   * @param props operation list
+   * @param metricName - The metric name.
+   * @param expressionLabel - Label for expression
+   * @param props - operation list
    */
   private sumMetricsForOperations(metricName: string, expressionLabel: string, props?: OperationsMetricOptions): cloudwatch.IMetric {
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`OperationDimensionNotSupported`, "The Operation dimension is not supported. Use the 'operations' property.", this);
-    }
-
     const operations = props?.operations ?? Object.values(Operation);
 
     const values = this.createMetricsForOperations(metricName, operations, { statistic: 'sum', ...props });
@@ -1075,10 +1066,10 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
    * Using the return value of this function as the `usingMetrics` property in `cloudwatch.MathExpression` allows you to
    * use the keys of this map as metric names inside you expression.
    *
-   * @param metricName The metric name.
-   * @param operations The list of operations to create metrics for.
-   * @param props Properties for the individual metrics.
-   * @param metricNameMapper Mapper function to allow controlling the individual metric name per operation.
+   * @param metricName - The metric name.
+   * @param operations - The list of operations to create metrics for.
+   * @param props - Properties for the individual metrics.
+   * @param metricNameMapper - Mapper function to allow controlling the individual metric name per operation.
    */
   private createMetricsForOperations(metricName: string, operations: Operation[],
     props?: cloudwatch.MetricOptions, metricNameMapper?: (op: Operation) => string): Record<string, cloudwatch.IMetric> {
@@ -1086,17 +1077,12 @@ export abstract class TableBase extends Resource implements ITable, ITableRef, i
 
     const mapper = metricNameMapper ?? (op => op.toLowerCase());
 
-    if (props?.dimensions?.Operation) {
-      throw new ValidationError(lit`InvalidOperationProperties`, 'Invalid properties. Operation dimension is not supported when calculating operational metrics', this);
-    }
-
     for (const operation of operations) {
       const metric = this.metric(metricName, {
         ...props,
         dimensionsMap: {
           TableName: this.tableName,
           Operation: operation,
-          ...props?.dimensions,
         },
       });
 
@@ -1140,9 +1126,9 @@ export class Table extends TableBase {
   /**
    * Creates a Table construct that represents an external table via table name.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param tableName The table's name.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param tableName - The table's name.
    */
   public static fromTableName(scope: Construct, id: string, tableName: string): ITable {
     return Table.fromTableAttributes(scope, id, { tableName });
@@ -1151,9 +1137,9 @@ export class Table extends TableBase {
   /**
    * Creates a Table construct that represents an external table via table arn.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param tableArn The table's ARN.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param tableArn - The table's ARN.
    */
   public static fromTableArn(scope: Construct, id: string, tableArn: string): ITable {
     return Table.fromTableAttributes(scope, id, { tableArn });
@@ -1162,9 +1148,9 @@ export class Table extends TableBase {
   /**
    * Creates a Table construct that represents an external table.
    *
-   * @param scope The parent creating construct (usually `this`).
-   * @param id The construct's name.
-   * @param attrs A `TableAttributes` object.
+   * @param scope - The parent creating construct (usually `this`).
+   * @param id - The construct's name.
+   * @param attrs - A `TableAttributes` object.
    */
   public static fromTableAttributes(scope: Construct, id: string, attrs: TableAttributes): ITable {
     class Import extends TableBase {
@@ -1394,7 +1380,7 @@ export class Table extends TableBase {
    *
    * Note that this does not work with imported tables.
    *
-   * @param statement The policy statement to add
+   * @param statement - The policy statement to add
    */
   @MethodMetadata()
   public addToResourcePolicy(statement: iam.PolicyStatement): iam.AddToResourcePolicyResult {
@@ -1414,7 +1400,7 @@ export class Table extends TableBase {
   /**
    * Add a global secondary index of table.
    *
-   * @param props the property of global secondary index
+   * @param props - the property of global secondary index
    */
   @MethodMetadata()
   public addGlobalSecondaryIndex(props: GlobalSecondaryIndexProps) {
@@ -1452,7 +1438,7 @@ export class Table extends TableBase {
   /**
    * Add a local secondary index of table.
    *
-   * @param props the property of local secondary index
+   * @param props - the property of local secondary index
    */
   @MethodMetadata()
   public addLocalSecondaryIndex(props: LocalSecondaryIndexProps) {
@@ -1653,7 +1639,7 @@ export class Table extends TableBase {
   /**
    * Validate read and write capacity are not specified for on-demand tables (billing mode PAY_PER_REQUEST).
    *
-   * @param props read and write capacity properties
+   * @param props - read and write capacity properties
    */
   private validateProvisioning(props: { readCapacity?: number; writeCapacity?: number }): void {
     if (this.billingMode === BillingMode.PAY_PER_REQUEST) {
@@ -1666,7 +1652,7 @@ export class Table extends TableBase {
   /**
    * Validate index name to check if a duplicate name already exists.
    *
-   * @param indexName a name of global or local secondary index
+   * @param indexName - a name of global or local secondary index
    */
   private validateIndexName(indexName: string) {
     if (this.schemas.has(indexName)) {
@@ -1678,7 +1664,7 @@ export class Table extends TableBase {
   /**
    * Validate non-key attributes by checking limits within secondary index, which may vary in future.
    *
-   * @param nonKeyAttributes a list of non-key attribute names
+   * @param nonKeyAttributes - a list of non-key attribute names
    */
   private validateNonKeyAttributes(nonKeyAttributes: string[]) {
     if (this.nonKeyAttributes.size + nonKeyAttributes.length > 100) {
@@ -1769,7 +1755,7 @@ export class Table extends TableBase {
   /**
    * Register the key attribute of table or secondary index to assemble attribute definitions of TableResourceProps.
    *
-   * @param attribute the key attribute of table or secondary index
+   * @param attribute - the key attribute of table or secondary index
    */
   private registerAttribute(attribute: Attribute) {
     const { name, type } = attribute;
@@ -1802,7 +1788,7 @@ export class Table extends TableBase {
   /**
    * Creates replica tables
    *
-   * @param regions regions where to create tables
+   * @param regions - regions where to create tables
    */
   private createReplicaTables(regions: string[], timeout?: Duration, waitForReplicationToFinish?: boolean, replicaRemovalPolicy?: RemovalPolicy) {
     const stack = Stack.of(this);

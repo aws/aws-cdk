@@ -1,4 +1,3 @@
-import { testDeprecated } from '@aws-cdk/cdk-build-tools';
 import type { Construct } from 'constructs';
 import { Match, Template } from '../../assertions';
 import type * as cloudwatch from '../../aws-cloudwatch';
@@ -7,41 +6,6 @@ import * as cdk from '../../core';
 import * as stepfunctions from '../lib';
 
 describe('State Machine Resources', () => {
-  testDeprecated('Tasks can add permissions to the execution role', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const task = new stepfunctions.Task(stack, 'Task', {
-      task: {
-        bind: () => ({
-          resourceArn: 'resource',
-          policyStatements: [new iam.PolicyStatement({
-            actions: ['resource:Everything'],
-            resources: ['arn:aws:s3:::my-bucket/my-object'],
-          })],
-        }),
-      },
-    });
-
-    // WHEN
-    new stepfunctions.StateMachine(stack, 'SM', {
-      definitionBody: stepfunctions.DefinitionBody.fromChainable(task),
-    });
-
-    // THEN
-    Template.fromStack(stack).hasResourceProperties('AWS::IAM::Policy', {
-      PolicyDocument: {
-        Version: '2012-10-17',
-        Statement: [
-          {
-            Action: 'resource:Everything',
-            Effect: 'Allow',
-            Resource: 'arn:aws:s3:::my-bucket/my-object',
-          },
-        ],
-      },
-    });
-  }),
-
   test('Tasks hidden inside a Parallel state are also included', () => {
     // GIVEN
     const stack = new cdk.Stack();
@@ -176,100 +140,6 @@ describe('State Machine Resources', () => {
 
     expect(() => app.synth()).toThrow(/You must specify a valid intrinsic function in causePath. Must be one of States.Format, States.JsonToString, States.ArrayGetItem, States.Base64Encode, States.Base64Decode, States.Hash, States.UUID/);
     expect(() => app.synth()).toThrow(/You must specify a valid intrinsic function in errorPath. Must be one of States.Format, States.JsonToString, States.ArrayGetItem, States.Base64Encode, States.Base64Decode, States.Hash, States.UUID/);
-  }),
-
-  testDeprecated('Task should render InputPath / Parameters / OutputPath correctly', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const task = new stepfunctions.Task(stack, 'Task', {
-      inputPath: '$',
-      outputPath: '$.state',
-      task: {
-        bind: () => ({
-          resourceArn: 'resource',
-          parameters: {
-            'input.$': '$',
-            'stringArgument': 'inital-task',
-            'numberArgument': 123,
-            'booleanArgument': true,
-            'arrayArgument': ['a', 'b', 'c'],
-          },
-        }),
-      },
-    });
-
-    // WHEN
-    const taskState = task.toStateJson();
-
-    // THEN
-    expect(taskState).toStrictEqual({
-      End: true,
-      Retry: undefined,
-      Catch: undefined,
-      InputPath: '$',
-      Parameters:
-              {
-                'input.$': '$',
-                'stringArgument': 'inital-task',
-                'numberArgument': 123,
-                'booleanArgument': true,
-                'arrayArgument': ['a', 'b', 'c'],
-              },
-      OutputPath: '$.state',
-      Type: 'Task',
-      Comment: undefined,
-      Resource: 'resource',
-      ResultPath: undefined,
-      TimeoutSeconds: undefined,
-      HeartbeatSeconds: undefined,
-      Arguments: undefined,
-      Output: undefined,
-    });
-  }),
-
-  testDeprecated('Task combines taskobject parameters with direct parameters', () => {
-    // GIVEN
-    const stack = new cdk.Stack();
-    const task = new stepfunctions.Task(stack, 'Task', {
-      inputPath: '$',
-      outputPath: '$.state',
-      task: {
-        bind: () => ({
-          resourceArn: 'resource',
-          parameters: {
-            a: 'aa',
-          },
-        }),
-      },
-      parameters: {
-        b: 'bb',
-      },
-    });
-
-    // WHEN
-    const taskState = task.toStateJson();
-
-    // THEN
-    expect(taskState).toStrictEqual({
-      End: true,
-      Retry: undefined,
-      Catch: undefined,
-      InputPath: '$',
-      Parameters:
-              {
-                a: 'aa',
-                b: 'bb',
-              },
-      OutputPath: '$.state',
-      Type: 'Task',
-      Comment: undefined,
-      Resource: 'resource',
-      ResultPath: undefined,
-      TimeoutSeconds: undefined,
-      HeartbeatSeconds: undefined,
-      Arguments: undefined,
-      Output: undefined,
-    });
   }),
 
   test('Created state machine can grant start execution to a role', () => {
