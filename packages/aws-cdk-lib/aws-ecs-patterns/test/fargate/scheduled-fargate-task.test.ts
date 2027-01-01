@@ -4,6 +4,7 @@ import * as ecs from '../../../aws-ecs';
 import * as events from '../../../aws-events';
 import * as iam from '../../../aws-iam';
 import * as cdk from '../../../core';
+import * as cxapi from '../../../cx-api';
 import { ScheduledFargateTask } from '../../lib';
 import { acknowledgeTestValidationRules } from '../util';
 
@@ -597,7 +598,7 @@ test('Scheduled Fargate Task - with unused properties', () => {
   );
   Annotations.fromStack(stack).hasWarning('/Default/ScheduledFargateTask', Match.stringLikeRegexp('Property \'cpu\' is ignored, use \'scheduledFargateTaskImageOptions.cpu\' instead.'));
   Annotations.fromStack(stack).hasWarning('/Default/ScheduledFargateTask', Match.stringLikeRegexp('Property \'memoryLimitMiB\' is ignored, use \'scheduledFargateTaskImageOptions.memoryLimitMiB\' instead.'));
-  Annotations.fromStack(stack).hasWarning('/Default/ScheduledFargateTask', Match.stringLikeRegexp('Property \'runtimePlatform\' is ignored.'));
+  Annotations.fromStack(stack).hasWarning('/Default/ScheduledFargateTask', Match.stringLikeRegexp('Property \'runtimePlatform\' is ignored, enable the feature flag'));
 });
 
 test('Can create a scheduled Fargate Task - with customized container name', () => {
@@ -698,5 +699,214 @@ test('Scheduled Fargate Task - with custom role', () => {
         RoleArn: 'arn:aws:iam::123456789012:role/CustomRole',
       },
     ],
+  });
+});
+
+describe('runtimePlatform in scheduledFargateTaskImageOptions', () => {
+  const flag = cxapi.ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK;
+  const warningId = '@aws-cdk/aws-ecs-patterns:scheduledFargateTaskRuntimePlatformIgnored';
+
+  function createTask(
+    context: Record<string, boolean> | undefined,
+    runtimePlatform?: ecs.RuntimePlatform,
+    size?: { cpu: number; memoryLimitMiB: number },
+  ) {
+    const app = new cdk.App({ context });
+    const stack = new cdk.Stack(app, 'Stack');
+    acknowledgeTestValidationRules(stack);
+    const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 1 });
+    const cluster = new ecs.Cluster(stack, 'EcsCluster', { vpc });
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster,
+      scheduledFargateTaskImageOptions: {
+        image: ecs.ContainerImage.fromRegistry('henk'),
+        runtimePlatform,
+        ...size,
+      },
+      schedule: events.Schedule.expression('rate(1 minute)'),
+    });
+    return stack;
+  }
+
+  test.each([
+    [
+      'ARM64 on Linux',
+      { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX },
+      { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    ],
+    [
+      'only the CPU architecture',
+      { cpuArchitecture: ecs.CpuArchitecture.ARM64 },
+      { CpuArchitecture: 'ARM64', OperatingSystemFamily: Match.absent() },
+    ],
+  ])('is passed to the task definition with the feature flag enabled: %s', (_, runtimePlatform, expected) => {
+    const stack = createTask({ [flag]: true }, runtimePlatform);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: expected });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp(warningId));
+  });
+
+  test('is passed to the task definition for Windows with the feature flag enabled', () => {
+    const stack = createTask(
+      { [flag]: true },
+      { cpuArchitecture: ecs.CpuArchitecture.X86_64, operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2022_CORE },
+      { cpu: 1024, memoryLimitMiB: 2048 },
+    );
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'X86_64', OperatingSystemFamily: 'WINDOWS_SERVER_2022_CORE' },
+    });
+  });
+
+  test.each([
+    ['not set', undefined],
+    ['disabled', { [flag]: false }],
+  ])('is ignored with a warning when the feature flag is %s', (_, context) => {
+    const stack = createTask(context, {
+      cpuArchitecture: ecs.CpuArchitecture.ARM64,
+      operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: Match.absent() });
+    Annotations.fromStack(stack).hasWarning(
+      '/Stack/ScheduledFargateTask',
+      Match.stringLikeRegexp(`Property 'scheduledFargateTaskImageOptions.runtimePlatform' is ignored, enable the feature flag '${flag}' to use it.*${warningId}`),
+    );
+  });
+
+  test.each([
+    ['X86_64 on Linux', { cpuArchitecture: ecs.CpuArchitecture.X86_64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX }],
+    ['only X86_64', { cpuArchitecture: ecs.CpuArchitecture.X86_64 }],
+    ['only Linux', { operatingSystemFamily: ecs.OperatingSystemFamily.LINUX }],
+  ])('gives no warning with the feature flag disabled when the task runs on that platform anyway: %s', (_, runtimePlatform) => {
+    const stack = createTask({ [flag]: false }, runtimePlatform);
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: Match.absent() });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp(warningId));
+  });
+
+  test('gives a warning for Windows with the feature flag disabled', () => {
+    const stack = createTask({ [flag]: false }, { operatingSystemFamily: ecs.OperatingSystemFamily.WINDOWS_SERVER_2022_CORE });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: Match.absent() });
+    Annotations.fromStack(stack).hasWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp(warningId));
+  });
+
+  test.each([true, false])('of an own task definition is kept (feature flag: %s)', (enabled) => {
+    const stack = new cdk.Stack(new cdk.App({ context: { [flag]: enabled } }), 'Stack');
+    acknowledgeTestValidationRules(stack);
+    const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 1 });
+    const taskDefinition = new ecs.FargateTaskDefinition(stack, 'TaskDef', {
+      runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX },
+    });
+    taskDefinition.addContainer('App', { image: ecs.ContainerImage.fromRegistry('henk') });
+
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster: new ecs.Cluster(stack, 'EcsCluster', { vpc }),
+      scheduledFargateTaskDefinitionOptions: { taskDefinition },
+      schedule: events.Schedule.expression('rate(1 minute)'),
+    });
+
+    const template = Template.fromStack(stack);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 1);
+    template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp('runtimePlatform'));
+  });
+
+  test.each([true, false])('is not rendered and gives no warning when it is not set (feature flag: %s)', (enabled) => {
+    const stack = createTask({ [flag]: enabled });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: Match.absent() });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp(warningId));
+  });
+});
+
+describe('runtimePlatform on the construct', () => {
+  const flag = cxapi.ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK;
+  const arm64 = { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX };
+  const x86 = { cpuArchitecture: ecs.CpuArchitecture.X86_64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX };
+  const image = ecs.ContainerImage.fromRegistry('henk');
+  const ignored = 'Property \'runtimePlatform\' is ignored';
+
+  function createStack(enabled: boolean) {
+    const stack = new cdk.Stack(new cdk.App({ context: { [flag]: enabled } }), 'Stack');
+    acknowledgeTestValidationRules(stack);
+    const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 1 });
+    return { stack, cluster: new ecs.Cluster(stack, 'EcsCluster', { vpc }), schedule: events.Schedule.expression('rate(1 minute)') };
+  }
+
+  test('is passed to the task definition with the feature flag enabled', () => {
+    const { stack, cluster, schedule } = createStack(true);
+
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster,
+      schedule,
+      runtimePlatform: arm64,
+      scheduledFargateTaskImageOptions: { image },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    });
+    Annotations.fromStack(stack).hasNoWarning('/Stack/ScheduledFargateTask', Match.stringLikeRegexp(ignored));
+  });
+
+  test('is ignored with a warning when scheduledFargateTaskImageOptions sets it too', () => {
+    const { stack, cluster, schedule } = createStack(true);
+
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster,
+      schedule,
+      runtimePlatform: arm64,
+      scheduledFargateTaskImageOptions: { image, runtimePlatform: x86 },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'X86_64', OperatingSystemFamily: 'LINUX' },
+    });
+    Annotations.fromStack(stack).hasWarning(
+      '/Stack/ScheduledFargateTask',
+      Match.stringLikeRegexp(`${ignored}, because 'scheduledFargateTaskImageOptions.runtimePlatform' is set.`),
+    );
+  });
+
+  test('is ignored with a warning when the feature flag is disabled', () => {
+    const { stack, cluster, schedule } = createStack(false);
+
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster,
+      schedule,
+      runtimePlatform: arm64,
+      scheduledFargateTaskImageOptions: { image },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', { RuntimePlatform: Match.absent() });
+    Annotations.fromStack(stack).hasWarning(
+      '/Stack/ScheduledFargateTask',
+      Match.stringLikeRegexp(`${ignored}, enable the feature flag '${flag}' to use it.`),
+    );
+  });
+
+  test.each([true, false])('is ignored with a warning when an own task definition is used (feature flag: %s)', (enabled) => {
+    const { stack, cluster, schedule } = createStack(enabled);
+    const taskDefinition = new ecs.FargateTaskDefinition(stack, 'TaskDef', { runtimePlatform: arm64 });
+    taskDefinition.addContainer('App', { image });
+
+    new ScheduledFargateTask(stack, 'ScheduledFargateTask', {
+      cluster,
+      schedule,
+      runtimePlatform: x86,
+      scheduledFargateTaskDefinitionOptions: { taskDefinition },
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::ECS::TaskDefinition', {
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    });
+    Annotations.fromStack(stack).hasWarning(
+      '/Stack/ScheduledFargateTask',
+      Match.stringLikeRegexp(`${ignored}, set it on your own task definition instead.`),
+    );
   });
 });

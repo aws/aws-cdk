@@ -126,6 +126,7 @@ Flags come in three types:
 | [@aws-cdk/aws-events-targets:awsApiDedicatedFunction](#aws-cdkaws-events-targetsawsapidedicatedfunction) | When enabled, each AwsApi event rule target gets its own Lambda function and execution role | 2.279.0 | fix |
 | [@aws-cdk/aws-s3-deployment:modernResource](#aws-cdkaws-s3-deploymentmodernresource) | Use the new BucketDeployment resource | 2.279.0 | temporary |
 | [@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction](#aws-cdkaws-stepfunctions-taskscallawsservicecrossregiondedicatedfunction) | When enabled, each CallAwsServiceCrossRegion task gets its own Lambda function and execution role | 2.279.0 | fix |
+| [@aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask](#aws-cdkaws-ecs-patternsuseruntimeplatforminscheduledfargatetask) | When enabled, ScheduledFargateTask uses runtimePlatform for the task definition it creates | V2NEXT | fix |
 
 <!-- END table -->
 
@@ -165,6 +166,7 @@ The following json shows the current recommended set of flags, as `cdk init` wou
     "@aws-cdk/aws-ec2:uniqueImdsv2TemplateName": true,
     "@aws-cdk/aws-ecs-patterns:secGroupsDisablesImplicitOpenListener": true,
     "@aws-cdk/aws-ecs-patterns:uniqueTargetGroupId": true,
+    "@aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask": true,
     "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
     "@aws-cdk/aws-ecs:disableExplicitDeploymentControllerForCircuitBreaker": true,
     "@aws-cdk/aws-ecs:reduceEc2FargateCloudWatchPermissions": true,
@@ -2780,6 +2782,32 @@ deployment, so let running executions finish first.
 | 2.279.0 | `true` | `true` |
 
 **Compatibility with old behavior:** Disable the feature flag to keep sharing one function between the CallAwsServiceCrossRegion tasks in a stack.
+
+
+### @aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask
+
+*When enabled, ScheduledFargateTask uses runtimePlatform for the task definition it creates*
+
+Flag type: Backwards incompatible bugfix
+
+When this feature flag is enabled, `ScheduledFargateTask` passes `runtimePlatform` to the task
+definition it creates, so the task runs on the given CPU architecture and operating system. The property can be
+set on the construct itself or in `scheduledFargateTaskImageOptions`, which takes precedence.
+
+When this feature flag is disabled, the property is ignored in both places and the task always runs on Linux
+with the X86_64 architecture. If `scheduledFargateTaskImageOptions` sets another platform, CDK shows a warning,
+which makes `cdk synth --strict` fail. Enable the flag, remove the property, or acknowledge the warning
+`@aws-cdk/aws-ecs-patterns:scheduledFargateTaskRuntimePlatformIgnored`.
+
+The new behavior is not the default for existing projects, because the image might not support the platform
+that was ignored so far. A task that sets ARM64 but uses an image built only for X86_64 runs today and
+fails to start once the property takes effect.
+
+
+| Since | Unset behaves like | Recommended value |
+| ----- | ----- | ----- |
+| (not in v1) |  |  |
+| V2NEXT | `false` | `true` |
 
 
 <!-- END details -->

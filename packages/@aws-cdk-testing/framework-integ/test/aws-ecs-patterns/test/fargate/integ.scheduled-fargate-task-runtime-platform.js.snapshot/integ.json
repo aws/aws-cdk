@@ -1,0 +1,14 @@
+{
+  "version": "56.0.0",
+  "testCases": {
+    "ScheduledFargateTaskRuntimePlatformTest/DefaultTest": {
+      "stacks": [
+        "aws-ecs-scheduled-fargate-task-runtime-platform"
+      ],
+      "assertionStack": "ScheduledFargateTaskRuntimePlatformTest/DefaultTest/DeployAssert",
+      "assertionStackName": "ScheduledFargateTaskRuntimePlatformTestDefaultTestDeployAssertD2FF96AC"
+    }
+  },
+  "enableLookups": true,
+  "minimumCliVersion": "2.1152.0"
+}

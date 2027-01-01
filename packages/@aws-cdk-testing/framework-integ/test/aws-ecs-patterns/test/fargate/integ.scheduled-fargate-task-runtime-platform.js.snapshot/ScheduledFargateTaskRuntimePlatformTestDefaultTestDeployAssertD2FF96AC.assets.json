@@ -1,0 +1,34 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "86e8ec53be4fff9d41f58213ca54291a05ae8e0a4bbbd695d7af960b57a3ed51": {
+      "source": {
+        "path": "asset.86e8ec53be4fff9d41f58213ca54291a05ae8e0a4bbbd695d7af960b57a3ed51.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
+      },
+      "destinations": {
+        "current_account-current_region-9235957a": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "86e8ec53be4fff9d41f58213ca54291a05ae8e0a4bbbd695d7af960b57a3ed51.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "166b20724f8a209a84eada7356383303dd0eae22c1cefbbab85dae5dd9bc696e": {
+      "displayName": "ScheduledFargateTaskRuntimePlatformTestDefaultTestDeployAssertD2FF96AC Template",
+      "source": {
+        "path": "ScheduledFargateTaskRuntimePlatformTestDefaultTestDeployAssertD2FF96AC.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-0f432198": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "166b20724f8a209a84eada7356383303dd0eae22c1cefbbab85dae5dd9bc696e.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

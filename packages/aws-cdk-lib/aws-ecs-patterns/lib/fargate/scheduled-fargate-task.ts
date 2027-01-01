@@ -1,14 +1,20 @@
 import type { Construct } from 'constructs';
-import { FargateTaskDefinition } from '../../../aws-ecs';
+import type { RuntimePlatform } from '../../../aws-ecs';
+import { CpuArchitecture, FargateTaskDefinition, OperatingSystemFamily } from '../../../aws-ecs';
 import { EcsTask } from '../../../aws-events-targets';
-import { Annotations, ValidationError } from '../../../core';
+import { Annotations, FeatureFlags, ValidationError } from '../../../core';
 import { lit } from '../../../core/lib/private/literal-string';
+import { ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK } from '../../../cx-api';
 import type { FargateServiceBaseProps } from '../base/fargate-service-base';
 import type { ScheduledTaskBaseProps, ScheduledTaskImageProps } from '../base/scheduled-task-base';
 import { ScheduledTaskBase } from '../base/scheduled-task-base';
 
 /**
  * The properties for the ScheduledFargateTask task.
+ *
+ * `runtimePlatform` only takes effect if the feature flag
+ * `@aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask` is enabled. It is ignored if
+ * `scheduledFargateTaskDefinitionOptions` is used, or if `scheduledFargateTaskImageOptions.runtimePlatform` is set.
  */
 export interface ScheduledFargateTaskProps extends ScheduledTaskBaseProps, FargateServiceBaseProps {
   /**
@@ -30,6 +36,10 @@ export interface ScheduledFargateTaskProps extends ScheduledTaskBaseProps, Farga
 
 /**
  * The properties for the ScheduledFargateTask using an image.
+ *
+ * `runtimePlatform` only takes effect if the feature flag
+ * `@aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask` is enabled. It takes precedence over the
+ * `runtimePlatform` of the ScheduledFargateTask itself.
  */
 export interface ScheduledFargateTaskImageOptions extends ScheduledTaskImageProps, FargateServiceBaseProps {
 
@@ -67,6 +77,8 @@ export class ScheduledFargateTask extends ScheduledTaskBase {
   constructor(scope: Construct, id: string, props: ScheduledFargateTaskProps) {
     super(scope, id, props);
 
+    const usesRuntimePlatform = FeatureFlags.of(this).isEnabled(ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK);
+
     if (props.scheduledFargateTaskDefinitionOptions && props.scheduledFargateTaskImageOptions) {
       throw new ValidationError(lit`SpecifyScheduledFargateTaskDefinition`, 'You must specify either a scheduledFargateTaskDefinitionOptions or scheduledFargateTaskOptions, not both.', this);
     } else if (props.scheduledFargateTaskDefinitionOptions) {
@@ -74,10 +86,17 @@ export class ScheduledFargateTask extends ScheduledTaskBase {
     } else if (props.scheduledFargateTaskImageOptions) {
       const taskImageOptions = props.scheduledFargateTaskImageOptions;
       const containerName = taskImageOptions.containerName ?? 'ScheduledContainer';
+      if (!usesRuntimePlatform && !isFargateDefaultPlatform(taskImageOptions.runtimePlatform)) {
+        Annotations.of(this).addWarningV2(
+          '@aws-cdk/aws-ecs-patterns:scheduledFargateTaskRuntimePlatformIgnored',
+          `Property 'scheduledFargateTaskImageOptions.runtimePlatform' is ignored, enable the feature flag '${ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK}' to use it.`,
+        );
+      }
       this.taskDefinition = new FargateTaskDefinition(this, 'ScheduledTaskDef', {
         memoryLimitMiB: taskImageOptions.memoryLimitMiB || 512,
         cpu: taskImageOptions.cpu || 256,
         ephemeralStorageGiB: taskImageOptions.ephemeralStorageGiB,
+        runtimePlatform: usesRuntimePlatform ? taskImageOptions.runtimePlatform ?? props.runtimePlatform : undefined,
       });
       this.taskDefinition.addContainer(containerName, {
         image: taskImageOptions.image,
@@ -103,7 +122,13 @@ export class ScheduledFargateTask extends ScheduledTaskBase {
       Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs-patterns:propertyIgnored', 'Property \'ephemeralStorageGiB\' is ignored, use \'scheduledFargateTaskImageOptions.ephemeralStorageGiB\' instead.');
     }
     if (props.runtimePlatform) {
-      Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs-patterns:propertyIgnored', 'Property \'runtimePlatform\' is ignored.');
+      if (props.scheduledFargateTaskDefinitionOptions) {
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs-patterns:propertyIgnored', 'Property \'runtimePlatform\' is ignored, set it on your own task definition instead.');
+      } else if (!usesRuntimePlatform) {
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs-patterns:propertyIgnored', `Property 'runtimePlatform' is ignored, enable the feature flag '${ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK}' to use it.`);
+      } else if (props.scheduledFargateTaskImageOptions?.runtimePlatform) {
+        Annotations.of(this).addWarningV2('@aws-cdk/aws-ecs-patterns:propertyIgnored', 'Property \'runtimePlatform\' is ignored, because \'scheduledFargateTaskImageOptions.runtimePlatform\' is set.');
+      }
     }
 
     // Use the EcsTask as the target of the EventRule
@@ -121,4 +146,12 @@ export class ScheduledFargateTask extends ScheduledTaskBase {
 
     this.addTaskAsTarget(this.task);
   }
+}
+
+/**
+ * Whether the platform is the one that Fargate uses if the task definition does not specify any.
+ */
+function isFargateDefaultPlatform(platform: RuntimePlatform = {}): boolean {
+  const { cpuArchitecture = CpuArchitecture.X86_64, operatingSystemFamily = OperatingSystemFamily.LINUX } = platform;
+  return cpuArchitecture._cpuArchitecture === CpuArchitecture.X86_64._cpuArchitecture && operatingSystemFamily.isLinux();
 }
