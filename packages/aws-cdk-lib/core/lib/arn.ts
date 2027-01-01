@@ -213,7 +213,9 @@ export class Arn {
     }
 
     if (rest.length > 0) {
-      if (!resourceName) {
+      // An empty resource name is meaningful here: 'res/:name' has an empty name
+      // before the ':' separator, so only 'undefined' means "no resource name".
+      if (resourceName === undefined) {
         resourceName = '';
       } else {
         resourceName += ':';

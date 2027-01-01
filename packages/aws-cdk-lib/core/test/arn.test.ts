@@ -179,6 +179,20 @@ describe('arn', () => {
       }
     });
 
+    test('keeps the colon when the slash-delimited resource name is empty', () => {
+      // 'identitypool/' has an empty resource name and continues after a colon.
+      const arn = 'arn:aws:cognito-sync:::identitypool/:bla';
+      const components = Arn.split(arn, ArnFormat.SLASH_RESOURCE_NAME);
+      expect(components.resource).toEqual('identitypool');
+      expect(components.resourceName).toEqual(':bla');
+      expect(Arn.format(components)).toEqual(arn);
+
+      // An ARN that ends right after the colon keeps that colon as the resource name.
+      const trailing = Arn.split('arn:aws:service:us-east-1:123456789012:resource/:', ArnFormat.SLASH_RESOURCE_NAME);
+      expect(trailing.resourceName).toEqual(':');
+      expect(Arn.extractResourceName('arn:aws:service:us-east-1:123456789012:resource/:', 'resource')).toEqual(':');
+    });
+
     test('a Token with : separator', () => {
       const stack = new Stack();
       const theToken = { Ref: 'SomeParameter' };
