@@ -9,6 +9,7 @@ import { Secret } from '../../aws-secretsmanager';
 import { Topic } from '../../aws-sns';
 import { Queue } from '../../aws-sqs';
 import * as cdk from '../../core';
+import { md5hash } from '../../core/lib/helpers-internal';
 import * as cxapi from '../../cx-api';
 import * as sources from '../lib';
 
@@ -3759,5 +3760,81 @@ describe('SelfManagedKafkaEventSource consumptionMode', () => {
       clusterArn: dummyClusterArn,
       topic: 'some-topic',
     })).toThrow(/startingPosition must be set for ManagedKafkaEventSource/);
+  });
+});
+
+describe('topic names that are tokens', () => {
+  type SourceFactory = (stack: cdk.Stack, topic: string) => lambda.IEventSource;
+
+  const managed: SourceFactory = (_stack, topic) => new sources.ManagedKafkaEventSource({
+    clusterArn: dummyClusterArn,
+    topic,
+    startingPosition: lambda.StartingPosition.TRIM_HORIZON,
+  });
+
+  const selfManaged: SourceFactory = (stack, topic) => new sources.SelfManagedKafkaEventSource({
+    bootstrapServers: ['kafka-broker:9092'],
+    topic,
+    secret: Secret.fromSecretNameV2(stack, `Secret${stack.node.children.length}`, 'KafkaSecret'),
+    startingPosition: lambda.StartingPosition.TRIM_HORIZON,
+  });
+
+  describe.each([
+    ['ManagedKafkaEventSource', managed],
+    ['SelfManagedKafkaEventSource', selfManaged],
+  ])('%s', (_name, createSource) => {
+    function synthMappings(topicParameters: string[], toTopic = (value: string) => value) {
+      const stack = new cdk.Stack();
+      const fn = new TestFunction(stack, 'Fn');
+      for (const name of topicParameters) {
+        const parameter = new cdk.CfnParameter(stack, name);
+        fn.addEventSource(createSource(stack, toTopic(parameter.valueAsString)));
+      }
+      return Template.fromStack(stack).findResources('AWS::Lambda::EventSourceMapping');
+    }
+
+    test('accepts a topic name that is a token', () => {
+      const mappings = Object.values(synthMappings(['TopicName']));
+
+      expect(mappings).toHaveLength(1);
+      expect(mappings[0].Properties.Topics).toEqual([{ Ref: 'TopicName' }]);
+    });
+
+    test('accepts a topic name that contains a token', () => {
+      const mappings = Object.values(synthMappings(['Stage'], stage => `orders-${stage}`));
+
+      expect(mappings).toHaveLength(1);
+      expect(mappings[0].Properties.Topics).toEqual([{ 'Fn::Join': ['', ['orders-', { Ref: 'Stage' }]] }]);
+    });
+
+    test('creates one mapping for each different token on the same function', () => {
+      const mappings = Object.values(synthMappings(['FirstTopic', 'SecondTopic']));
+
+      expect(mappings.map(mapping => mapping.Properties.Topics)).toEqual([
+        [{ Ref: 'FirstTopic' }],
+        [{ Ref: 'SecondTopic' }],
+      ]);
+    });
+
+    test('logical ID does not depend on other tokens in the app', () => {
+      const before = Object.keys(synthMappings(['TopicName']));
+      // Tokens are numbered globally, so creating more of them shifts the numbering
+      cdk.Lazy.string({ produce: () => 'unrelated' });
+      const after = Object.keys(synthMappings(['TopicName']));
+
+      expect(after).toEqual(before);
+    });
+  });
+
+  test.each([
+    ['ManagedKafkaEventSource', managed, 'KafkaEventSource:Fnsome-topic'],
+    ['SelfManagedKafkaEventSource', selfManaged, `KafkaEventSource:${md5hash(JSON.stringify(['kafka-broker:9092']))}:some-topic`],
+  ])('%s keeps the topic name in the mapping ID when it is a literal', (_name, createSource, mappingId) => {
+    const stack = new cdk.Stack();
+    const fn = new TestFunction(stack, 'Fn');
+
+    fn.addEventSource(createSource(stack, 'some-topic'));
+
+    expect(fn.node.tryFindChild(mappingId)).toBeDefined();
   });
 });
