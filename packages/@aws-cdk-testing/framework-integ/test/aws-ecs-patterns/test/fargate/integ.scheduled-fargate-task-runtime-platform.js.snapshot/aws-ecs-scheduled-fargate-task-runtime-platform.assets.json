@@ -1,0 +1,20 @@
+{
+  "version": "56.0.0",
+  "files": {
+    "407edfb0d633335fd2be0aa7b7972690e1f0976050dcd71aca30c1e59af6b459": {
+      "displayName": "aws-ecs-scheduled-fargate-task-runtime-platform Template",
+      "source": {
+        "path": "aws-ecs-scheduled-fargate-task-runtime-platform.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-d4cda02f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "407edfb0d633335fd2be0aa7b7972690e1f0976050dcd71aca30c1e59af6b459.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK = '@aws-cdk/aws-ecs-patterns:useRuntimePlatformInScheduledFargateTask';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,28 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [ECS_PATTERNS_USE_RUNTIME_PLATFORM_IN_SCHEDULED_FARGATE_TASK]: {
+    type: FlagType.BugFix,
+    summary: 'When enabled, ScheduledFargateTask uses runtimePlatform for the task definition it creates',
+    detailsMd: `
+      When this feature flag is enabled, \`ScheduledFargateTask\` passes \`runtimePlatform\` to the task
+      definition it creates, so the task runs on the given CPU architecture and operating system. The property can be
+      set on the construct itself or in \`scheduledFargateTaskImageOptions\`, which takes precedence.
+
+      When this feature flag is disabled, the property is ignored in both places and the task always runs on Linux
+      with the X86_64 architecture. If \`scheduledFargateTaskImageOptions\` sets another platform, CDK shows a warning,
+      which makes \`cdk synth --strict\` fail. Enable the flag, remove the property, or acknowledge the warning
+      \`@aws-cdk/aws-ecs-patterns:scheduledFargateTaskRuntimePlatformIgnored\`.
+
+      The new behavior is not the default for existing projects, because the image might not support the platform
+      that was ignored so far. A task that sets ARM64 but uses an image built only for X86_64 runs today and
+      fails to start once the property takes effect.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
   },
 };
 

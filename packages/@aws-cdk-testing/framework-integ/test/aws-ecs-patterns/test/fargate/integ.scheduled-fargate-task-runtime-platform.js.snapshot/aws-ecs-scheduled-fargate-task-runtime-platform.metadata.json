@@ -1,0 +1,798 @@
+{
+  "/aws-ecs-scheduled-fargate-task-runtime-platform": [
+    {
+      "type": "aws:cdk:acknowledged-rules",
+      "data": {
+        "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
+      },
+      "trace": [
+        "    at Validations.acknowledge (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at Stack._silenceLiteralAzWarning (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/home/user/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/home/user/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at <anonymous> (/home/user/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-ecs-patterns/test/fargate/integ.scheduled-fargate-task-runtime-platform.js:49:13)",
+        "    ...node internals..."
+      ]
+    },
+    {
+      "type": "aws:cdk:templateFile",
+      "data": "aws-ecs-scheduled-fargate-task-runtime-platform.template.json"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "maxAzs": "*",
+        "natGateways": "*",
+        "restrictDefaultSecurityGroup": false
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/FargateCluster": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/BootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BootstrapVersion"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/CheckBootstrapVersion": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "CheckBootstrapVersion"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Vpc8378EB38"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/PublicSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": true,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {}
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/IsolatedSubnet1": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "availabilityZone": "*",
+        "vpcId": "*",
+        "cidrBlock": "*",
+        "mapPublicIpOnLaunch": false,
+        "ipv6CidrBlock": "*",
+        "assignIpv6AddressOnCreation": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/IGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIGWD7BA715C"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/VPCGW": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcVPCGWBF912B6E"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/FargateCluster/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "FargateCluster7CCD5F93"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledEventRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "schedule": "*",
+        "ruleName": "*",
+        "enabled": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledEventRule": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "schedule": "*",
+        "ruleName": "*",
+        "enabled": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addEventPattern": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addTarget": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": "*"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Exports/Output{\"Fn::GetAtt\":[\"FargateCluster7CCD5F93\",\"Arn\"]}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputFnGetAttFargateCluster7CCD5F93Arn6DE36182"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Exports/Output{\"Ref\":\"PlatformInImageOptionsScheduledEventRule093C1334\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefPlatformInImageOptionsScheduledEventRule093C13341174CD21"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Exports/Output{\"Ref\":\"PlatformOnConstructScheduledEventRuleC1263BDA\"}": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ExportsOutputRefPlatformOnConstructScheduledEventRuleC1263BDACF1DF896"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/PublicSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1Subnet5C2D37C4"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/PublicSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTable6C95E38E"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/PublicSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1RouteTableAssociation97140677"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/PublicSubnet1/DefaultRoute": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcPublicSubnet1DefaultRoute3DA9E72A"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/IsolatedSubnet1/Subnet": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIsolatedSubnet1SubnetE48C5737"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/IsolatedSubnet1/RouteTable": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIsolatedSubnet1RouteTable4771E3E5"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/Vpc/IsolatedSubnet1/RouteTableAssociation": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "VpcIsolatedSubnet1RouteTableAssociationD300FCBB"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledEventRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledEventRule093C1334"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/TaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDef57D71BBD"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "roleName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/EventsRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledEventRule/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledEventRuleC1263BDA"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/TaskRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDef42C8D67C"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ExecutionRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        },
+        "roleName": "*"
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/EventsRole": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "roleName": "*",
+        "assumedBy": {
+          "principalAccount": "*",
+          "assumeRoleAction": "*"
+        }
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachInlinePolicy": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addToPrincipalPolicy": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/SecurityGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "vpc": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/TaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefTaskRole8D5ACB28"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ScheduledContainer/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "retention": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefExecutionRoleE5BFE17B"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/EventsRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefEventsRole36346658"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/EventsRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefSecurityGroup8FAF8856"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/TaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefTaskRole5690F00C"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ScheduledContainer/LogGroup": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": {
+        "retention": "*"
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefExecutionRole6C336854"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ExecutionRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/EventsRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefEventsRoleB6FF26D9"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/EventsRole/DefaultPolicy": [
+    {
+      "type": "aws:cdk:analytics:construct",
+      "data": "*"
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "attachToRole": [
+          "*"
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    },
+    {
+      "type": "aws:cdk:analytics:method",
+      "data": {
+        "addStatements": [
+          {}
+        ]
+      }
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/SecurityGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefSecurityGroupC2A49256"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ScheduledContainer/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefScheduledContainerLogGroupFF46D5DF"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/ExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefExecutionRoleDefaultPolicy683A3FE6"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformInImageOptions/ScheduledTaskDef/EventsRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformInImageOptionsScheduledTaskDefEventsRoleDefaultPolicy4254366E"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ScheduledContainer/LogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefScheduledContainerLogGroupAF13DD80"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/ExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefExecutionRoleDefaultPolicyAB24CC9F"
+    }
+  ],
+  "/aws-ecs-scheduled-fargate-task-runtime-platform/PlatformOnConstruct/ScheduledTaskDef/EventsRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "PlatformOnConstructScheduledTaskDefEventsRoleDefaultPolicy6BE569AA"
+    }
+  ]
+}
