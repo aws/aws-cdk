@@ -240,7 +240,7 @@ export class StringAttribute implements ICustomAttribute {
 
   public bind(): CustomAttributeConfig {
     let stringConstraints: StringAttributeConstraints | undefined;
-    if (this.minLen || this.maxLen) {
+    if (this.minLen !== undefined || this.maxLen !== undefined) {
       stringConstraints = {
         minLen: this.minLen,
         maxLen: this.maxLen,
@@ -294,7 +294,7 @@ export class NumberAttribute implements ICustomAttribute {
 
   public bind(): CustomAttributeConfig {
     let numberConstraints: NumberAttributeConstraints | undefined;
-    if (this.min || this.max) {
+    if (this.min !== undefined || this.max !== undefined) {
       numberConstraints = {
         min: this.min,
         max: this.max,

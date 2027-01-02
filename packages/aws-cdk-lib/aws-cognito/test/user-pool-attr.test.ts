@@ -99,6 +99,10 @@ describe('User Pool Attributes', () => {
       expect(bound.numberConstraints).toBeUndefined();
     });
 
+    test('zero minLen is kept', () => {
+      expect(new StringAttribute({ minLen: 0 }).bind().stringConstraints).toEqual({ minLen: 0, maxLen: undefined });
+    });
+
     test('throws error when crossing limits', () => {
       expect(() => new StringAttribute({ minLen: -10 }))
         .toThrow(/minLen cannot be less than/);
@@ -146,6 +150,11 @@ describe('User Pool Attributes', () => {
         max: 600,
       });
       expect(bound.stringConstraints).toBeUndefined();
+    });
+
+    test('zero constraints are kept', () => {
+      expect(new NumberAttribute({ min: 0 }).bind().numberConstraints).toEqual({ min: 0, max: undefined });
+      expect(new NumberAttribute({ max: 0 }).bind().numberConstraints).toEqual({ min: undefined, max: 0 });
     });
   });
 
