@@ -1,0 +1,33 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893": {
+      "source": {
+        "path": "asset.5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.bundle",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-1a526de4": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "5ef016dd6d0bc66e0a4a548b6ac13f46dc45a4a67af0e761f2c3e20a37d6b893.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "51fb9862ba75b44764175e31a6f62e15224c3d8e167caf94608ca5c471a37972": {
+      "displayName": "AlbIntegrationIntegDefaultTestDeployAssert7B33A2E6 Template",
+      "source": {
+        "path": "AlbIntegrationIntegDefaultTestDeployAssert7B33A2E6.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-3f949ac8": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "51fb9862ba75b44764175e31a6f62e15224c3d8e167caf94608ca5c471a37972.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
