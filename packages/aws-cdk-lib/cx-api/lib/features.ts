@@ -166,6 +166,7 @@ export const STEPFUNCTIONS_TASKS_EVALUATE_EXPRESSION_DEDICATED_FUNCTION = '@aws-
 export const IAM_IMPORTED_USER_AND_GROUP_STACK_SAFE_DEFAULT_POLICY_NAME = '@aws-cdk/aws-iam:importedUserAndGroupStackSafeDefaultPolicyName';
 export const STEPFUNCTIONS_TASKS_CALL_AWS_SERVICE_CROSS_REGION_DEDICATED_FUNCTION = '@aws-cdk/aws-stepfunctions-tasks:callAwsServiceCrossRegionDedicatedFunction';
 export const EVENTS_TARGETS_AWS_API_DEDICATED_FUNCTION = '@aws-cdk/aws-events-targets:awsApiDedicatedFunction';
+export const EKS_ALB_CONTROLLER_REGIONAL_IMAGE_REPOSITORY = '@aws-cdk/aws-eks:albControllerRegionalImageRepository';
 
 export const FLAGS: Record<string, FlagInfo> = {
   //////////////////////////////////////////////////////////////////////
@@ -2113,6 +2114,37 @@ export const FLAGS: Record<string, FlagInfo> = {
     recommendedValue: true,
     unconfiguredBehavesLike: { v2: true },
     compatibilityWithOldBehaviorMd: 'Disable the feature flag to keep sharing one function and role between the AwsApi targets in a stack.',
+  },
+
+  //////////////////////////////////////////////////////////////////////
+  [EKS_ALB_CONTROLLER_REGIONAL_IMAGE_REPOSITORY]: {
+    type: FlagType.ApiDefault,
+    summary: 'Use the Amazon EKS add-on image registry of the stack region as the default image repository of the AWS Load Balancer Controller',
+    detailsMd: `
+      When enabled, an \`AlbController\` that does not specify a \`repository\` pulls the AWS Load Balancer
+      Controller image from the Amazon EKS add-on image registry of the region the stack is deployed to
+      (for example \`602401143452.dkr.ecr.us-east-2.amazonaws.com\` or \`918309763551.dkr.ecr.cn-north-1.amazonaws.com.cn\`),
+      instead of always pulling it from \`us-west-2\`.
+
+      Pulling from the same region works in clusters that reach Amazon ECR only through VPC endpoints, which do
+      not support cross-region requests, and in partitions other than \`aws\` (China, AWS GovCloud (US), AWS European
+      Sovereign Cloud), which cannot pull from \`us-west-2\` at all.
+
+      In a region that has no Amazon EKS add-on image registry known to the CDK, the controller keeps using the
+      \`us-west-2\` repository. If the region is not known at synthesis time (the stack has no \`env\`), the repository
+      is looked up with \`Fn::FindInMap\` in a mapping of the regions known to the CDK, so the deployment fails in a
+      region that the CDK does not know. When the \`@aws-cdk/core:target-partitions\` context value is set, the mapping
+      only includes regions in those partitions, and if none of them has a known registry, the controller keeps using
+      the \`us-west-2\` repository. If every region in the mapping has a registry in the same account (for example,
+      when the context value is \`['aws-eusc']\`), the repository is built from that account and the deployment region
+      without a mapping, and the deployment does not fail in a region that the CDK does not know.
+
+      Enabling this flag changes the Helm values of the controller, so the next deployment upgrades the Helm release
+      and replaces the controller pods. The image itself is the same.`,
+    introducedIn: { v2: 'V2NEXT' },
+    recommendedValue: true,
+    unconfiguredBehavesLike: { v2: false },
+    compatibilityWithOldBehaviorMd: 'Explicitly set `repository` to `602401143452.dkr.ecr.us-west-2.amazonaws.com/amazon/aws-load-balancer-controller` in the `AlbController` options.',
   },
 };
 
