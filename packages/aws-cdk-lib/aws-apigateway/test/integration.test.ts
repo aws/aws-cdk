@@ -169,6 +169,85 @@ describe('integration', () => {
     })).toThrow(/cannot set 'vpcLink' or 'vpcLinkV2' where 'connectionType' is INTERNET/);
   });
 
+  test.each([
+    apigw.IntegrationType.AWS,
+    apigw.IntegrationType.AWS_PROXY,
+    apigw.IntegrationType.MOCK,
+  ])('vpcLinkV2 is rejected for %s integrations', (type) => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+
+    // THEN
+    expect(() => new apigw.Integration({
+      type,
+      integrationHttpMethod: 'POST',
+      uri: 'arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn/invocations',
+      options: {
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
+      },
+    })).toThrow(`'vpcLinkV2' can only be used with HTTP or HTTP_PROXY integrations, got: ${type}`);
+  });
+
+  test('vpcLinkV2 is accepted for HTTP integrations', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP,
+      integrationHttpMethod: 'GET',
+      uri: 'http://example.com',
+      options: {
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        Type: 'HTTP',
+        ConnectionType: 'VPC_LINK',
+        ConnectionId: { Ref: 'linkV297272677' },
+      },
+    });
+  });
+
+  test('vpcLinkV2 works with an explicit connectionType of VPC_LINK', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const linkV2 = new apigwv2.VpcLink(stack, 'linkV2', { vpc });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      uri: 'http://example.com',
+      options: {
+        connectionType: apigw.ConnectionType.VPC_LINK,
+        vpcLinkV2: { vpcLink: linkV2, integrationTarget: nlb },
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        ConnectionType: 'VPC_LINK',
+        ConnectionId: { Ref: 'linkV297272677' },
+        IntegrationTarget: { Ref: 'NLB55158F82' },
+      },
+    });
+  });
+
   test('vpcLinkV2 requires uri', () => {
     // GIVEN
     const stack = new cdk.Stack();

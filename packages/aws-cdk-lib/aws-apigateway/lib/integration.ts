@@ -163,8 +163,9 @@ export interface IntegrationOptions {
    * The VPC Link V2 used for the integration, and the load balancer it sends requests to.
    *
    * VPC links V2 enable private integrations that connect your REST API to
-   * Application Load Balancers or Network Load Balancers. When using `vpcLinkV2`,
-   * you must also specify `uri`.
+   * Application Load Balancers or Network Load Balancers. Only supported for
+   * `HTTP` and `HTTP_PROXY` integrations. When using `vpcLinkV2`, you must also
+   * specify `uri`.
    *
    * @see https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-vpc-links-v2.html
    * @default - No VPC Link V2
@@ -278,6 +279,10 @@ export class Integration {
 
     if (options.vpcLink !== undefined && options.vpcLinkV2 !== undefined) {
       throw new UnscopedValidationError(lit`VpcLinkMutuallyExclusive`, '\'vpcLink\' and \'vpcLinkV2\' are mutually exclusive');
+    }
+
+    if (options.vpcLinkV2 !== undefined && props.type !== IntegrationType.HTTP && props.type !== IntegrationType.HTTP_PROXY) {
+      throw new UnscopedValidationError(lit`VpcLinkV2RequiresHttpIntegration`, `'vpcLinkV2' can only be used with HTTP or HTTP_PROXY integrations, got: ${props.type}`);
     }
 
     if (options.vpcLinkV2 !== undefined && props.uri === undefined) {
