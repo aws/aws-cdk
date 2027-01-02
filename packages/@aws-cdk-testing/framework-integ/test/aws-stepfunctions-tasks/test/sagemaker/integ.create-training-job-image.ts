@@ -1,7 +1,7 @@
 /// !cdk-integ sfn-sm-training-job-image
 import { App, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { Bucket } from 'aws-cdk-lib/aws-s3';
-import { S3Location, SageMakerCreateTrainingJob, InputMode, DockerImage } from 'aws-cdk-lib/aws-stepfunctions-tasks';
+import { S3Location, SageMakerCreateTrainingJob, InputMode, DockerImage, TrainingRepositoryAccessMode } from 'aws-cdk-lib/aws-stepfunctions-tasks';
 import { DefinitionBody, StateMachine, IntegrationPattern, JsonPath } from 'aws-cdk-lib/aws-stepfunctions';
 import * as integ from '@aws-cdk/integ-tests-alpha';
 import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
@@ -43,6 +43,9 @@ const sm = new StateMachine(stack, 'StateMachine', {
     algorithmSpecification: {
       // AWS Account storing builtin BlazingText image
       trainingImage: DockerImage.fromRegistry(`811284229777.dkr.ecr.${stack.region}.amazonaws.com/blazingtext`),
+      trainingImageConfig: {
+        repositoryAccessMode: TrainingRepositoryAccessMode.PLATFORM,
+      },
       trainingInputMode: InputMode.FAST_FILE,
     },
     outputDataConfig: {

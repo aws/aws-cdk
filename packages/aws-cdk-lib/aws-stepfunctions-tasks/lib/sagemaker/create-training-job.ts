@@ -299,10 +299,17 @@ export class SageMakerCreateTrainingJob extends sfn.TaskStateBase implements iam
   }
 
   private renderAlgorithmSpecification(spec: AlgorithmSpecification): { [key: string]: any } {
+    const imageConfig = spec.trainingImageConfig;
+
     return {
       AlgorithmSpecification: {
         TrainingInputMode: spec.trainingInputMode,
         ...(spec.trainingImage ? { TrainingImage: spec.trainingImage.bind(this).imageUri } : {}),
+        ...(imageConfig ? {
+          TrainingImageConfig: {
+            TrainingRepositoryAccessMode: imageConfig.repositoryAccessMode,
+          },
+        } : {}),
         ...(spec.algorithmName ? { AlgorithmName: spec.algorithmName } : {}),
         ...(spec.metricDefinitions
           ? { MetricDefinitions: spec.metricDefinitions.map((metric) => ({ Name: metric.name, Regex: metric.regex })) }

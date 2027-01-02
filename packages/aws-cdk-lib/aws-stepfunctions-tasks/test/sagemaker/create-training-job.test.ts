@@ -15,6 +15,30 @@ beforeEach(() => {
   stack = new cdk.Stack();
 });
 
+test.each([
+  { queryLanguage: sfn.QueryLanguage.JSON_PATH, mode: tasks.TrainingRepositoryAccessMode.PLATFORM, expectedMode: 'Platform' },
+  { queryLanguage: sfn.QueryLanguage.JSON_PATH, mode: tasks.TrainingRepositoryAccessMode.VPC, expectedMode: 'Vpc' },
+  { queryLanguage: sfn.QueryLanguage.JSONATA, mode: tasks.TrainingRepositoryAccessMode.VPC, expectedMode: 'Vpc' },
+])('renders $mode registry access in $queryLanguage', ({ queryLanguage, mode, expectedMode }) => {
+  const task = new SageMakerCreateTrainingJob(stack, 'Training', {
+    queryLanguage,
+    trainingJobName: 'RegistryTraining',
+    algorithmSpecification: {
+      trainingImage: tasks.DockerImage.fromRegistry('registry.example.com/training:latest'),
+      trainingImageConfig: { repositoryAccessMode: mode },
+    },
+    outputDataConfig: {
+      s3OutputLocation: tasks.S3Location.fromBucket(s3.Bucket.fromBucketName(stack, 'OutputBucket', 'output-bucket'), 'results'),
+    },
+  });
+
+  const state = stack.resolve(task.toStateJson());
+  const payload = queryLanguage === sfn.QueryLanguage.JSONATA ? state.Arguments : state.Parameters;
+  expect(payload.AlgorithmSpecification.TrainingImageConfig).toEqual({
+    TrainingRepositoryAccessMode: expectedMode,
+  });
+});
+
 test('create basic training job', () => {
   // WHEN
   const task = new SageMakerCreateTrainingJob(stack, 'TrainSagemaker', {
