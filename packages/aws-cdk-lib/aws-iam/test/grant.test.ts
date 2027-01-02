@@ -191,6 +191,46 @@ describe('Grant dependencies', () => {
     expectDependencyOn('BuckarooPolicy74174DA4');
   });
 
+  test('can depend on both policies for a cross-account grant', () => {
+    // GIVEN
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('bla.amazonaws.com'),
+    });
+    const target = new FakeResourceWithPolicy(stack, 'Buckaroo', '1'.repeat(12));
+
+    // WHEN
+    iam.Grant.addToPrincipalOrResource({
+      actions: ['service:DoAThing'],
+      grantee: role,
+      resourceArns: ['*'],
+      resource: target,
+    }).applyBefore(resource);
+
+    // THEN
+    expectDependencyOn('RoleDefaultPolicy5FFB7DAB');
+    expectDependencyOn('BuckarooPolicy74174DA4');
+  });
+
+  test('can depend on the principal policy when a cross-account resource declines the grant', () => {
+    // GIVEN
+    const role = new iam.Role(stack, 'Role', {
+      assumedBy: new iam.ServicePrincipal('bla.amazonaws.com'),
+    });
+    const target = new FakeResourceWithPolicy(stack, 'Buckaroo', '1'.repeat(12));
+    jest.spyOn(target, 'addToResourcePolicy').mockReturnValue({ statementAdded: false });
+
+    // WHEN
+    iam.Grant.addToPrincipalOrResource({
+      actions: ['service:DoAThing'],
+      grantee: role,
+      resourceArns: ['*'],
+      resource: target,
+    }).applyBefore(resource);
+
+    // THEN
+    expectDependencyOn('RoleDefaultPolicy5FFB7DAB');
+  });
+
   test('can depend on grant added to principal AND resource', () => {
     // GIVEN
     const role = new iam.Role(stack, 'Role', {
@@ -257,8 +297,8 @@ class FakeResourceWithPolicy extends Resource implements iam.IResourceWithPolicy
   private readonly policy: CfnResource;
   private readonly document = new iam.PolicyDocument();
 
-  constructor(scope: Construct, id: string) {
-    super(scope, id);
+  constructor(scope: Construct, id: string, account?: string) {
+    super(scope, id, { account });
 
     this.policy = new CfnResource(this, 'Policy', {
       type: 'CDK::Test::BuckarooPolicy',
