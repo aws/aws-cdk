@@ -219,6 +219,34 @@ describe('integration', () => {
     });
   });
 
+  test('vpcLink renders ConnectionId without IntegrationTarget', () => {
+    // GIVEN
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'VPC');
+    const nlb = new elbv2.NetworkLoadBalancer(stack, 'NLB', { vpc });
+    const link = new apigw.VpcLink(stack, 'link', { targets: [nlb] });
+    const api = new apigw.RestApi(stack, 'restapi');
+
+    // WHEN
+    api.root.addMethod('GET', new apigw.Integration({
+      type: apigw.IntegrationType.HTTP_PROXY,
+      integrationHttpMethod: 'ANY',
+      options: {
+        connectionType: apigw.ConnectionType.VPC_LINK,
+        vpcLink: link,
+      },
+    }));
+
+    // THEN
+    Template.fromStack(stack).hasResourceProperties('AWS::ApiGateway::Method', {
+      Integration: {
+        ConnectionType: 'VPC_LINK',
+        ConnectionId: { Ref: stack.getLogicalId(link.node.defaultChild as cdk.CfnElement) },
+        IntegrationTarget: Match.absent(),
+      },
+    });
+  });
+
   test('vpcLinkV2 works with an explicit connectionType of VPC_LINK', () => {
     // GIVEN
     const stack = new cdk.Stack();
