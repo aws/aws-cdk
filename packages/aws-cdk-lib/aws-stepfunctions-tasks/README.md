@@ -1927,6 +1927,12 @@ You can specify [TrainingInputMode](https://docs.aws.amazon.com/sagemaker/latest
 - To stream data directly from Amazon S3 to the container, choose `InputMode.PIPE` if an algorithm supports it.
 - To stream data directly from Amazon S3 to the container with no code changes and to provide file system access to the data, choose `InputMode.FAST_FILE` if an algorithm supports it.
 
+For a private Docker registry that permits pulls without credentials, specify the image with
+`DockerImage.fromRegistry()` and set `algorithmSpecification.trainingImageConfig.repositoryAccessMode`
+to `TrainingRepositoryAccessMode.VPC`. Set `vpcConfig` so the training job can reach the registry,
+which must use a TLS certificate from a trusted public certificate authority.
+See [Private Docker registries for SageMaker training](https://docs.aws.amazon.com/sagemaker/latest/dg/docker-containers-adapt-your-own-private-registry.html).
+
 ### Create Transform Job
 
 You can call the [`CreateTransformJob`](https://docs.aws.amazon.com/sagemaker/latest/dg/API_CreateTransformJob.html) API from a `Task` state.

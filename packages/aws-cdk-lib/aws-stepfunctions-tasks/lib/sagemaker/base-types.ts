@@ -43,11 +43,37 @@ export interface AlgorithmSpecification {
   readonly trainingImage?: DockerImage;
 
   /**
+   * How SageMaker accesses the training image registry.
+   *
+   * @default - SageMaker uses its default registry access configuration
+   */
+  readonly trainingImageConfig?: TrainingImageConfig;
+
+  /**
    * Input mode that the algorithm supports.
    *
    * @default 'File' mode
    */
   readonly trainingInputMode?: InputMode;
+}
+
+/**
+ * Configuration for accessing the registry that hosts a training image.
+ */
+export interface TrainingImageConfig {
+  /** How SageMaker reaches the training image registry. */
+  readonly repositoryAccessMode: TrainingRepositoryAccessMode;
+}
+
+/**
+ * Network path SageMaker uses to access a training image registry.
+ */
+export enum TrainingRepositoryAccessMode {
+  /** Access the image through the SageMaker platform. */
+  PLATFORM = 'Platform',
+
+  /** Access a private registry through the training job's VPC. */
+  VPC = 'Vpc',
 }
 
 /**
