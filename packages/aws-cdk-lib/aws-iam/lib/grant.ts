@@ -174,11 +174,12 @@ export class Grant implements IDependable {
     });
 
     const resourceResult = options.resource.addToResourcePolicy(statement);
+    const resourceDependable = resourceResult.statementAdded ? resourceResult.policyDependable ?? options.resource : undefined;
 
     return new Grant({
       resourceStatement: statement,
       options,
-      policyDependable: resourceResult.statementAdded ? resourceResult.policyDependable ?? options.resource : undefined,
+      policyDependable: resourceDependable ? new CompositeDependable(result, resourceDependable) : result,
     });
   }
 
