@@ -160,6 +160,37 @@ describe('serverless cluster', () => {
     });
   });
 
+  test('does not set an explicit removal policy on the SubnetGroup when the Serverless Cluster has no removal policy', () => {
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+
+    new ServerlessCluster(stack, 'Cluster', {
+      engine: DatabaseClusterEngine.AURORA_MYSQL,
+      vpc,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::RDS::DBSubnetGroup', {
+      DeletionPolicy: Match.absent(),
+      UpdateReplacePolicy: Match.absent(),
+    });
+  });
+
+  test("sets the SubnetGroup to 'Retain' when the Serverless Cluster is created with 'RETAIN_ON_UPDATE_OR_DELETE'", () => {
+    const stack = new cdk.Stack();
+    const vpc = new ec2.Vpc(stack, 'Vpc');
+
+    new ServerlessCluster(stack, 'Cluster', {
+      engine: DatabaseClusterEngine.AURORA_MYSQL,
+      vpc,
+      removalPolicy: cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+    });
+
+    Template.fromStack(stack).hasResourceProperties('AWS::RDS::DBSubnetGroup', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
   test('creates a secret when master credentials are not specified', () => {
     // GIVEN
     const stack = testStack();
