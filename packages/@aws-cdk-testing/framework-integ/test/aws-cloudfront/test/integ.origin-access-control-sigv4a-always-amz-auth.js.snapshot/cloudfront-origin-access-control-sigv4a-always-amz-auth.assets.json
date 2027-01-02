@@ -1,5 +1,5 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
     "dee5f7b8d2a09506c7da9e933fb65c389bcfc45146608ba393507eb8e732e363": {
       "displayName": "cloudfront-origin-access-control-sigv4a-always-amz-auth Template",

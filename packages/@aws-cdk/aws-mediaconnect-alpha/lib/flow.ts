@@ -216,13 +216,13 @@ export class FlowSize {
 
   /**
    * Use a custom flow size value
-   * @param value The flow size string value
+   * @param value - The flow size string value
    */
   public static of(value: string): FlowSize {
     return new FlowSize(value);
   }
 
-  /** @param value The flow size string value */
+  /** @param value - The flow size string value */
   private constructor(public readonly value: string) {}
 
   /** Returns the string value */
@@ -502,7 +502,7 @@ export class Colorimetry {
 
   /** Use a custom colorimetry value */
   public static of(value: string): Colorimetry { return new Colorimetry(value); }
-  /** @param value The colorimetry string value */
+  /** @param value - The colorimetry string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }
@@ -521,7 +521,7 @@ export class VideoRange {
 
   /** Use a custom video range value */
   public static of(value: string): VideoRange { return new VideoRange(value); }
-  /** @param value The video range string value */
+  /** @param value - The video range string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }
@@ -540,7 +540,7 @@ export class ScanMode {
 
   /** Use a custom scan mode value */
   public static of(value: string): ScanMode { return new ScanMode(value); }
-  /** @param value The scan mode string value */
+  /** @param value - The scan mode string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }
@@ -571,7 +571,7 @@ export class Tcs {
 
   /** Use a custom TCS value */
   public static of(value: string): Tcs { return new Tcs(value); }
-  /** @param value The TCS string value */
+  /** @param value - The TCS string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }
@@ -643,7 +643,7 @@ export class AudioStreamOrderOptions {
 
   /** Use a custom audio stream order value */
   public static of(value: string): AudioStreamOrderOptions { return new AudioStreamOrderOptions(value); }
-  /** @param value The audio stream order string value */
+  /** @param value - The audio stream order string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }
@@ -686,7 +686,7 @@ export class MediaVideoFormat {
 
   /** Use a custom video format value */
   public static of(value: string): MediaVideoFormat { return new MediaVideoFormat(value); }
-  /** @param value The video format string value */
+  /** @param value - The video format string value */
   private constructor(public readonly value: string) {}
   /** Returns the string value */
   public toString(): string { return this.value; }

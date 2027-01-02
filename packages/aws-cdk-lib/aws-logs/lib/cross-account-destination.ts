@@ -23,7 +23,7 @@ export interface CrossAccountDestinationProps {
   /**
    * The role to assume that grants permissions to write to 'target'.
    *
-   * The role must be assumable by 'logs.{REGION}.amazonaws.com'.
+   * The role must be assumable by `'logs.{REGION}.amazonaws.com'`.
    */
   readonly role: iam.IRoleRef;
 

@@ -1,29 +1,30 @@
 {
-  "version": "54.0.0",
+  "version": "56.0.0",
   "files": {
-    "13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc": {
+    "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28": {
       "source": {
-        "path": "asset.13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc.bundle",
-        "packaging": "zip"
+        "path": "asset.a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.bundle",
+        "packaging": "zip",
+        "symlinks": "FOLLOW_INTERNAL_REJECT_EXTERNAL"
       },
       "destinations": {
-        "current_account-current_region-9d0eb085": {
+        "current_account-current_region-d1620a79": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "13c53d1af041ac32db1c99c5bae43b3bd7d29a12d9113921a925efd959ba10dc.zip",
+          "objectKey": "a17abd7dc15c7bcd81ee0d398852afe55b4bb542323af044c406ce7095383d28.zip",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }
     },
-    "8f392fe2917f237a9dfd5811c214b07dbf9377084e2f4de2fb4e9f1311cc1a26": {
+    "5713ebe3cc93a5e6bd59f950de8bb69773feb554e290d35f023cb93df31d01dc": {
       "displayName": "originaccesscontrolalwaysamzauthDefaultTestDeployAssert5FE54038 Template",
       "source": {
         "path": "originaccesscontrolalwaysamzauthDefaultTestDeployAssert5FE54038.template.json",
         "packaging": "file"
       },
       "destinations": {
-        "current_account-current_region-42aeb1d4": {
+        "current_account-current_region-0ed71a24": {
           "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
-          "objectKey": "8f392fe2917f237a9dfd5811c214b07dbf9377084e2f4de2fb4e9f1311cc1a26.json",
+          "objectKey": "5713ebe3cc93a5e6bd59f950de8bb69773feb554e290d35f023cb93df31d01dc.json",
           "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
         }
       }

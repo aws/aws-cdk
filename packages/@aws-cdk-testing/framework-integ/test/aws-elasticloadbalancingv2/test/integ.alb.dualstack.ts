@@ -3,6 +3,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as cdk from 'aws-cdk-lib';
 import type { IConstruct } from 'constructs';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as targets from 'aws-cdk-lib/aws-elasticloadbalancingv2-targets';
 
 /* IPv6 workaround found here: https://github.com/aws/aws-cdk/issues/894 */
 const valueOrDie = <T, C extends T = T>(value: T | undefined, err: Error): C => {
@@ -56,14 +57,14 @@ const listener = lb.addListener('Listener', {
 
 const group1 = listener.addTargets('Target', {
   port: 80,
-  targets: [new elbv2.IpTarget('10.0.128.6')],
+  targets: [new targets.IpTarget('10.0.128.6')],
 });
 
 const group2 = listener.addTargets('ConditionalTarget', {
   priority: 10,
-  hostHeader: 'example.com',
+  conditions: [elbv2.ListenerCondition.hostHeaders(['example.com'])],
   port: 80,
-  targets: [new elbv2.IpTarget('10.0.128.5')],
+  targets: [new targets.IpTarget('10.0.128.5')],
 });
 
 vpc.publicSubnets.forEach((subnet, idx) => {

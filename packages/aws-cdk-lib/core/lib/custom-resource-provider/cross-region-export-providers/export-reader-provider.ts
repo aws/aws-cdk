@@ -84,7 +84,7 @@ export class ExportReader extends Construct {
    * the export by creating an SSM parameter in the region that the consuming
    * stack is created.
    *
-   * @param exports map of unique name associated with the export to SSM Dynamic reference
+   * @param exports - map of unique name associated with the export to SSM Dynamic reference
    */
   public importValue(name: string, value: Intrinsic): Reference {
     this.importParameters.put(name, value.toString());

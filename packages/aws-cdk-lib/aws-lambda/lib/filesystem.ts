@@ -35,7 +35,7 @@ export class DirectS3Read {
    * If the bucket is encrypted with a customer-managed KMS key, also grant the execution
    * role `kms:Decrypt` on that key yourself.
    *
-   * @param bucket the S3 bucket backing the S3 Files file system
+   * @param bucket - the S3 bucket backing the S3 Files file system
    */
   public static enabled(bucket: s3.IBucket): DirectS3Read {
     return new DirectS3Read('ENABLED', bucket);
@@ -164,8 +164,8 @@ export interface FileSystemConfig {
 export class FileSystem {
   /**
    * mount the filesystem from Amazon EFS
-   * @param ap the Amazon EFS access point
-   * @param mountPath the target path in the lambda runtime environment
+   * @param ap - the Amazon EFS access point
+   * @param mountPath - the target path in the lambda runtime environment
    */
   public static fromEfsAccessPoint(ap: efs.IAccessPoint, mountPath: string): FileSystem {
     return new FileSystem({
@@ -197,9 +197,9 @@ export class FileSystem {
 
   /**
    * Mount the filesystem from Amazon S3 Files
-   * @param ap the S3 Files access point
-   * @param mountPath the target path in the lambda runtime environment
-   * @param options optional S3 Files mount options such as DirectS3Read mode
+   * @param ap - the S3 Files access point
+   * @param mountPath - the target path in the lambda runtime environment
+   * @param options - optional S3 Files mount options such as DirectS3Read mode
    */
   public static fromS3FilesAccessPoint(ap: s3files.IAccessPointRef, mountPath: string, options?: S3FilesOptions): FileSystem {
     const reflection = AccessPointReflection.of(ap);
@@ -246,7 +246,7 @@ export class FileSystem {
   private static readonly NFS_PORT = 2049;
 
   /**
-   * @param config the FileSystem configurations for the Lambda function
+   * @param config - the FileSystem configurations for the Lambda function
    */
   protected constructor(public readonly config: FileSystemConfig) { }
 }

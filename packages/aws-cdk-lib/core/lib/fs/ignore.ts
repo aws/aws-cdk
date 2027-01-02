@@ -20,7 +20,7 @@ export abstract class IgnoreStrategy {
    * Ignores file paths based on simple glob patterns.
    *
    * @returns `GlobIgnorePattern` associated with the given patterns.
-   * @param absoluteRootPath the absolute path to the root directory of the paths to be considered
+   * @param absoluteRootPath - the absolute path to the root directory of the paths to be considered
    */
   public static glob(absoluteRootPath: string, patterns: string[]): GlobIgnoreStrategy {
     return new GlobIgnoreStrategy(absoluteRootPath, patterns);
@@ -30,7 +30,7 @@ export abstract class IgnoreStrategy {
    * Ignores file paths based on the [`.gitignore specification`](https://git-scm.com/docs/gitignore).
    *
    * @returns `GitIgnorePattern` associated with the given patterns.
-   * @param absoluteRootPath the absolute path to the root directory of the paths to be considered
+   * @param absoluteRootPath - the absolute path to the root directory of the paths to be considered
    */
   public static git(absoluteRootPath: string, patterns: string[]): GitIgnoreStrategy {
     return new GitIgnoreStrategy(absoluteRootPath, patterns);
@@ -40,7 +40,7 @@ export abstract class IgnoreStrategy {
    * Ignores file paths based on the [`.dockerignore specification`](https://docs.docker.com/engine/reference/builder/#dockerignore-file).
    *
    * @returns `DockerIgnorePattern` associated with the given patterns.
-   * @param absoluteRootPath the absolute path to the root directory of the paths to be considered
+   * @param absoluteRootPath - the absolute path to the root directory of the paths to be considered
    */
   public static docker(absoluteRootPath: string, patterns: string[]): DockerIgnoreStrategy {
     return new DockerIgnoreStrategy(absoluteRootPath, patterns);
@@ -65,8 +65,8 @@ export abstract class IgnoreStrategy {
    * Creates an IgnoreStrategy based on the `ignoreMode` and `exclude` in a `CopyOptions`.
    *
    * @returns `IgnoreStrategy` based on the `CopyOptions`
-   * @param absoluteRootPath the absolute path to the root directory of the paths to be considered
-   * @param options the `CopyOptions` to create the `IgnoreStrategy` from
+   * @param absoluteRootPath - the absolute path to the root directory of the paths to be considered
+   * @param options - the `CopyOptions` to create the `IgnoreStrategy` from
    */
   public static fromCopyOptions(options: CopyOptions, absoluteRootPath: string): IgnoreStrategy {
     const ignoreMode = options.ignoreMode || IgnoreMode.GLOB;
@@ -86,14 +86,14 @@ export abstract class IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern - the pattern to add
    */
   public abstract add(pattern: string): void;
 
   /**
    * Determines whether a given file path should be ignored or not.
    *
-   * @param absoluteFilePath absolute file path to be assessed against the pattern
+   * @param absoluteFilePath - absolute file path to be assessed against the pattern
    * @returns `true` if the file should be ignored
    */
   public abstract ignores(absoluteFilePath: string): boolean;
@@ -101,7 +101,7 @@ export abstract class IgnoreStrategy {
   /**
    * Determines whether a given directory path should be ignored and have all of its children ignored.
    *
-   * @param absoluteDirectoryPath absolute directory path to be assessed against the pattern
+   * @param absoluteDirectoryPath - absolute directory path to be assessed against the pattern
    * @returns `true` if the directory and all of its children should be ignored
    */
   public completelyIgnores(absoluteDirectoryPath: string): boolean {
@@ -129,7 +129,7 @@ export class GlobIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern - the pattern to add
    */
   public add(pattern: string): void {
     this.patterns.push(pattern);
@@ -138,7 +138,7 @@ export class GlobIgnoreStrategy extends IgnoreStrategy {
   /**
    * Determines whether a given file path should be ignored or not.
    *
-   * @param absoluteFilePath absolute file path to be assessed against the pattern
+   * @param absoluteFilePath - absolute file path to be assessed against the pattern
    * @returns `true` if the file should be ignored
    */
   public ignores(absoluteFilePath: string): boolean {
@@ -186,7 +186,7 @@ export class GitIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern - the pattern to add
    */
   public add(pattern: string): void {
     this.ignore.add(pattern);
@@ -195,7 +195,7 @@ export class GitIgnoreStrategy extends IgnoreStrategy {
   /**
    * Determines whether a given file path should be ignored or not.
    *
-   * @param absoluteFilePath absolute file path to be assessed against the pattern
+   * @param absoluteFilePath - absolute file path to be assessed against the pattern
    * @returns `true` if the file should be ignored
    */
   public ignores(absoluteFilePath: string): boolean {
@@ -211,7 +211,7 @@ export class GitIgnoreStrategy extends IgnoreStrategy {
   /**
    * Determines whether a given directory path should be ignored and have all of its children ignored.
    *
-   * @param absoluteDirectoryPath absolute directory path to be assessed against the pattern
+   * @param absoluteDirectoryPath - absolute directory path to be assessed against the pattern
    * @returns `true` if the directory and all of its children should be ignored
    */
   public completelyIgnores(absoluteDirectoryPath: string): boolean {
@@ -256,7 +256,7 @@ export class DockerIgnoreStrategy extends IgnoreStrategy {
    * Adds the pattern to completeIgnore. If its an exclude pattern, it also adds an entry for each parent directory.
    * This is useful in detecting folders that are ignored, but that could have children files which are not ignored.
    *
-   * @param pattern pattern to add
+   * @param pattern - pattern to add
    */
   private completelyAdd(pattern: string) {
     this.completeIgnore.add(pattern);
@@ -277,7 +277,7 @@ export class DockerIgnoreStrategy extends IgnoreStrategy {
 
   /**
    * Adds another pattern.
-   * @params pattern the pattern to add
+   * @param pattern - the pattern to add
    */
   public add(pattern: string): void {
     this.ignore.add(pattern);
@@ -295,7 +295,7 @@ export class DockerIgnoreStrategy extends IgnoreStrategy {
   /**
    * Determines whether a given file path should be ignored or not.
    *
-   * @param absoluteFilePath absolute file path to be assessed against the pattern
+   * @param absoluteFilePath - absolute file path to be assessed against the pattern
    * @returns `true` if the file should be ignored
    */
   public ignores(absoluteFilePath: string): boolean {
@@ -305,7 +305,7 @@ export class DockerIgnoreStrategy extends IgnoreStrategy {
   /**
    * Determines whether a given directory path should be ignored and have all of its children ignored.
    *
-   * @param absoluteDirectoryPath absolute directory path to be assessed against the pattern
+   * @param absoluteDirectoryPath - absolute directory path to be assessed against the pattern
    * @returns `true` if the directory and all of its children should be ignored
    */
   public completelyIgnores(absoluteDirectoryPath: string): boolean {

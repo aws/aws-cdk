@@ -25,17 +25,6 @@ export interface BlockDevice {
    * Supply a value like `BlockDeviceVolume.ebs(15)`, `BlockDeviceVolume.ephemeral(0)`.
    */
   readonly volume: BlockDeviceVolume;
-
-  /**
-   * If false, the device mapping will be suppressed.
-   * If set to false for the root device, the instance might fail the Amazon EC2 health check.
-   * Amazon EC2 Auto Scaling launches a replacement instance if the instance fails the health check.
-   *
-   * @default true - device mapping is left untouched
-   * @deprecated use `BlockDeviceVolume.noDevice()` as the volume to suppress a mapping.
-   *
-   */
-  readonly mappingEnabled?: boolean;
 }
 
 /**
@@ -67,7 +56,7 @@ export interface EbsDeviceOptionsBase {
    * The EBS volume type
    * @see https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSVolumeTypes.html
    *
-   * @default `EbsDeviceVolumeType.GP2`
+   * @default EbsDeviceVolumeType.GP2
    */
   readonly volumeType?: EbsDeviceVolumeType;
 
@@ -145,8 +134,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device
    *
-   * @param volumeSize The volume size, in Gibibytes (GiB)
-   * @param options additional device options
+   * @param volumeSize - The volume size, in Gibibytes (GiB)
+   * @param options - additional device options
    */
   public static ebs(volumeSize: number, options: EbsDeviceOptions = {}): BlockDeviceVolume {
     return new this({ ...options, volumeSize });
@@ -155,8 +144,8 @@ export class BlockDeviceVolume {
   /**
    * Creates a new Elastic Block Storage device from an existing snapshot
    *
-   * @param snapshotId The snapshot ID of the volume to use
-   * @param options additional device options
+   * @param snapshotId - The snapshot ID of the volume to use
+   * @param options - additional device options
    */
   public static ebsFromSnapshot(snapshotId: string, options: EbsDeviceSnapshotOptions = {}): BlockDeviceVolume {
     return new this({ ...options, snapshotId });
@@ -164,9 +153,9 @@ export class BlockDeviceVolume {
 
   /**
    * Creates a virtual, ephemeral device.
-   * The name will be in the form ephemeral{volumeIndex}.
+   * The name will be in the form `ephemeral{volumeIndex}`.
    *
-   * @param volumeIndex the volume index. Must be equal or greater than 0
+   * @param volumeIndex - the volume index. Must be equal or greater than 0
    */
   public static ephemeral(volumeIndex: number) {
     if (volumeIndex < 0) {
@@ -184,8 +173,8 @@ export class BlockDeviceVolume {
   }
 
   /**
-   * @param ebsDevice EBS device info
-   * @param virtualName Virtual device name
+   * @param ebsDevice - EBS device info
+   * @param virtualName - Virtual device name
    */
   protected constructor(public readonly ebsDevice?: EbsDeviceProps, public readonly virtualName?: string) {
   }

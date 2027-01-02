@@ -6,12 +6,12 @@
         "CloudFormation-Validate::W3010": "Literal AZs in template are the result of accessing stack.availabilityZones, this is expected and safe"
       },
       "trace": [
-        "    at Validations.acknowledge (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
-        "    at EksClusterAlbControllerStack._silenceLiteralAzWarning (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:1524:49)",
-        "    at get availabilityZones (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/core/lib/stack.js:880:18)",
-        "    at new Vpc (/home/m5295/work/github-letsgomeow/aws-cdk/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:839:48)",
-        "    at new EksClusterAlbControllerStack (/home/m5295/work/github-letsgomeow/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.alb-controller.js:51:21)",
-        "    at <anonymous> (/home/m5295/work/github-letsgomeow/aws-cdk/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.alb-controller.js:106:15)",
+        "    at Validations.acknowledge (/workspace/packages/aws-cdk-lib/core/lib/validation/validations.js:136:18)",
+        "    at EksClusterAlbControllerStack._silenceLiteralAzWarning (/workspace/packages/aws-cdk-lib/core/lib/stack.js:1438:49)",
+        "    at get availabilityZones (/workspace/packages/aws-cdk-lib/core/lib/stack.js:831:18)",
+        "    at new Vpc (/workspace/packages/aws-cdk-lib/aws-ec2/lib/vpc.js:783:48)",
+        "    at new EksClusterAlbControllerStack (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.alb-controller.js:51:21)",
+        "    at <anonymous> (/workspace/packages/@aws-cdk-testing/framework-integ/test/aws-eks/test/integ.alb-controller.js:104:15)",
         "    ...node internals..."
       ]
     },
@@ -98,12 +98,6 @@
     {
       "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
       "data": true
-    }
-  ],
-  "/aws-cdk-eks-cluster-alb-controller/AlbControllerRepositoryMap": [
-    {
-      "type": "aws:cdk:logicalId",
-      "data": "AlbControllerRepositoryMap"
     }
   ],
   "/aws-cdk-eks-cluster-alb-controller/IngressPingerResponse": [
@@ -850,14 +844,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -882,7 +868,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
+        "addToPrincipalPolicy": [
           {}
         ]
       }
@@ -898,14 +884,6 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
           {}
         ]
@@ -914,39 +892,7 @@
     {
       "type": "aws:cdk:analytics:method",
       "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
         "addToPrincipalPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPrincipalPolicy": [
-          {}
-        ]
-      }
-    },
-    {
-      "type": "aws:cdk:analytics:method",
-      "data": {
-        "addToPolicy": [
           {}
         ]
       }

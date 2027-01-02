@@ -14,7 +14,7 @@ export class Duration {
   /**
    * Create a Duration representing an amount of milliseconds
    *
-   * @param amount the amount of Milliseconds the `Duration` will represent.
+   * @param amount - the amount of Milliseconds the `Duration` will represent.
    * @returns a new `Duration` representing `amount` ms.
    */
   public static millis(amount: number): Duration {
@@ -24,7 +24,7 @@ export class Duration {
   /**
    * Create a Duration representing an amount of seconds
    *
-   * @param amount the amount of Seconds the `Duration` will represent.
+   * @param amount - the amount of Seconds the `Duration` will represent.
    * @returns a new `Duration` representing `amount` Seconds.
    */
   public static seconds(amount: number): Duration {
@@ -34,7 +34,7 @@ export class Duration {
   /**
    * Create a Duration representing an amount of minutes
    *
-   * @param amount the amount of Minutes the `Duration` will represent.
+   * @param amount - the amount of Minutes the `Duration` will represent.
    * @returns a new `Duration` representing `amount` Minutes.
    */
   public static minutes(amount: number): Duration {
@@ -44,7 +44,7 @@ export class Duration {
   /**
    * Create a Duration representing an amount of hours
    *
-   * @param amount the amount of Hours the `Duration` will represent.
+   * @param amount - the amount of Hours the `Duration` will represent.
    * @returns a new `Duration` representing `amount` Hours.
    */
   public static hours(amount: number): Duration {
@@ -54,7 +54,7 @@ export class Duration {
   /**
    * Create a Duration representing an amount of days
    *
-   * @param amount the amount of Days the `Duration` will represent.
+   * @param amount - the amount of Days the `Duration` will represent.
    * @returns a new `Duration` representing `amount` Days.
    */
   public static days(amount: number): Duration {
@@ -72,7 +72,7 @@ export class Duration {
    * 'P1DT2H3M4.567S'
    *
    * @see https://www.iso.org/standard/70907.html
-   * @param duration an ISO-formatted duration to be parsed.
+   * @param duration - an ISO-formatted duration to be parsed.
    * @returns the parsed `Duration`.
    */
   public static parse(duration: string): Duration {
@@ -195,17 +195,6 @@ export class Duration {
     }
 
     return ret.join('');
-  }
-
-  /**
-   * Return an ISO 8601 representation of this period
-   *
-   * @returns a string starting with 'P' describing the period
-   * @see https://www.iso.org/standard/70907.html
-   * @deprecated Use `toIsoString()` instead.
-   */
-  public toISOString(): string {
-    return this.toIsoString();
   }
 
   /**

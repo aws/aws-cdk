@@ -444,10 +444,9 @@ class RoleDouble extends iam.Role {
     super(scope, id, props);
   }
 
-  public addToPolicy(statement: iam.PolicyStatement): boolean {
-    super.addToPolicy(statement);
+  public addToPrincipalPolicy(statement: iam.PolicyStatement): iam.AddToPrincipalPolicyResult {
     this.statements.push(statement);
-    return true;
+    return super.addToPrincipalPolicy(statement);
   }
 }
 

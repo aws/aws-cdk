@@ -78,7 +78,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "31ba568bf538ee9a029f2dc85e63b206ebb4a6e388274de09c3642a0fec63ad8.zip"
+     "S3Key": "027aa612ea9f5436a12a536d6b817cc425f92e4d1076d4d1fef6f6a63a9ac0bc.zip"
     },
     "Handler": "index.handler",
     "Role": {
@@ -87,7 +87,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Timeout": 300
    },
    "DependsOn": [
@@ -204,7 +204,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "d14e70c8c1d5d6c32025ea07c4b9ed67be449820cf578659c9deb07160688c0e.zip"
+     "S3Key": "13e1d1463ac20b7efdb1a12bac8b303af888e253485a5b8d45da36173b78906a.zip"
     },
     "Description": "AWS CDK resource provider framework - onEvent (aws-cdk-imagebuilder-image-container-all-parameters/EnableInspectorProvider)",
     "Environment": {
@@ -228,7 +228,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs24.x",
+    "Runtime": "nodejs26.x",
     "Timeout": 900
    },
    "DependsOn": [

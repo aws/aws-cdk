@@ -8,7 +8,7 @@ export class GeoRestriction {
   /**
    * Allow specific countries which you want CloudFront to distribute your content.
    *
-   * @param locations Two-letter, uppercase country code for a country
+   * @param locations - Two-letter, uppercase country code for a country
    * that you want to allow. Include one element for each country.
    * See ISO 3166-1-alpha-2 code on the *International Organization for Standardization* website
    */
@@ -19,28 +19,12 @@ export class GeoRestriction {
   /**
    * Deny specific countries which you don't want CloudFront to distribute your content.
    *
-   * @param locations Two-letter, uppercase country code for a country
+   * @param locations - Two-letter, uppercase country code for a country
    * that you want to deny. Include one element for each country.
    * See ISO 3166-1-alpha-2 code on the *International Organization for Standardization* website
    */
   public static denylist(this: void, ...locations: string[]) {
     return new GeoRestriction('blacklist', GeoRestriction.validateLocations(locations));
-  }
-
-  /**
-   * DEPRECATED
-   * @deprecated use `allowlist`
-   */
-  public static whitelist(...locations: string[]) {
-    return GeoRestriction.allowlist(...locations);
-  }
-
-  /**
-   * DEPRECATED
-   * @deprecated use `denylist`
-   */
-  public static blacklist(...locations: string[]) {
-    return GeoRestriction.denylist(...locations);
   }
 
   private static LOCATION_REGEX = /^[A-Z]{2}$/;
@@ -60,8 +44,8 @@ export class GeoRestriction {
   /**
    * Creates an instance of GeoRestriction for internal use
    *
-   * @param restrictionType Specifies the restriction type to impose
-   * @param locations Two-letter, uppercase country code for a country
+   * @param restrictionType - Specifies the restriction type to impose
+   * @param locations - Two-letter, uppercase country code for a country
    * that you want to allow/deny. Include one element for each country.
    * See ISO 3166-1-alpha-2 code on the *International Organization for Standardization* website
    */

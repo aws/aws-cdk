@@ -72,7 +72,7 @@ class TestStack extends Stack {
       retryAttempts: 2,
     });
 
-    const version = this.fn.addVersion('MySpecialVersion');
+    const version = new lambda.Version(this.fn, 'VersionMySpecialVersion', { lambda: this.fn });
 
     new lambda.Alias(this, 'MySpecialAlias', {
       aliasName: 'MySpecialAlias',

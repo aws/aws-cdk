@@ -19,7 +19,7 @@ const CFN_REFERENCE_SYMBOL = Symbol.for('@aws-cdk/core.CfnReference');
 export enum ReferenceRendering {
   /**
    * Used for rendering a reference inside Fn::Sub expressions,
-   * which mean these must resolve to "${Sth}" instead of { Ref: "Sth" }.
+   * which mean these must resolve to `"${Sth}"` instead of `{ Ref: "Sth" }`.
    */
   FN_SUB,
 
@@ -62,7 +62,7 @@ export class CfnReference extends Reference implements IReferenceWithMemory {
    * the prepare() phase (for the purpose of cross-stack references), it's
    * important that the state isn't lost if it's lazily created, like so:
    *
-   *     Lazy.string({ produce: () => new CfnReference(...) })
+   *     `Lazy.string({ produce: () => new CfnReference(...) })`
    *
    */
   public static for(target: CfnElement, attribute: string, refRender?: ReferenceRendering, typeHint?: ResolutionTypeHint) {

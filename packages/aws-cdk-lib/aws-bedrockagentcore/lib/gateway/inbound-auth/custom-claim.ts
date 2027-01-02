@@ -28,8 +28,8 @@ export class GatewayCustomClaim {
    * Create a custom claim with a string value.
    * String claims must use the EQUALS operator.
    *
-   * @param name The name of the claim in the JWT token
-   * @param value The string value to match (must exactly equal)
+   * @param name - The name of the claim in the JWT token
+   * @param value - The string value to match (must exactly equal)
    * @returns A GatewayCustomClaim configured for string validation
    */
   public static withStringValue(name: string, value: string): GatewayCustomClaim {
@@ -40,9 +40,9 @@ export class GatewayCustomClaim {
    * Create a custom claim with a string array value.
    * String array claims can use CONTAINS (default) or CONTAINS_ANY operator.
    *
-   * @param name The name of the claim in the JWT token
-   * @param values The array of string values to match. For CONTAINS operator, must contain exactly one value.
-   * @param operator The match operator (defaults to CONTAINS)
+   * @param name - The name of the claim in the JWT token
+   * @param values - The array of string values to match. For CONTAINS operator, must contain exactly one value.
+   * @param operator - The match operator (defaults to CONTAINS)
    * @returns A GatewayCustomClaim configured for string array validation
    */
   public static withStringArrayValue(

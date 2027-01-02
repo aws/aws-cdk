@@ -15,8 +15,8 @@ export abstract class ScheduleExpression {
   /**
    * Construct a one-time schedule from a date.
    *
-   * @param date The date and time to use. The millisecond part will be ignored.
-   * @param timeZone The time zone to use for interpreting the date. Default: - UTC
+   * @param date - The date and time to use. The millisecond part will be ignored.
+   * @param timeZone - The time zone to use for interpreting the date. Default: - UTC
    */
   public static at(date: Date, timeZone?: TimeZone): ScheduleExpression {
     try {
@@ -32,8 +32,8 @@ export abstract class ScheduleExpression {
 
   /**
    * Construct a schedule from a literal schedule expression
-   * @param expression The expression to use. Must be in a format that EventBridge will recognize
-   * @param timeZone The time zone to use for interpreting the expression. Default: - UTC
+   * @param expression - The expression to use. Must be in a format that EventBridge will recognize
+   * @param timeZone - The time zone to use for interpreting the expression. Default: - UTC
    */
   public static expression(expression: string, timeZone?: TimeZone): ScheduleExpression {
     return new LiteralScheduleExpression(expression, timeZone ?? TimeZone.ETC_UTC);

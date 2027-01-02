@@ -486,7 +486,7 @@ export class ClientAttributes {
 
   /**
    * Creates a custom ClientAttributes with the specified attributes
-   * @param attributes a list of standard attributes to add to the set
+   * @param attributes - a list of standard attributes to add to the set
    */
   public withStandardAttributes(attributes: StandardAttributesMask): ClientAttributes {
     let attributesSet = new Set(this.attributesSet);
@@ -505,7 +505,7 @@ export class ClientAttributes {
 
   /**
    * Creates a custom ClientAttributes with the specified attributes
-   * @param attributes a list of custom attributes to add to the set
+   * @param attributes - a list of custom attributes to add to the set
    */
   public withCustomAttributes(...attributes: string[]): ClientAttributes {
     let attributesSet: Set<string> = new Set(this.attributesSet);

@@ -41,17 +41,17 @@ export class CodeDeployServerDeployAction extends Action {
     // permissions, based on:
     // https://docs.aws.amazon.com/codedeploy/latest/userguide/auth-and-access-control-permissions-reference.html
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.deploymentGroup.application.applicationArn],
       actions: ['codedeploy:GetApplicationRevision', 'codedeploy:RegisterApplicationRevision'],
     }));
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.deploymentGroup.deploymentGroupArn],
       actions: ['codedeploy:CreateDeployment', 'codedeploy:GetDeployment'],
     }));
 
-    options.role.addToPolicy(new iam.PolicyStatement({
+    options.role.addToPrincipalPolicy(new iam.PolicyStatement({
       resources: [this.deploymentGroup.deploymentConfig.deploymentConfigArn],
       actions: ['codedeploy:GetDeploymentConfig'],
     }));

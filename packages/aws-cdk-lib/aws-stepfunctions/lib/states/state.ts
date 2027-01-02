@@ -44,7 +44,7 @@ export interface JsonPathCommonOptions {
    * JSONPath expression to select part of the state to be the input to this state.
    *
    * May also be the special value JsonPath.DISCARD, which will cause the effective
-   * input to be the empty object {}.
+   * input to be the empty object `{}`.
    *
    * @default $
    */
@@ -54,7 +54,7 @@ export interface JsonPathCommonOptions {
    * JSONPath expression to select part of the state to be the output to this state.
    *
    * May also be the special value JsonPath.DISCARD, which will cause the effective
-   * output to be the empty object {}.
+   * output to be the empty object `{}`.
    *
    * @default $
    */
@@ -106,7 +106,7 @@ export interface JsonataCommonOptions {
    * When specified, the value overrides the state output default.
    * The output field accepts any JSON value (object, array, string, number, boolean, null).
    * Any string value, including those inside objects or arrays,
-   * will be evaluated as JSONata if surrounded by {% %} characters.
+   * will be evaluated as JSONata if surrounded by `{% %}` characters.
    * Output also accepts a JSONata expression directly.
    *
    * @see https://docs.aws.amazon.com/step-functions/latest/dg/concepts-input-output-filtering.html
@@ -689,7 +689,7 @@ export interface ChoiceTransitionOptions extends AssignableStateOptions {
    * When specified, the value overrides the state output default.
    * The output field accepts any JSON value (object, array, string, number, boolean, null).
    * Any string value, including those inside objects or arrays,
-   * will be evaluated as JSONata if surrounded by {% %} characters.
+   * will be evaluated as JSONata if surrounded by `{% %}` characters.
    * Output also accepts a JSONata expression directly.
    *
    * @see https://docs.aws.amazon.com/step-functions/latest/dg/concepts-input-output-filtering.html

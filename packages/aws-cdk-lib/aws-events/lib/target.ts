@@ -12,8 +12,8 @@ export interface IRuleTarget {
    * Returns the rule target specification.
    * NOTE: Do not use the various `inputXxx` options. They can be set in a call to `addTarget`.
    *
-   * @param rule The EventBridge Rule that would trigger this target.
-   * @param id The id of the target that will be attached to the rule.
+   * @param rule - The EventBridge Rule that would trigger this target.
+   * @param id - The id of the target that will be attached to the rule.
    */
   bind(rule: IRuleRef, id?: string): RuleTargetConfig;
 }

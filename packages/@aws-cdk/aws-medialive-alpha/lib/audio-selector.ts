@@ -183,9 +183,9 @@ export abstract class AudioSelector {
   /**
    * Select audio by language code.
    *
-   * @param name a name for this selector
-   * @param languageCode the three-letter (ISO 639-2) language code to select
-   * @param languageSelectionPolicy how strictly to identify the stream by language on a PMT update
+   * @param name - a name for this selector
+   * @param languageCode - the three-letter (ISO 639-2) language code to select
+   * @param languageSelectionPolicy - how strictly to identify the stream by language on a PMT update
    */
   public static byLanguage(name: string, languageCode: string, languageSelectionPolicy?: AudioLanguageSelectionPolicy): AudioSelector {
     return new LanguageAudioSelector(name, languageCode, languageSelectionPolicy);
@@ -194,8 +194,8 @@ export abstract class AudioSelector {
   /**
    * Select one or more audio PIDs from the source.
    *
-   * @param name a name for this selector
-   * @param pids the PID configurations (each with optional Dolby E decode and pre-mix settings)
+   * @param name - a name for this selector
+   * @param pids - the PID configurations (each with optional Dolby E decode and pre-mix settings)
    */
   public static byPid(name: string, pids: AudioPidConfig[]): AudioSelector {
     return new PidAudioSelector(name, pids);
@@ -204,9 +204,9 @@ export abstract class AudioSelector {
   /**
    * Select one or more audio tracks (1-based) from the source.
    *
-   * @param name a name for this selector
-   * @param tracks the track configurations (each with optional pre-mix settings)
-   * @param dolbyEProgramSelection which Dolby E program to decode from the selected track(s)
+   * @param name - a name for this selector
+   * @param tracks - the track configurations (each with optional pre-mix settings)
+   * @param dolbyEProgramSelection - which Dolby E program to decode from the selected track(s)
    */
   public static byTrack(name: string, tracks: AudioTrackConfig[], dolbyEProgramSelection?: DolbyEProgramSelection): AudioSelector {
     return new TrackAudioSelector(name, tracks, dolbyEProgramSelection);
@@ -215,8 +215,8 @@ export abstract class AudioSelector {
   /**
    * Select an HLS audio rendition by its `#EXT-X-MEDIA` `GROUP-ID` and `NAME`.
    *
-   * @param name a name for this selector
-   * @param options the target rendition's group id and name
+   * @param name - a name for this selector
+   * @param options - the target rendition's group id and name
    */
   public static hlsRendition(name: string, options: HlsRenditionSelectionOptions): AudioSelector {
     return new HlsRenditionAudioSelector(name, options);

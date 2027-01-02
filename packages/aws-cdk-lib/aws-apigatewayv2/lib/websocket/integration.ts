@@ -244,7 +244,7 @@ export abstract class WebSocketRouteIntegration {
 
   /**
    * Initialize an integration for a route on websocket api.
-   * @param id id of the underlying `WebSocketIntegration` construct.
+   * @param id - id of the underlying `WebSocketIntegration` construct.
    */
   constructor(private readonly id: string) {}
 

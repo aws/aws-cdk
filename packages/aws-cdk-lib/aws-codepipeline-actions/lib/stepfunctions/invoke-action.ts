@@ -46,7 +46,7 @@ export class StateMachineInput {
   /**
    * When InputType is set to Literal (default), the Input field is used
    * directly as the input for the state machine execution.
-   * Otherwise, the state machine is invoked with an empty JSON object {}.
+   * Otherwise, the state machine is invoked with an empty JSON object `{}`.
    *
    * When InputType is set to FilePath, this field is required.
    * An input artifact is also required when InputType is set to FilePath.

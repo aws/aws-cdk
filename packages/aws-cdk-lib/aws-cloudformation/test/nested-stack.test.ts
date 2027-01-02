@@ -5,9 +5,8 @@ import { Construct } from 'constructs';
 import { Template } from '../../assertions';
 import * as s3_assets from '../../aws-s3-assets';
 import * as sns from '../../aws-sns';
-import { App, CfnParameter, CfnResource, ContextProvider, LegacyStackSynthesizer, Names, Stack } from '../../core';
+import { App, CfnParameter, CfnResource, ContextProvider, LegacyStackSynthesizer, Names, NestedStack, Stack } from '../../core';
 import * as cxapi from '../../cx-api';
-import { NestedStack } from '../lib/nested-stack';
 
 /* eslint-disable max-len */
 

@@ -58,7 +58,7 @@ export abstract class Cache {
 
   /**
    * Create a local caching strategy.
-   * @param modes the mode(s) to enable for local caching
+   * @param modes - the mode(s) to enable for local caching
    */
   public static local(...modes: LocalCacheMode[]): Cache {
     return {
@@ -72,8 +72,8 @@ export abstract class Cache {
 
   /**
    * Create an S3 caching strategy.
-   * @param bucket the S3 bucket to use for caching
-   * @param options additional options to pass to the S3 caching
+   * @param bucket - the S3 bucket to use for caching
+   * @param options - additional options to pass to the S3 caching
    */
   public static bucket(bucket: IBucket, options?: BucketCacheOptions): Cache {
     return {

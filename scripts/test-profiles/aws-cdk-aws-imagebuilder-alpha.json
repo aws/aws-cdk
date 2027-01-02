@@ -1,0 +1,7 @@
+{
+  "medianSeconds": 3,
+  "slowFiles": {
+    "test/container-recipe.test.ts": 11,
+    "test/lifecycle-policy.test.ts": 14
+  }
+}

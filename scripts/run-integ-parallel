@@ -4,8 +4,6 @@ set -euo pipefail
 
 export NODE_OPTIONS="--max-old-space-size=8196 ${NODE_OPTIONS:-}"
 
-lerna=${LERNA:-node_modules/.bin/lerna}
-
 # Only regions that support most services
 tokyo=ap-northeast-1
 sydney=ap-southeast-2
@@ -32,8 +30,7 @@ echo "Discovering tests..." >&2
 packages=()
 tests=()
 while [[ "${1:-}" != "" ]]; do
-    # Yes, -- (end lerna args) -- (end npm args) --list (argument to cdk-integ)
-    for tst in $(lerna --loglevel=silent --scope $1 run integ -- --silent -- --list); do
+    for tst in $(yarn --silent workspace $1 run integ --list); do
         packages+=("$1")
         tests+=("$tst")
     done
@@ -64,7 +61,7 @@ done
 parallel --xapply -j0 -u --delay 3 \
     parallel \
         --fg --semaphore -j1 --id {3} -u \
-        "echo Running {1}:{2} in {3}; env AWS_REGION={3} ${lerna} --loglevel=silent --scope {1} run integ -- --silent -- {2} || { echo Running {1}:{2} in {3} failed; exit 1; }" \
+        "echo Running {1}:{2} in {3}; env AWS_REGION={3} yarn --silent workspace {1} run integ {2} || { echo Running {1}:{2} in {3} failed; exit 1; }" \
     ::: "${packages[@]}" \
     ::: "${tests[@]}" \
     ::: "${regions[@]}"

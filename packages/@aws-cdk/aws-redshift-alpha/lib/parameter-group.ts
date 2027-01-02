@@ -102,8 +102,8 @@ export class ClusterParameterGroup extends ClusterParameterGroupBase {
   /**
    * Adds a parameter to the parameter group
    *
-   * @param name the parameter name
-   * @param value the parameter name
+   * @param name - the parameter name
+   * @param value - the parameter name
    */
   @MethodMetadata()
   public addParameter(name: string, value: string): void {

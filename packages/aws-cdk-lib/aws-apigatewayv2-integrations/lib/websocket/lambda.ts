@@ -40,9 +40,9 @@ export class WebSocketLambdaIntegration extends WebSocketRouteIntegration {
   private readonly _id: string;
 
   /**
-   * @param id id of the underlying integration construct
-   * @param handler the Lambda function handler
-   * @param props properties to configure the integration
+   * @param id - id of the underlying integration construct
+   * @param handler - the Lambda function handler
+   * @param props - properties to configure the integration
    */
   constructor(
     id: string,
