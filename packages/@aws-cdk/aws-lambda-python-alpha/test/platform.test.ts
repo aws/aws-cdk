@@ -1,4 +1,4 @@
-import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
+import { Architecture, Runtime, RuntimeFamily } from 'aws-cdk-lib/aws-lambda';
 import { PlatformTag } from '../lib';
 import {
   defaultPlatformTags,
@@ -42,6 +42,11 @@ describe('runtimeToAbiTag', () => {
     expect(runtimeToAbiTag(runtime)).toBe(expected);
   });
 
+  test('rejects a Python runtime name without a minor version', () => {
+    expect(() => runtimeToAbiTag(new Runtime('python3', RuntimeFamily.PYTHON)))
+      .toThrow(/Cannot parse Python minor version/);
+  });
+
   test('throws for non-Python runtime', () => {
     expect(() => runtimeToAbiTag(Runtime.NODEJS_20_X)).toThrow(/only Python runtimes/i);
   });
@@ -73,6 +78,19 @@ test('the same platform tags resolve for each target architecture', () => {
   expect(resolvePlatformTags(Runtime.PYTHON_3_12, Architecture.X86_64, options)).toEqual([
     'manylinux_2_28_x86_64', 'manylinux2014_x86_64', 'linux_x86_64',
   ]);
+});
+
+test('rejects an architecture placeholder when the wheel suffix is unknown', () => {
+  const architecture = Architecture.custom('mips64', 'linux/mips64');
+  expect(() => resolvePlatformTags(Runtime.PYTHON_3_12, architecture, {
+    platformTags: [PlatformTag.LINUX],
+  })).toThrow(/linux\/mips64/);
+});
+
+test('rejects a wheel requiring a newer glibc major version', () => {
+  expect(() => resolvePlatformTags(Runtime.PYTHON_3_12, Architecture.X86_64, {
+    platformTags: [new PlatformTag('manylinux_3_0_x86_64')],
+  })).toThrow(/requires a newer glibc/);
 });
 
 describe('defaultPlatformTags', () => {
