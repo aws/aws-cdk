@@ -1977,6 +1977,31 @@ describe('Distributed Map State', () => {
 
     Annotations.fromStack(stack).hasWarning('/Default/Map State', Match.stringLikeRegexp('Property \'ProcessorConfig.executionType\' is ignored, use the \'mapExecutionType\' in the \'DistributedMap\' class instead.'));
   });
+
+  test('DistributedMap inherits machine-level JSONata and preserves child and Catch Output', () => {
+    const stack = new cdk.Stack();
+    const map = new stepfunctions.DistributedMap(stack, 'Map');
+    map.itemProcessor(
+      new stepfunctions.Pass(stack, 'Inner', { outputs: { v: '{% $states.input.v %}' } }),
+    );
+    map.addCatch(new stepfunctions.Succeed(stack, 'Handled'), {
+      outputs: { error: '{% $states.errorOutput.Error %}' },
+    });
+
+    const rendered = render(map, stepfunctions.QueryLanguage.JSONATA);
+    expect(rendered.States.Map.Catch[0].Output).toEqual({ error: '{% $states.errorOutput.Error %}' });
+    expect(rendered.States.Map.ItemProcessor.States.Inner.Output).toEqual({ v: '{% $states.input.v %}' });
+  });
+
+  test('JSONata DistributedMap inside JSONPath machine keeps explicit JSONata on child', () => {
+    const stack = new cdk.Stack();
+    const map = stepfunctions.DistributedMap.jsonata(stack, 'Map');
+    map.itemProcessor(stepfunctions.Pass.jsonata(stack, 'Inner'));
+
+    const rendered = render(map);
+    expect(rendered.States.Map.QueryLanguage).toEqual('JSONata');
+    expect(rendered.States.Map.ItemProcessor.States.Inner.QueryLanguage).toEqual('JSONata');
+  });
 });
 
 function render(sm: stepfunctions.IChainable, queryLanguage?: stepfunctions.QueryLanguage) {

@@ -523,4 +523,22 @@ describe('Custom State', () => {
 
     Annotations.fromStack(stack).hasWarning('/Default/my custom task', Match.stringLikeRegexp('CustomState constructs can configure state catchers'));
   });
+
+  test('CustomState Catch inherits JSONata and renders Output', () => {
+    const custom = new sfn.CustomState(stack, 'Custom', {
+      stateJson: {
+        Type: 'Task',
+        Resource: 'arn:aws:states:::dynamodb:putItem',
+      },
+    });
+    const failure = new sfn.Fail(stack, 'Failed');
+    custom.addCatch(failure, {
+      outputs: { error: '{% $states.errorOutput.Error %}' },
+    });
+
+    const rendered = render(stack, custom, sfn.QueryLanguage.JSONATA);
+    expect(rendered.States.Custom.Catch[0].Output).toEqual({
+      error: '{% $states.errorOutput.Error %}',
+    });
+  });
 });
