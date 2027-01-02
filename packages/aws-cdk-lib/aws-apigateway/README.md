@@ -1728,9 +1728,9 @@ API Gateway REST APIs can integrate directly with Application Load Balancers (AL
 VPC Link V2, without requiring a Network Load Balancer as an intermediary. This provides a
 simpler architecture for exposing internal ALB-based services through API Gateway.
 
-Pass an `ApplicationListener` to `AlbIntegration`. A VPC Link V2 (with a dedicated security
-group) is created automatically, and the listener is authorized to receive traffic from
-that security group:
+Pass an `ApplicationListener` to `AlbIntegration`. Unless you pass a `vpcLink`, the
+integration uses a VPC Link V2 and a security group in the load balancer's VPC, and the
+listener is authorized to receive traffic from that security group:
 
 ```ts
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
