@@ -31,3 +31,30 @@ describe('stackRelativeConstructPath', () => {
     expect(Names.stackRelativeConstructPath(construct2)).toBe('/Ctr1/Ctr2');
   });
 });
+
+describe('uniqueResourceName', () => {
+  test('escapes regex character-class metacharacters in allowedSpecialCharacters', () => {
+    const app = new App();
+    const stack = new Stack(app, 'MyStack');
+
+    const withHyphenInMiddle = new Construct(stack, 'a_b-c.d@e');
+    expect(
+      Names.uniqueResourceName(withHyphenInMiddle, { allowedSpecialCharacters: '_-.' }),
+    ).toMatch(/^MyStacka_b-c\.de[0-9A-F]{8}$/);
+
+    const withRangeOrder = new Construct(stack, 'a.b-c_d:e@f[g]h\\i^j');
+    expect(
+      Names.uniqueResourceName(withRangeOrder, { allowedSpecialCharacters: '.-_' }),
+    ).toMatch(/^MyStacka\.b-c_defghij[0-9A-F]{8}$/);
+
+    const withBackslash = new Construct(stack, 'a\\b-c');
+    expect(
+      Names.uniqueResourceName(withBackslash, { allowedSpecialCharacters: '\\' }),
+    ).toMatch(/^MyStacka\\bc[0-9A-F]{8}$/);
+
+    const withBracketAndCaret = new Construct(stack, 'a]b^c-d');
+    expect(
+      Names.uniqueResourceName(withBracketAndCaret, { allowedSpecialCharacters: ']^' }),
+    ).toMatch(/^MyStacka\]b\^cd[0-9A-F]{8}$/);
+  });
+});

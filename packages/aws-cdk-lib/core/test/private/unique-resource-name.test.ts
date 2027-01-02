@@ -50,14 +50,14 @@ describe('makeUniqueResourceName tests', () => {
 
   test('unique resource name leaves in allowed special characters and adds no hash when resource is top level and resouce name is short enougn', () => {
     const componentsPath = ['¯\\\_(ツ)_/¯-shruggie-gets-to-stay-¯\\\_(ツ)_/¯'];
-    const expectedName = '¯\_(ツ)_/¯shruggiegetstostay¯\_(ツ)_/¯';
+    const expectedName = '¯\\_(ツ)_/¯shruggiegetstostay¯\\_(ツ)_/¯';
 
     expect(makeUniqueResourceName(componentsPath, { allowedSpecialCharacters: '¯\\\_(ツ)/', maxLength: 200 })).toEqual(expectedName);
   });
 
   test('unique resource name leaves in allowed special characters and adds no hash or separators when resource is top level and resouce name is short enougn', () => {
     const componentsPath = ['¯\\\_(ツ)_/¯-shruggie-gets-to-stay-¯\\\_(ツ)_/¯'];
-    const expectedName = '¯\_(ツ)_/¯shruggiegetstostay¯\_(ツ)_/¯';
+    const expectedName = '¯\\_(ツ)_/¯shruggiegetstostay¯\\_(ツ)_/¯';
 
     expect(makeUniqueResourceName(componentsPath, { allowedSpecialCharacters: '¯\\\_(ツ)/', maxLength: 200, separator: '-' })).toEqual(expectedName);
   });
@@ -97,5 +97,12 @@ describe('makeUniqueResourceName tests', () => {
     const expectedName = `This/unique/resourcelonger/than/allowed/${pathHash(componentsPath)}`;
 
     expect(makeUniqueResourceName(componentsPath, { maxLength: 48, separator: '/' })).toEqual(expectedName);
+  });
+
+  test('escapes regex character-class metacharacters in allowedSpecialCharacters', () => {
+    expect(makeUniqueResourceName(['a_b-c.d@e'], { allowedSpecialCharacters: '_-.' })).toEqual('a_b-c.de');
+    expect(makeUniqueResourceName(['a.b-c_d/e:f@g[h]i\\j^k'], { allowedSpecialCharacters: '.-_' })).toEqual('a.b-c_defghijk');
+    expect(makeUniqueResourceName(['a\\b-c'], { allowedSpecialCharacters: '\\' })).toEqual('a\\bc');
+    expect(makeUniqueResourceName(['a]b^c-d'], { allowedSpecialCharacters: ']^' })).toEqual('a]b^cd');
   });
 });
