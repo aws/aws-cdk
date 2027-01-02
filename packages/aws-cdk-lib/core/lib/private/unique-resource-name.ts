@@ -103,7 +103,8 @@ function pathHash(path: string[]): string {
  * Removes all non-allowed special characters in a string.
  */
 function removeNonAllowedSpecialCharacters(s: string, _separator: string, allowedSpecialCharacters?: string) {
-  const pattern = allowedSpecialCharacters ? `[^A-Za-z0-9${allowedSpecialCharacters}]` : '[^A-Za-z0-9]';
+  const escaped = allowedSpecialCharacters?.replace(/[\\\]^-]/g, '\\$&');
+  const pattern = escaped ? `[^A-Za-z0-9${escaped}]` : '[^A-Za-z0-9]';
   const regex = new RegExp(pattern, 'g');
   return s.replace(regex, '');
 }
